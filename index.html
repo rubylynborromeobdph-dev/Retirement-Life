@@ -121,10 +121,10 @@ function palm(x,z,size=1){
   let g=new THREE.Group();g.position.set(x,0,z);scene.add(g);windObjects.push(g);
   let trunk=mesh(g,new THREE.CylinderGeometry(.13*size,.22*size,3.4*size,12),mats.wood,0,1.7*size,0);trunk.rotation.z=-.12;
   // Each frond is built from overlapping tapered leaflets, giving the crown a soft tropical silhouette.
-  for(let i=0;i<5;i++){
+  for(let i=0;i<4;i++){
     const a=i*Math.PI*2/9,dx=Math.cos(a),dz=Math.sin(a);
-    for(let j=0;j<3;j++){
-      const t=(j+1)/3,leaf=ball(g,dx*(.18+t*.92)*size,(3.35-t*t*.78)*size,dz*(.18+t*.92)*size,.42*size, j%2?0x4f9b65:0x78b96e,.22);
+    for(let j=0;j<2;j++){
+      const t=(j+1)/2,leaf=ball(g,dx*(.18+t*.92)*size,(3.35-t*t*.78)*size,dz*(.18+t*.92)*size,.42*size, j%2?0x4f9b65:0x78b96e,.22);
       leaf.scale.set(.42*size,.16*size,(.42-.04*j)*size);leaf.rotation.y=-a;leaf.rotation.z=-dx*.32;
     }
   }
@@ -151,14 +151,14 @@ function grassTuft(x,z,scale=1){
   for(let i=0;i<4;i++){const blade=mesh(g,new THREE.ConeGeometry(.075*scale,.48*scale,5),i%2?meadowMat:meadowLight,(i-1.5)*.09,.22*scale,0);blade.rotation.z=(i-1.5)*.2}
   return g
 }
-for(let i=0;i<38;i++){const x=(rand()-.5)*42,z=(rand()-.5)*34;if(Math.abs(x)<7&&z>5&&z<16)continue;if(x>5&&x<18&&z>4&&z<15)continue;grassTuft(x,z,.55+rand()*.7)}
-for(let i=0;i<10;i++){
+for(let i=0;i<18;i++){const x=(rand()-.5)*42,z=(rand()-.5)*34;if(Math.abs(x)<7&&z>5&&z<16)continue;if(x>5&&x<18&&z>4&&z<15)continue;grassTuft(x,z,.55+rand()*.7)}
+for(let i=0;i<8;i++){
   const x=(rand()-.5)*38,z=(rand()-.5)*30;if(Math.abs(x)<8&&z>5&&z<16)continue;
   const g=new THREE.Group();g.position.set(x,.04,z);scene.add(g);
   const c=flowerColors[i%flowerColors.length];ball(g,0,.16,0,.07,0xe7b85e);
   for(let p=0;p<5;p++){const a=p*Math.PI*2/5;ball(g,Math.cos(a)*.13,.16,Math.sin(a)*.13,.105,c,.72)}
 }
-for(let i=0;i<8;i++){const x=(rand()-.5)*40,z=(rand()-.5)*30;if(Math.abs(x)<8&&z>5&&z<16)continue;const rock=mesh(scene,new THREE.DodecahedronGeometry(.25+rand()*.3,1),M(i%2?0xb9aa8c:0x9caa91),x,.05,z);rock.scale.set(1.5,.55,1);rock.rotation.y=rand()*Math.PI}
+for(let i=0;i<6;i++){const x=(rand()-.5)*40,z=(rand()-.5)*30;if(Math.abs(x)<8&&z>5&&z<16)continue;const rock=mesh(scene,new THREE.DodecahedronGeometry(.25+rand()*.3,1),M(i%2?0xb9aa8c:0x9caa91),x,.05,z);rock.scale.set(1.5,.55,1);rock.rotation.y=rand()*Math.PI}
 
 function cottage(x,z,scale=1,wall=0xffe8c4,roof=0xe58b67){let g=new THREE.Group();g.position.set(x,0,z);g.scale.setScalar(scale);scene.add(g);rounded(g,0,1.2,0,4.8,2.4,3.8,wall,.22);let roofgeo=new THREE.ConeGeometry(3.5,2,4);let r=mesh(g,roofgeo,M(roof),0,3,0);r.rotation.y=Math.PI/4;r.scale.z=.78;rounded(g,0,.78,1.93,.85,1.55,.13,0x986547,.08);for(let xx of [-1.45,1.45]){rounded(g,xx,1.55,1.95,.8,.8,.12,0x8bcbd2,.08);rounded(g,xx,1.55,2.03,.07,.9,.05,0xfff1d3,.02)}return g}
 cottage(-10,1,1.05);cottage(12,-2,.82,0xffd9a8,0x7db8a0);
