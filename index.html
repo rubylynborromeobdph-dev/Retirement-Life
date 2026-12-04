@@ -342,7 +342,18 @@ function animalShape(kind,x,z){
   const g=new THREE.Group();g.position.set(x,0,z);scene.add(g);
   const def=animalDefs[kind],fur=M(def.color),dark=M(0x55463b),skin=M(kind==='pig'?0xd88991:0xe7b9a0),eye=M(0x302a28);
   const makeLegs=(count=4)=>{const legs=[];for(let i=0;i<count;i++){const side=i%2?1:-1,row=i<2?-.22:.22;const leg=new THREE.Group();leg.position.set(side*.24,.48,row);g.add(leg);mesh(leg,new THREE.CylinderGeometry(.075,.09,.46,10),M(kind==='chicken'||kind==='duck'?0xd69b43:0x82664f),0,-.2,0);if(kind==='cow'||kind==='pig'||kind==='sheep'||kind==='goat')ball(leg,0,-.43,.025,.095,0x5a463b,.72);legs.push(leg)}g.userData.legs=legs};
-  const eyePair=(headX,headY,headZ,spread=.12)=>{for(const side of [-1,1]){ball(g,headX+side*spread,headY,headZ+.19,.052,0xfff8e9);ball(g,headX+side*spread,headY,headZ+.235,.026,0x302a28)}};
+  const eyePair=(headX,headY,headZ,spread=.12)=>{
+    for(const side of [-1,1]){
+      const ex=headX+side*spread,ez=headZ+.19;
+      ball(g,ex,headY,ez,.058,0xfff8e9);
+      ball(g,ex,headY-.002,ez+.047,.031,0x302a28);
+      ball(g,ex-.009,headY+.016,ez+.073,.012,0xffffff);
+      ball(g,ex+side*.085,headY-.105,headZ+.155,.062,kind==='pig'?0xf3a6a7:0xf2b1a0,.62);
+      ball(g,ex,headY+.095,ez+.008,.012,0x76574a,.65);
+    }
+    // A tiny friendly smile makes the animals read as little characters.
+    ball(g,headX,headY-.16,headZ+.225,.035,kind==='pig'?0x9b5860:0x80584c,.58);
+  };
   if(kind==='chicken'||kind==='duck'){
     ball(g,-.02,.43,0,kind==='duck'?.39:.34,def.color,.82);
     ball(g,.23,.68,.04,.19,def.color,1.05);
@@ -365,12 +376,12 @@ function animalShape(kind,x,z){
     ball(g,.57,.63,.32,.025,0x704b48,.8);
     if(kind==='cow'){
       for(const [sx,sy,sz] of [[-.35,.96,-.12],[.03,.99,.2],[-.12,.95,-.3]])ball(g,sx,sy,sz,.17,0x5a5049,1.1);
-      for(const side of [-1,1]){let horn=mesh(g,new THREE.ConeGeometry(.07,.27,9),M(0xe8d9bd),.35+side*.14,1.08,-.03);horn.rotation.z=side*.32;ball(g,.31+side*.19,.92,.03,.13,def.color,.55)}
+      for(const side of [-1,1]){let horn=mesh(g,new THREE.ConeGeometry(.07,.27,9),M(0xe8d9bd),.35+side*.14,1.08,-.03);horn.rotation.z=side*.32;ball(g,.31+side*.19,.92,.03,.13,def.color,.55);let ear=ball(g,.28+side*.3,.98,-.02,.18,0xf0d7ca,.55);ear.rotation.z=side*.45}
       ball(g,.35,.57,-.31,.2,0xf0e7d8,.55);
     }
-    if(kind==='pig'){ball(g,.58,.68,.34,.105,0x9e5863,.7);for(const side of [-1,1]){let ear=ball(g,.35+side*.16,1.01,.08,.12,0xd98791,1.35);ear.rotation.z=side*.55}}
-    if(kind==='sheep'){for(let i=0;i<9;i++){let a=i*Math.PI*2/9;ball(g,Math.cos(a)*.36,.9,Math.sin(a)*.32,.22,0xfff8e9,1.08)}ball(g,.48,.83,.03,.2,0x6c5146,1.05)}
-    if(kind==='goat'){for(const side of [-1,1]){let horn=mesh(g,new THREE.ConeGeometry(.065,.42,9),M(0xd9c7a8),.36+side*.13,1.12,-.05);horn.rotation.z=side*.32;ball(g,.31+side*.18,1.0,-.04,.11,def.color,.65)}ball(g,.5,.45,.0,.09,0x9d7552,1.7)}
+    if(kind==='pig'){ball(g,.58,.68,.34,.105,0x9e5863,.7);for(const side of [-1,1]){let ear=ball(g,.35+side*.16,1.01,.08,.12,0xd98791,1.35);ear.rotation.z=side*.55}let curl=mesh(g,new THREE.TorusGeometry(.105,.035,8,18),M(0xd88991),-.57,.73,.02);curl.rotation.y=Math.PI/2}
+    if(kind==='sheep'){for(let i=0;i<9;i++){let a=i*Math.PI*2/9;ball(g,Math.cos(a)*.36,.9,Math.sin(a)*.32,.22,0xfff8e9,1.08)}ball(g,.48,.83,.03,.2,0x6c5146,1.05);ball(g,-.55,.78,0,.18,0xfff8e9,1.05)}
+    if(kind==='goat'){for(const side of [-1,1]){let horn=mesh(g,new THREE.ConeGeometry(.065,.42,9),M(0xd9c7a8),.36+side*.13,1.12,-.05);horn.rotation.z=side*.32;ball(g,.31+side*.18,1.0,-.04,.11,def.color,.65);let ear=ball(g,.22+side*.34,.94,-.08,.2,0xcbb99f,.48);ear.rotation.z=side*.4}ball(g,.5,.45,.0,.09,0x9d7552,1.7);ball(g,-.56,.75,0,.13,0xcbb99f,.7)}
     makeLegs(4);
   }
   g.userData.phase=Math.random()*Math.PI*2;return g;
