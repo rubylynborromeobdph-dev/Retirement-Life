@@ -145,6 +145,7 @@ const animalDefs={chicken:{name:'Chicken',emoji:'🐔',level:1,cost:0,product:'e
 const animalHerd={chicken:2,cow:0,pig:0,sheep:0,goat:0};let animalModels=[],animalProducts={milk:0,eggs:0,wool:0,truffles:0};
 const taskDeck=[
 {title:'Day 1: Settle in',desc:'Plant 3 crops in your new garden.',type:'plant',goal:3,xp:35,coins:25},
+{title:'Day 1: Give them a drink',desc:'Water 2 planted crops to help them grow faster.',type:'water',goal:2,xp:30,coins:20},
 {title:'Day 1: First harvest',desc:'Harvest 2 fully grown crops.',type:'harvest',goal:2,xp:45,coins:35},
 {title:'Day 2: A little variety',desc:'Plant 3 different crop plots.',type:'variety',goal:3,xp:50,coins:40},
 {title:'Day 2: Feed the island',desc:'Collect 2 animal products.',type:'collect',goal:2,xp:55,coins:45},
@@ -195,13 +196,15 @@ function animalYard(){
   let html='<h2>🐾 Animal yard</h2><p>Your animals produce fresh ingredients over time. Collect their products here and use them in restaurant recipes.</p><div class="items">'+Object.entries(animalDefs).map(([id,a])=>{
     let owned=animalHerd[id]||0,unlocked=level>=a.level,ready=animalReady[id]||0,eta=Math.max(0,Math.ceil(a.period-(animalTimers[id]||0)));
     return '<div class="item"><div class="emoji">'+a.emoji+'</div><b>'+a.name+'</b><small>'+(unlocked?'Owned: '+owned+'<br>Produces: '+a.product+'<br>Ready to collect: '+ready+(ready?'':'<br>Next batch in: '+eta+'s'):'🔒 Unlocks at Level '+a.level)+'<br>'+(a.cost?'Cost: '+a.cost+' coins':'Starter animal')+'</small><button data-animal="'+id+'" '+(!unlocked||coins<a.cost||owned>=4||herdTotal>=12?'disabled':'')+'>'+(owned>=4||herdTotal>=12?'Pen full':owned?'Adopt another':'Adopt')+'</button></div>'
-  }).join('')+'</div><h3>🧺 Ingredient pantry</h3><p>🥛 Milk: '+(inventory.milk||0)+' · 🥚 Eggs: '+(inventory.eggs||0)+' · 🧶 Wool: '+(inventory.wool||0)+' · 🍄 Truffles: '+(inventory.truffles||0)+' · 🍯 Honey: '+(inventory.honey||0)+'</p><button id="collectAnimals" '+(readyTotal?'':'disabled')+'>Collect '+readyTotal+' ready products</button><p class="levelNote">Products are generated while you play. Animals produce one batch every 30 to 68 seconds.</p>';
+  }).join('')+'</div><h3>🧺 Ingredient pantry</h3><p>🥛 Milk: '+(inventory.milk||0)+' · 🥚 Eggs: '+(inventory.eggs||0)+' · 🧶 Wool: '+(inventory.wool||0)+' · 🍄 Truffles: '+(inventory.truffles||0)+' · 🍯 Honey: '+(inventory.honey||0)+'</p><button id="collectAnimals" '+(readyTotal?'':'disabled')+'>Collect '+readyTotal+' ready products</button><button id="feedAnimals"  >🥕 Feed animals (1 carrot)</button><p class="levelNote">Products are generated while you play. Animals produce one batch every 30 to 68 seconds.</p>';
   openModal(html);
   document.querySelectorAll('[data-animal]').forEach(b=>b.onclick=()=>{
     let id=b.dataset.animal,a=animalDefs[id],owned=animalHerd[id]||0;
     if(level<a.level||coins<a.cost||owned>=4)return;
     coins-=a.cost;animalHerd[id]=owned+1;createAnimal(id,owned);animalTimers[id]=0;taskAction('adopt',id);ui();animalYard()
   });
+  $('#feedAnimals').disabled=herdTotal===0||(inventory.carrot||0)<1;
+  $('#feedAnimals').onclick=()=>{if(herdTotal===0||(inventory.carrot||0)<1){toast('You need at least one carrot and an animal.');return}inventory.carrot--;for(const id of Object.keys(animalHerd)){if(animalHerd[id]>0){animalTimers[id]=Math.min(animalDefs[id].period-1,(animalTimers[id]||0)+15)}}toast('Your animals enjoyed their feed! Production sped up. 🥕');animalYard()};
   $('#collectAnimals').onclick=()=>{
     let total=0;
     for(let [id,count] of Object.entries(animalReady)){
