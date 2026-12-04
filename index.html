@@ -493,14 +493,15 @@ let last=performance.now();function animate(now){requestAnimationFrame(animate);
 ui();
 if(new URLSearchParams(location.search).get('qa')==='1'){
   window.__RETIREMENT_LIFE_QA__={
-    state:()=>({coins,xp,level:levelNow(),petOwned,staffRoster:{...staffRoster},animalFeedTimers:{...animalFeedTimers},inventory:{...inventory},seedInventory:{...seedInventory},plots:plots.map(p=>({crop:p.crop,ready:p.ready,watered:p.watered})),animalHerd:{...animalHerd},animalReady:{...animalReady},player:{x:player.position.x,z:player.position.z},customerState}),
+    state:()=>({coins,xp,level:levelNow(),petOwned,staffRoster:{...staffRoster},animalFeedTimers:{...animalFeedTimers},inventory:{...inventory},seedInventory:{...seedInventory},plots:plots.map(p=>({crop:p.crop,ready:p.ready,watered:p.watered})),animalHerd:{...animalHerd},animalReady:{...animalReady},player:{x:player.position.x,z:player.position.z},customerState,cookingRemaining:cooking?.remaining??0,readyDish:readyDish?.name??null}),
     plant:(index,type)=>{if(!plots[index]||!seeds[type])throw new Error('Invalid plot or crop');selected=type;plantMode=true;plant(plots[index]);},
     water:index=>water(plots[index]),
     setReady:index=>{plots[index].planted=performance.now()-(seeds[plots[index].crop].growTime+1)*1000},
     harvest:index=>harvest(plots[index]),
     setInventory:items=>Object.assign(inventory,items),
     addXP,
-    setAnimalTimer:(kind,seconds)=>{animalTimers[kind]=seconds;animalFeedTimers[kind]=Math.max(30,seconds+5)}
+    setAnimalTimer:(kind,seconds)=>{animalTimers[kind]=seconds;animalFeedTimers[kind]=Math.max(30,seconds+5)},
+    finishCookingForTest:()=>{if(!cooking)throw new Error('No active cooking job');cooking.remaining=.05}
   };
 }
 window.setInterval(()=>saveGame(false),30000);requestAnimationFrame(animate);addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});
