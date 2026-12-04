@@ -1,0 +1,33 @@
+name: Retirement Life QA
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main, retirement-life-production-redesign]
+  workflow_dispatch:
+
+concurrency:
+  group: retirement-life-qa-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  browser-smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Install browser test runner
+        run: |
+          npm init -y
+          npm install playwright
+          npx playwright install --with-deps chromium
+      - name: Start local game server
+        run: |
+          python3 -m http.server 4173 --directory . > /tmp/retirement-life-server.log 2>&1 &
+          for i in {1..20}; do curl -fsS http://127.0.0.1:4173/ >/dev/null && break; sleep 1; done
+      - name: Run gameplay smoke tests
+        run: node tests/smoke.mjs
