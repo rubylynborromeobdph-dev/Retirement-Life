@@ -51,7 +51,9 @@ try {
   await page.locator('#closeModal').click();
   await page.locator('#recipeBtn').click();
   await page.locator('[data-cook="0"]').click();
-  await page.waitForFunction(()=>window.__RETIREMENT_LIFE_QA__.state().customerState==='waiting',{timeout:15000});
+  await page.waitForFunction(()=>window.__RETIREMENT_LIFE_QA__.state().cookingRemaining>0,{timeout:5000});
+  await page.evaluate(()=>window.__RETIREMENT_LIFE_QA__.finishCookingForTest());
+  await page.waitForFunction(()=>window.__RETIREMENT_LIFE_QA__.state().customerState==='waiting',{timeout:5000});
   await page.locator('#closeModal').click();
   await page.locator('#orderBtn').click();
   const beforePayment=await page.evaluate(()=>window.__RETIREMENT_LIFE_QA__.state().coins);
