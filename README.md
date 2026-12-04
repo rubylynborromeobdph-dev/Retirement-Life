@@ -42,7 +42,7 @@ The project is a static browser game. Serve the repository root with any static 
 
 Then open http://localhost:4173/.
 
-Three.js and OrbitControls are currently imported from jsDelivr through an import map, so the game requires an internet connection to load those libraries. The game does not require a private backend or paid API.
+Three.js r161, OrbitControls, and RoundedBoxGeometry are bundled under vendor/ and loaded through a relative import map. No runtime CDN is required. The game does not require a private backend or paid API.
 
 ## Automated QA
 
@@ -59,7 +59,6 @@ This is not being represented as a finished commercial-quality simulation yet.
 - Restaurant service currently handles one active customer/order at a time.
 - The task sequence is a progression track, not a real-time calendar with daily resets.
 - Mobile layout is responsive, but touch movement controls and a full mobile interaction pass still need implementation and testing.
-- Three.js is currently loaded from a CDN rather than bundled locally.
 - Full end-to-end browser QA must pass in GitHub Actions before a release can be called verified.
 
 The goal is to keep the game browser-only and hosted on GitHub Pages.
