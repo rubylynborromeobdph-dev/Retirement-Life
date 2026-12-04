@@ -115,7 +115,7 @@ function plantLook(p,type,stage){
     for(let i=0;i<9;i++){let a=i*Math.PI*2/9,r=.19+(i%2)*.06;let o=leaf(Math.cos(a)*r,.53*scale+(i%3)*.035,Math.sin(a)*r,1.1*scale,.55*scale,.8*scale,a);o.material=light}
     ball(p.group,0,.61*scale,0,.2*scale,0x9bcf76,1.1);
   }else if(type==='carrot'){
-    for(let i=0;i<5;i++){let a=i*1.25,x=Math.cos(a)*.13,z=Math.sin(a)*.13;let fr=stem(x,.83*scale,z,.7*scale,.025);fr.rotation.z=Math.cos(a)*.35;leaf(x+.12,.9*scale,z,.5,.9,.42,Math.sin(a)*.5}
+    for(let i=0;i<5;i++){let a=i*1.25,x=Math.cos(a)*.13,z=Math.sin(a)*.13;let fr=stem(x,.83*scale,z,.7*scale,.025);fr.rotation.z=Math.cos(a)*.35;leaf(x+.12,.9*scale,z,.5,.9,.42,Math.sin(a)*.5)}
     if(stage>=1){let root=add(mesh(p.group,new THREE.ConeGeometry(.13*scale,.48*scale,9),fruit,0,.42*scale,.13));root.rotation.x=Math.PI}
   }else if(type==='corn'){
     for(let i=-1;i<=1;i++){stem(i*.22,.86*scale,0,1.25*scale,.055);leaf(i*.22-.18,.76*scale,.02,.45,1.6,.42,-.6);leaf(i*.22+.18,1.02*scale,.03,.45,1.5,.42,.6);if(stage>=2)ball(p.group,i*.22,.82*scale,.2,.13,0xf4d35e,1.8)}
@@ -146,7 +146,7 @@ function plantLook(p,type,stage){
   }else cluster(0,0);
   p.plants.forEach(o=>{if(o.position)o.position.y*=1});
 }
-function farmSign()function farmSign(){let g=new THREE.Group();g.position.set(-9,0,8);scene.add(g);mesh(g,new THREE.CylinderGeometry(.09,.12,2.3,8),mats.wood,0,1.15,0);rounded(g,0,2.05,0,2.1,.8,.2,0xecc88b,.1);return g}farmSign();
+function farmSign(){let g=new THREE.Group();g.position.set(-9,0,8);scene.add(g);mesh(g,new THREE.CylinderGeometry(.09,.12,2.3,8),mats.wood,0,1.15,0);rounded(g,0,2.05,0,2.1,.8,.2,0xecc88b,.1);return g}farmSign();
 const chickens=[];
 // restaurant starts as a small locked plot, unlocked at level 5
 // A proper open-front island restaurant, with a dining deck, kitchen, counter and seating.
@@ -288,7 +288,7 @@ function animalShape(kind,x,z){
   }
   g.userData.phase=Math.random()*Math.PI*2;return g;
 }
-const animalReady={const animalReady={chicken:0,cow:0,pig:0,sheep:0,goat:0,duck:0,bee:0};
+const animalReady={chicken:0,cow:0,pig:0,sheep:0,goat:0,duck:0,bee:0};
 const animalTimers={chicken:18,cow:0,pig:0,sheep:0,goat:0,duck:0,bee:0};
 function createAnimal(kind,index){
   const slot=animalModels.length,col=slot%4,row=Math.floor(slot/4);
