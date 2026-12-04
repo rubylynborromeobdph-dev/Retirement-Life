@@ -57,7 +57,7 @@ try {
   await page.locator('#closeModal').click();
   await page.locator('#orderBtn').click();
   const beforePayment=await page.evaluate(()=>window.__RETIREMENT_LIFE_QA__.state().coins);
-  await page.waitForFunction(()=>window.__RETIREMENT_LIFE_QA__.state().coins>beforePayment,{timeout:20000});
+  await page.waitForFunction((startingCoins)=>window.__RETIREMENT_LIFE_QA__.state().coins>startingCoins,beforePayment,{timeout:20000});
 
   await page.evaluate(()=>window.__RETIREMENT_LIFE_QA__.setInventory({tomato:2}));
   const beforeMove=await page.evaluate(()=>window.__RETIREMENT_LIFE_QA__.state().player);
