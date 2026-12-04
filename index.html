@@ -29,13 +29,14 @@ button:hover{transform:translateY(-2px);background:#f7d98d}button.active{backgro
 <div id="topbar"><div id="brand" class="panel">🌴 RETIREMENT LIFE</div><div id="stats"><div class="stat panel">🪙 <span id="coins">120</span></div><div class="stat panel">⭐ Lv. <span id="level">1</span></div><div class="stat panel">🌾 <span id="bag">0</span></div></div></div>
 <div id="quest" class="panel"><b>🌺 A fresh start</b><br>Plant your first crops and make this island feel like home.</div>
 <div id="right"><button id="sound" class="panel">♫ Cozy sounds: OFF</button><button id="shopBtn" class="panel">🪑 Furniture shop</button><button id="recipeBtn" class="panel" style="display:none">🍲 Kitchen</button></div>
-<div id="toolbar" class="panel"><button id="bagBtn">🎒 Backpack</button><button id="animalsBtn">🐮 Animals</button><button id="tasksBtn">📋 Daily tasks</button><button id="harvest">🧺 Harvest</button><button id="save">💾 Save</button><button id="orderBtn" style="display:none">🍽️ Serve customer</button></div>
+<div id="toolbar" class="panel"><button id="bagBtn">🎒 Backpack</button><button id="animalsBtn">🐮 Animals</button><button id="tasksBtn">📋 Daily tasks</button><button id="harvest">🧺 Harvest</button><button id="save">💾 Save</button><button id="storyBtn">🎬 Story</button><button id="orderBtn" style="display:none">🍽️ Serve customer</button></div>
 <div id="toast"></div>
 <div id="modal"><div class="sheet panel"><div id="modalContent"></div><div style="text-align:right"><button id="closeModal">Close</button></div></div></div>
 <div id="intro"><div id="introCard"><div class="cinemaStage" id="cinemaStage"></div><div class="cinemaShade"></div><div class="cinemaProgress"><span id="cinemaProgress"></span></div><div class="cinemaChapter" id="cinemaChapter">CHAPTER 01 / 05</div><div class="cinemaCopy"><div class="eyebrow">RETIREMENT LIFE · A CINEMATIC STORY</div><div class="storyTitle" id="storyTitle">The Last Straw</div><div class="storyText" id="storyText"></div></div><div class="introActions"><button id="storyNext" class="cinemaNext">Next scene ›</button><button id="skipStory" class="cinemaSkip">Skip intro</button></div></div></div>
 <script type="module">
 import * as THREE from 'three';
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
+import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js';
 const $=s=>document.querySelector(s),host=$('#game');
 const story=[
 ['The Last Straw','Every morning, the same office. The same impossible demands. The same little comments that make you feel smaller. Today, you finally choose yourself.'],
@@ -56,6 +57,7 @@ function showStory(){let sc=sceneSvgs[storyIndex];$('#cinemaStage').innerHTML=sc
 function finishStory(){localStorage.setItem('retirementLifeIntroComplete','1');$('#intro').style.display='none';toast('Welcome home. Your new life begins now. 🌴')}
 $('#storyNext').onclick=()=>{if(storyIndex<story.length-1){storyIndex++;showStory()}else finishStory()};
 $('#skipStory').onclick=finishStory;
+$('#storyBtn').onclick=()=>{storyIndex=0;showStory();$('#intro').style.display='flex'};
 if(localStorage.getItem('retirementLifeIntroComplete')==='1')$('#intro').style.display='none';else showStory();
 const scene=new THREE.Scene();scene.background=new THREE.Color(0x9ed9dc);scene.fog=new THREE.Fog(0x9ed9dc,35,90);
 const camera=new THREE.PerspectiveCamera(38,innerWidth/innerHeight,.1,180);camera.position.set(17,21,24);
@@ -64,12 +66,12 @@ const controls=new OrbitControls(camera,renderer.domElement);controls.target.set
 scene.add(new THREE.HemisphereLight(0xe9ffff,0x738a62,2.2));const sun=new THREE.DirectionalLight(0xffedc9,2.5);sun.position.set(-12,24,13);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);sun.shadow.camera.left=-30;sun.shadow.camera.right=30;sun.shadow.camera.top=30;sun.shadow.camera.bottom=-30;scene.add(sun);
 const M=(c,r=.85)=>new THREE.MeshStandardMaterial({color:c,roughness:r});
 const mats={grass:M(0x8fc779),grass2:M(0x78b66f),sand:M(0xf0d9a5),soil:M(0x805b43),wood:M(0x9b6848),cream:M(0xffe8bf),roof:M(0xe58b67),leaf:M(0x4f9b65),leaf2:M(0x78b96e),water:M(0x5dc3d2,.3),white:M(0xfff5df),window:M(0x8fd0d8),gold:M(0xf5c96d)};
-function mesh(parent,geo,material,x,y,z){let o=new THREE.Mesh(geo,material);o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;parent.add(o);return o}
+function mesh(parent,geo,material,x,y,z){if(geo&&geo.isBoxGeometry){const p=geo.parameters;const radius=Math.max(.025,Math.min(.16,p.width/5,p.height/5,p.depth/5));geo.dispose();geo=new RoundedBoxGeometry(p.width,p.height,p.depth,4,radius)}let o=new THREE.Mesh(geo,material);o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;parent.add(o);return o}
 function rounded(parent,x,y,z,w,h,d,color,r=.18){let shape=new THREE.Shape();let a=w/2,b=h/2;shape.moveTo(-a+r,-b);shape.lineTo(a-r,-b);shape.quadraticCurveTo(a,-b,a,-b+r);shape.lineTo(a,b-r);shape.quadraticCurveTo(a,b,a-r,b);shape.lineTo(-a+r,b);shape.quadraticCurveTo(-a,b,-a,b-r);shape.lineTo(-a,-b+r);shape.quadraticCurveTo(-a,-b,-a+r,-b);let g=new THREE.ExtrudeGeometry(shape,{depth:d,bevelEnabled:true,bevelSegments:2,steps:1,bevelSize:.06,bevelThickness:.06});let o=mesh(parent,g,M(color),x,y,z);o.rotation.x=0;o.position.y=y;return o}
 function ball(parent,x,y,z,s,color,scaleY=1){let o=mesh(parent,new THREE.SphereGeometry(s,18,14),M(color),x,y,z);o.scale.y=scaleY;return o}
-const ground=mesh(scene,new THREE.PlaneGeometry(100,100),mats.grass,0,-.25,0);ground.rotation.x=-Math.PI/2;ground.receiveShadow=true;
-const sea=mesh(scene,new THREE.PlaneGeometry(100,100),mats.water,0,-.3,-43);sea.rotation.x=-Math.PI/2;
-const beach=mesh(scene,new THREE.PlaneGeometry(100,16),mats.sand,0,-.18,-17);beach.rotation.x=-Math.PI/2;
+const sea=mesh(scene,new THREE.PlaneGeometry(150,150),mats.water,0,-1.18,0);sea.rotation.x=-Math.PI/2;
+const ground=mesh(scene,new THREE.SphereGeometry(1,96,64),mats.grass,0,-1.22,0);ground.scale.set(26,1.28,22);ground.receiveShadow=true;
+const beach=mesh(scene,new THREE.SphereGeometry(1,72,40),mats.sand,0,-.42,-16.6);beach.scale.set(22,.22,5.2);beach.receiveShadow=true;
 const pathmat=M(0xd8bd8d);for(let i=0;i<12;i++){let tile=mesh(scene,new THREE.CylinderGeometry(.58,.58,.09,6),pathmat,-5+i*.92,.0,4.5);tile.rotation.y=Math.PI/6}
 function palm(x,z,size=1){let g=new THREE.Group();g.position.set(x,0,z);scene.add(g);let trunk=mesh(g,new THREE.CylinderGeometry(.13*size,.22*size,3.4*size,9),mats.wood,0,1.7*size,0);trunk.rotation.z=-.12;for(let i=0;i<7;i++){let a=i*Math.PI*2/7;let fr=mesh(g,new THREE.ConeGeometry(.24*size,2.4*size,7),i%2?mats.leaf:mats.leaf2,Math.cos(a)*.7*size,3.3*size,Math.sin(a)*.7*size);fr.rotation.z=Math.cos(a)*.8;fr.rotation.x=Math.sin(a)*.8}ball(g,0,3.12*size,0,.27*size,0x9cbd5c);return g}
 for(let i=0;i<18;i++)palm(-23+i*2.7,-13-Math.sin(i*.8)*2,.78+(i%3)*.1);
