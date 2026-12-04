@@ -13,7 +13,7 @@ The game is a Three.js browser experience. It includes:
 - A five-scene animated story introduction, skip control, and replay
 - A 3D tropical island with beaches, palms, cottages, farm plots, animal paddock, and a restaurant that unlocks at Level 5
 - Keyboard movement, mobile touch movement controls, and an orbiting camera
-- Farming with 14 crop types, crop-specific growth times, three visible growth stages, watering, harvesting, crop inventory, coins, and XP
+- Farming with 14 crop types, crop-specific growth times, three visible growth stages, watering, harvesting, seed stock and purchases, crop inventory, coins, and XP
 - Seven animal types with timed product generation, collection, feeding, and happiness
 - A recipe book with ingredient-consuming timed cooking
 - Restaurant customers who walk in, sit, eat, and pay after service
