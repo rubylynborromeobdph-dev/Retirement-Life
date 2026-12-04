@@ -78,6 +78,7 @@ try {
   await page.waitForTimeout(300);
   const toolbar=await page.locator('#toolbar').boundingBox();
   assert.ok(toolbar && toolbar.x>=0 && toolbar.x+toolbar.width<=390,'mobile toolbar stays within viewport');
+  assert.equal(await page.locator('#touchPad').isVisible(),true,'mobile movement pad is visible');
 
   await page.locator('#settingsBtn').click();
   page.once('dialog',d=>d.accept());
