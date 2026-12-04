@@ -20,6 +20,11 @@ try {
   const initial=await page.evaluate(()=>window.__RETIREMENT_LIFE_QA__.state());
   assert.equal(initial.coins,120,'new game starts with 120 coins');
 
+  const residentStart=initial.villagers;
+  await page.waitForTimeout(7500);
+  const residentMoved=(await page.evaluate(()=>window.__RETIREMENT_LIFE_QA__.state())).villagers;
+  assert.ok(residentMoved.some((v,i)=>Math.hypot(v.x-residentStart[i].x,v.z-residentStart[i].z)>.1),'island villagers wander away from their idle positions');
+
   await page.evaluate(()=>{const q=window.__RETIREMENT_LIFE_QA__;q.plant(0,'tomato');q.plant(1,'lettuce');q.plant(2,'carrot')});
   let planted=await page.evaluate(()=>window.__RETIREMENT_LIFE_QA__.state());
   assert.equal(planted.plots.slice(0,3).filter(p=>p.crop).length,3,'three crops can be planted');
