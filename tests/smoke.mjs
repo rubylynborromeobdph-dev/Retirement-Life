@@ -85,7 +85,7 @@ try {
   await page.waitForSelector('canvas',{timeout:30000});
   await page.waitForFunction(()=>!!window.__RETIREMENT_LIFE_QA__,{timeout:30000});
   const restored=await page.evaluate(()=>window.__RETIREMENT_LIFE_QA__.state());
-  assert.equal(restored.level,5,'level survives refresh');
+  assert.equal(restored.level,saved.level,'level survives refresh');
   assert.ok(restored.inventory.tomato>=2,'inventory survives refresh');
   assert.equal(restored.seedInventory.tomato,7,'seed stock survives refresh');
 
