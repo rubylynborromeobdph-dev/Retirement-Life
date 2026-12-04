@@ -55,9 +55,11 @@ try {
   await page.evaluate(()=>window.__RETIREMENT_LIFE_QA__.finishCookingForTest());
   await page.waitForFunction(()=>window.__RETIREMENT_LIFE_QA__.state().customerState==='waiting',{timeout:5000});
   await page.locator('#closeModal').click();
-  await page.locator('#orderBtn').click();
   const beforePayment=await page.evaluate(()=>window.__RETIREMENT_LIFE_QA__.state().coins);
-  await page.waitForFunction((startingCoins)=>window.__RETIREMENT_LIFE_QA__.state().coins>startingCoins,beforePayment,{timeout:20000});
+  await page.locator('#orderBtn').click();
+  await page.waitForFunction(()=>window.__RETIREMENT_LIFE_QA__.state().customerState==='walking',{timeout:3000});
+  await page.evaluate(()=>window.__RETIREMENT_LIFE_QA__.finishCustomerForTest());
+  await page.waitForFunction((startingCoins)=>window.__RETIREMENT_LIFE_QA__.state().coins>startingCoins,beforePayment,{timeout:5000});
 
   await page.evaluate(()=>window.__RETIREMENT_LIFE_QA__.setInventory({tomato:2}));
   const beforeMove=await page.evaluate(()=>window.__RETIREMENT_LIFE_QA__.state().player);
