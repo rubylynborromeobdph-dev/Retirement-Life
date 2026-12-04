@@ -105,7 +105,24 @@ function addFurniture(id){let g=new THREE.Group();g.position.set(4+Math.random()
 // Player with soft proportions and idle bob
 const player=new THREE.Group();scene.add(player);ball(player,0,.85,0,.4,0x6b9eaa,1.25);ball(player,0,1.52,0,.3,0xe4b28d);ball(player,0,1.7,-.06,.29,0x624532,.6);ball(player,-.1,1.51,.25,.035,0x334b45);ball(player,.1,1.51,.25,.035,0x334b45);player.position.set(-1,0,3);
 let coins=120,bag=0,xp=0,selected='tomato',harvestMode=false,level=1,inventory={tomato:0,lettuce:0,carrot:0,corn:0,strawberry:0,pumpkin:0,wheat:0,potato:0,blueberry:0,pineapple:0,chili:0,eggplant:0,coconut:0,coffee:0,milk:0,eggs:0,wool:0,truffles:0,honey:0},unlockedDishes=0,served=0,soundOn=false,audioCtx=null,dragging=false,dragVisited=new Set(),cooking=null,readyDish=null,customerWaiting=false;
-const recipes=[{name:'Tropical Tomato Salad',emoji:'🥗',need:{tomato:2,lettuce:1},sell:42},{name:'Island Carrot Soup',emoji:'🍲',need:{carrot:2},sell:38},{name:'Garden Veggie Toast',emoji:'🥪',need:{tomato:1,lettuce:1},sell:48},{name:'Sunshine Harvest Bowl',emoji:'🥙',need:{carrot:1,tomato:1,lettuce:1},sell:62},{name:'Farmhouse Omelette',emoji:'🍳',need:{eggs:2,milk:1},sell:82},{name:'Creamy Potato Soup',emoji:'🥣',need:{potato:2,milk:1},sell:95},{name:'Blueberry Pancakes',emoji:'🥞',need:{blueberry:2,eggs:1,milk:1},sell:115},{name:'Tropical Pineapple Tart',emoji:'🥧',need:{pineapple:1,wheat:2,eggs:1},sell:135},{name:'Island Feast Platter',emoji:'🍽️',need:{tomato:2,lettuce:2,carrot:2,milk:1},sell:160},{name:'Honey Berry Toast',emoji:'🍯',need:{wheat:2,honey:1,blueberry:1},sell:185},{name:'Truffle Garden Pasta',emoji:'🍝',need:{wheat:2,truffles:1,milk:1},sell:210},{name:'Golden Farm Breakfast',emoji:'🍳',need:{eggs:2,milk:2,pineapple:1},sell:230},{name:'Coconut Honey Cake',emoji:'🍰',need:{coconut:1,honey:1,wheat:2},sell:255},{name:'Island Coffee Pudding',emoji:'🍮',need:{coffee:1,milk:2,eggs:1},sell:280},{name:'Roasted Garden Eggplant',emoji:'🍆',need:{eggplant:2,chili:1,truffles:1},sell:310}];
+const recipes=[
+{name:'Tropical Tomato Salad',emoji:'🥗',need:{tomato:2,lettuce:1},sell:42},
+{name:'Island Carrot Soup',emoji:'🍲',need:{carrot:2},sell:38},
+{name:'Sweet Corn Chowder',emoji:'🌽',need:{corn:2,milk:1},sell:62},
+{name:'Strawberry Jam Tart',emoji:'🍓',need:{strawberry:2,wheat:1},sell:75},
+{name:'Pumpkin Island Soup',emoji:'🎃',need:{pumpkin:2,milk:1},sell:82},
+{name:'Garden Veggie Toast',emoji:'🥪',need:{tomato:1,lettuce:1},sell:88},
+{name:'Creamy Potato Soup',emoji:'🥣',need:{potato:2,milk:1},sell:95},
+{name:'Farmhouse Omelette',emoji:'🍳',need:{eggs:2,milk:1},sell:105},
+{name:'Blueberry Pancakes',emoji:'🥞',need:{blueberry:2,eggs:1,milk:1},sell:125},
+{name:'Tropical Pineapple Tart',emoji:'🥧',need:{pineapple:1,wheat:2,eggs:1},sell:145},
+{name:'Honey Berry Toast',emoji:'🍯',need:{wheat:2,honey:1,blueberry:1},sell:165},
+{name:'Truffle Garden Pasta',emoji:'🍝',need:{wheat:2,truffles:1,milk:1},sell:185},
+{name:'Golden Farm Breakfast',emoji:'🍳',need:{eggs:2,milk:2,pineapple:1},sell:205},
+{name:'Coconut Honey Cake',emoji:'🍰',need:{coconut:1,honey:1,wheat:2},sell:235},
+{name:'Island Coffee Pudding',emoji:'🍮',need:{coffee:1,milk:2,eggs:1},sell:265},
+{name:'Roasted Garden Eggplant',emoji:'🍆',need:{eggplant:2,chili:1,truffles:1},sell:295}
+];
 // Level rewards: crop varieties every 2 levels, animals every 2-3 levels.
 function levelNow(){return 1+Math.floor(xp/60)}
 const animalDefs={chicken:{name:'Chicken',emoji:'🐔',level:1,cost:0,product:'eggs',yield:1,period:32,color:0xfff0d5},cow:{name:'Cow',emoji:'🐮',level:3,cost:90,product:'milk',yield:2,period:48,color:0xf4eee0},pig:{name:'Pig',emoji:'🐷',level:5,cost:125,product:'truffles',yield:1,period:68,color:0xe9a0a0},sheep:{name:'Sheep',emoji:'🐑',level:7,cost:150,product:'wool',yield:1,period:60,color:0xfff5df},goat:{name:'Goat',emoji:'🐐',level:9,cost:180,product:'milk',yield:1,period:48,color:0xd8c9a8},duck:{name:'Duck',emoji:'🦆',level:11,cost:210,product:'eggs',yield:2,period:38,color:0xe9d27b},bee:{name:'Bee hive',emoji:'🐝',level:13,cost:240,product:'honey',yield:2,period:55,color:0xf2bf45}};
@@ -125,7 +142,7 @@ const taskDeck=[
 {title:'Day 6: Farm expansion',desc:'Adopt a pig for the animal yard.',type:'adopt',animal:'pig',goal:1,xp:100,coins:100},
 {title:'Day 7: Kitchen star',desc:'Serve 3 meals to your guests.',type:'serve',goal:3,xp:130,coins:125}
 ];let taskIndex=0,taskProgress=0,taskDone=false,plantedVarieties=[];
-function taskAction(type,value){if(taskDone)return;let t=taskDeck[taskIndex];if(t.type!==type)return;if(type==='variety'){if(!plantedVarieties.includes(value))plantedVarieties.push(value);taskProgress=plantedVarieties.length}else if(type==='collect')taskProgress+=Math.max(1,Number(value)||1);else if(type==='adopt'){if(value!==t.animal)return;taskProgress++}else if(type==='crop'){if(value!==t.crop)return;taskProgress++}else taskProgress++;if(taskProgress>=t.goal){taskDone=true;coins+=t.coins;xp+=t.xp;toast('Task complete! +'+t.xp+' XP and '+t.coins+' coins 🎉');ui()}}
+function taskAction(type,value){if(taskDone)return;let t=taskDeck[taskIndex];if(t.type!==type)return;if(type==='variety'){if(!plantedVarieties.includes(value))plantedVarieties.push(value);taskProgress=plantedVarieties.length}else if(type==='collect')taskProgress+=Math.max(1,Number(value)||1);else if(type==='adopt'){if(value!==t.animal)return;taskProgress++}else if(type==='crop'){if(value!==t.crop)return;taskProgress++}else taskProgress++;if(taskProgress>=t.goal){taskDone=true;coins+=t.coins;addXP(t.xp);toast('Task complete! +'+t.xp+' XP and '+t.coins+' coins 🎉')}}
 function nextTask(){if(!taskDone)return;taskIndex=(taskIndex+1)%taskDeck.length;taskProgress=0;taskDone=false;plantedVarieties=[];ui()}
 function animalShape(kind,x,z){let g=new THREE.Group();g.position.set(x,0,z);scene.add(g);let bodyColor=animalDefs[kind].color;
 if(kind==='chicken'||kind==='duck'){ball(g,0,.42,0,kind==='duck'?.38:.34,bodyColor,.8);ball(g,.22,.6,.02,.17,bodyColor);ball(g,.37,.57,.1,.075,kind==='duck'?0xe69a38:0xe9a04b);if(kind==='chicken')ball(g,.2,.77,0,.07,0xe47d68);else{ball(g,-.22,.64,-.02,.12,0x7da56a);ball(g,.03,.68,-.28,.22,0x9cbd78,.5)}}
