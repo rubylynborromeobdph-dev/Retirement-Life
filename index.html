@@ -21,6 +21,23 @@ button:hover{transform:translateY(-2px);background:#f7d98d}button.active{backgro
 #intro{position:fixed;z-index:20;inset:0;display:flex;align-items:center;justify-content:center;padding:18px;background:linear-gradient(#183c4655,#183c4688)}#introCard{width:min(620px,96vw);padding:25px;text-align:center}.eyebrow{color:#7b9b75;font-weight:1000;letter-spacing:2px;font-size:11px}.storyTitle{font-size:clamp(26px,5vw,42px);line-height:1.05;margin:8px 0 12px;color:#345b4c}.storyText{font-size:15px;line-height:1.65;min-height:78px}#intro{padding:0;background:#142b36;overflow:hidden}#introCard{position:relative;width:100%;height:100%;max-width:none;border:0;border-radius:0;padding:0;background:#142b36;color:#fff;box-shadow:none;overflow:hidden;text-align:left}.cinemaStage{position:absolute;inset:0;overflow:hidden;background:#80c8d2}.cinemaStage svg{width:100%;height:100%;display:block}.cinemaShade{position:absolute;inset:0;background:linear-gradient(90deg,#102b35b8 0%,#102b352b 56%,transparent 100%),linear-gradient(0deg,#10232ab0,transparent 48%);pointer-events:none}.cinemaCopy{position:absolute;left:clamp(22px,7vw,110px);bottom:clamp(95px,14vh,145px);width:min(560px,82vw);color:#fff;text-shadow:0 3px 18px #142b36a8}.eyebrow{color:#ffe0a0;font-weight:1000;letter-spacing:3px;font-size:11px}.storyTitle{font-family:Georgia,serif;font-size:clamp(34px,6vw,72px);line-height:.98;margin:12px 0 16px;color:#fff;text-shadow:0 5px 24px #132c39}.storyText{font-family:Georgia,serif;font-size:clamp(15px,1.7vw,21px);line-height:1.5;min-height:0;max-width:540px;color:#fff9ec}.introActions{position:absolute;right:clamp(20px,5vw,72px);bottom:clamp(24px,5vh,48px);display:flex;gap:10px;z-index:3}.introActions button{padding:13px 20px;border-radius:999px;font-size:14px}.cinemaProgress{position:absolute;left:0;right:0;top:0;height:5px;background:#ffffff30;z-index:4}.cinemaProgress span{display:block;height:100%;width:0;background:#ffd27b;box-shadow:0 0 15px #ffe2a1}.cinemaChapter{position:absolute;right:clamp(20px,5vw,72px);top:28px;color:#fff;font-size:11px;font-weight:900;letter-spacing:2px;text-shadow:0 2px 8px #173b45;z-index:3}.cinemaSkip{background:#ffffff20;color:white;box-shadow:none;border:1px solid #ffffff66}.cinemaNext{background:#f6c36e;color:#3a493e}.cinemaStage .cloud{animation:cloudDrift 28s linear infinite}.cinemaStage .cloud.c2{animation-duration:38s;animation-direction:reverse}.cinemaStage .wave{animation:waveMove 3.5s ease-in-out infinite alternate;transform-origin:center}.cinemaStage .wave.w2{animation-delay:-1.7s;animation-duration:5s}.cinemaStage .personWalk{animation:walkCycle .65s ease-in-out infinite alternate;transform-origin:center bottom}.cinemaStage .yacht{animation:yachtSail 9s ease-in-out infinite alternate}.cinemaStage .rain{animation:rainFall .55s linear infinite}.cinemaStage .lightning{animation:flash 4s infinite}.cinemaStage .sun{animation:sunGlow 4s ease-in-out infinite alternate}.cinemaStage .bird{animation:birdFly 8s linear infinite}.cinemaStage .titleFade{animation:sceneReveal 1.2s ease both}@keyframes cloudDrift{from{transform:translateX(-8%)}to{transform:translateX(12%)}}@keyframes waveMove{from{transform:translateX(-2%) scaleY(.9)}to{transform:translateX(2%) scaleY(1.12)}}@keyframes walkCycle{from{transform:rotate(-5deg) translateY(0)}to{transform:rotate(5deg) translateY(-4px)}}@keyframes yachtSail{from{transform:translateX(-7px) rotate(-1deg)}to{transform:translateX(20px) rotate(1deg)}}@keyframes rainFall{from{transform:translateY(-30px)}to{transform:translateY(50px)}}@keyframes flash{0%,90%,100%{opacity:0}92%,94%{opacity:.95}}@keyframes sunGlow{from{opacity:.7;transform:scale(.96)}to{opacity:1;transform:scale(1.05)}}@keyframes birdFly{from{transform:translateX(-150px)}to{transform:translateX(1400px)}}@keyframes sceneReveal{from{opacity:0;transform:scale(1.04)}to{opacity:1;transform:scale(1)}}@media(max-width:650px){#introCard{padding:0}.cinemaCopy{bottom:115px;width:88vw}.storyTitle{font-size:38px}.storyText{font-size:15px}.cinemaChapter{top:18px}.introActions{left:18px;right:18px;bottom:20px;justify-content:flex-end}.introActions button{padding:11px 15px}.cinemaShade{background:linear-gradient(90deg,#102b357e,#102b3520),linear-gradient(0deg,#10232ad9,transparent 70%)}}.introActions{display:flex;justify-content:center;gap:9px;flex-wrap:wrap}.primary{background:#e9a66e;color:#fff}.muted{background:#e7efdf}
 #levelNote{font-size:12px;color:#6c7d71}
 @media(max-width:650px){#brand{font-size:12px;padding:8px}#stats{gap:4px}.stat{font-size:11px;padding:8px}#quest{top:68px;max-width:175px;font-size:11px;padding:9px}#right{top:68px}#toolbar{bottom:7px;width:calc(100vw - 12px)}button{font-size:11px;padding:9px 10px}#introCard{padding:17px}.storyArt{height:110px;font-size:55px}}
+
+/* Production UI polish: warm island palette, clearer hierarchy and safer touch targets. */
+:root{--cream:#fff8e9;--ink:#294b42;--green:#4f8d65;--deep:#285a4b;--gold:#f2c56c;--coral:#df8068}
+body{font-family:ui-rounded,"Avenir Next",Nunito,"Trebuchet MS",system-ui,sans-serif;background:#83cbd0}
+.panel{background:rgba(255,250,235,.96);border:1px solid rgba(255,255,255,.95);border-radius:22px;box-shadow:0 10px 28px rgba(38,76,58,.18),inset 0 1px rgba(255,255,255,.9);backdrop-filter:blur(12px)}
+#brand{font-size:16px;letter-spacing:1.2px;color:#285a4b;text-shadow:0 1px #fff}
+.stat{border-radius:16px;color:#315b4c;min-width:76px;text-align:center}
+#quest{border-left:4px solid #e6b75e;max-width:270px}
+button{border-radius:15px;background:linear-gradient(180deg,#fffdf5,#e9f0df);color:#315447;box-shadow:0 3px 0 #c8d4bc,0 5px 12px rgba(38,76,58,.09);font-weight:850;letter-spacing:.1px}
+button:hover{background:linear-gradient(180deg,#fff6d8,#f5d88c);transform:translateY(-2px)}
+button.active{background:linear-gradient(180deg,#ffe7a4,#f3c96d);box-shadow:0 3px 0 #d4a84c}
+#toolbar{border-radius:22px;padding:9px;gap:8px}
+.sheet{border-radius:25px;border:1px solid #fff;box-shadow:0 22px 70px #183c3755}
+.item{border:1px solid #eadfbd;box-shadow:0 3px 10px #5b604015}
+#toast{border:1px solid #ffffff66;background:linear-gradient(135deg,#315f4e,#24483e);box-shadow:0 10px 28px #173b3550}
+@media(max-width:650px){#toolbar{justify-content:flex-start;bottom:6px;padding:7px;border-radius:18px}#toolbar button{min-height:42px;padding:9px 11px}#stats .stat{min-width:0}.panel{border-radius:17px}#quest{max-width:165px}}
+
 </style>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.161.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.161.0/examples/jsm/"}}</script>
 </head>
@@ -85,9 +102,51 @@ const villagers=[npc(-6,1,0x73a8b1),npc(9,2,0xe59b77),npc(14,-1,0x8b9fce)];
 // starter garden: plots are visible soft-edged beds with rounded raised borders
 const waterEffects=[];const plots=[];const seeds={tomato:{name:'Tomato',emoji:'🍅',color:0xe35c4e,seedCost:4,sell:13,level:1},lettuce:{name:'Lettuce',emoji:'🥬',color:0x79bd65,seedCost:3,sell:11,level:1},carrot:{name:'Carrot',emoji:'🥕',color:0xf2a04b,seedCost:3,sell:12,level:1},corn:{name:'Sweet corn',emoji:'🌽',color:0xf2ca52,seedCost:5,sell:18,level:3},strawberry:{name:'Strawberry',emoji:'🍓',color:0xe84d65,seedCost:6,sell:23,level:5},pumpkin:{name:'Pumpkin',emoji:'🎃',color:0xe98d36,seedCost:8,sell:30,level:7},wheat:{name:'Wheat',emoji:'🌾',color:0xd9b45b,seedCost:5,sell:17,level:9},potato:{name:'Potato',emoji:'🥔',color:0xc49a68,seedCost:7,sell:22,level:11},blueberry:{name:'Blueberry',emoji:'🫐',color:0x627ac4,seedCost:9,sell:29,level:13},pineapple:{name:'Pineapple',emoji:'🍍',color:0xd9a83e,seedCost:12,sell:38,level:15},chili:{name:'Chili pepper',emoji:'🌶️',color:0xd94c3d,seedCost:14,sell:45,level:17},eggplant:{name:'Eggplant',emoji:'🍆',color:0x79509a,seedCost:16,sell:52,level:19},coconut:{name:'Coconut',emoji:'🥥',color:0x9b7048,seedCost:19,sell:62,level:21},coffee:{name:'Coffee beans',emoji:'☕',color:0x76503b,seedCost:22,sell:72,level:23}};
 for(let i=0;i<12;i++){let x=-5.2+(i%4)*2.05,z=8+Math.floor(i/4)*2.05;let g=new THREE.Group();g.position.set(x,0,z);scene.add(g);mesh(g,new THREE.BoxGeometry(1.78,.22,1.72),M(0x9d7654),0,.11,0);mesh(g,new THREE.BoxGeometry(1.58,.12,1.5),M(0x80583e),0,.25,0);mesh(g,new THREE.BoxGeometry(1.48,.04,1.4),M(0x946947),0,.32,0);let hitArea=new THREE.Mesh(new THREE.PlaneGeometry(1.78,1.72),new THREE.MeshBasicMaterial({transparent:true,opacity:0,side:THREE.DoubleSide,depthWrite:false}));hitArea.rotation.x=-Math.PI/2;hitArea.position.y=.43;g.add(hitArea);let highlight=new THREE.Mesh(new THREE.RingGeometry(.78,.91,4),new THREE.MeshBasicMaterial({color:0xffdf75,transparent:true,opacity:.95,side:THREE.DoubleSide,depthWrite:false}));highlight.rotation.x=-Math.PI/2;highlight.position.y=.445;highlight.visible=false;g.add(highlight);plots.push({group:g,hitArea,crop:null,planted:0,plants:[],ready:false,stage:-1,watered:false,highlight})}
-function plantLook(p,type,stage){p.plants.forEach(o=>p.group.remove(o));p.plants=[];if(!type)return;let color=seeds[type].color;for(let i=0;i<5;i++){let x=((i%3)-1)*.36,z=(Math.floor(i/3)-.5)*.5;let stem=mesh(p.group,new THREE.CylinderGeometry(.035,.05,.42+stage*.18,7),M(0x4d914d),x,.53+stage*.09,z);p.plants.push(stem);let leaves=ball(p.group,x-.13,.67+stage*.15,z,.19,0x68ad62,.55);leaves.rotation.z=-.7;p.plants.push(leaves);let head=ball(p.group,x,.78+stage*.21,z,.16+stage*.08,stage>=2?color:0x78b96b,.9);p.plants.push(head);if(type==='tomato'&&stage>=2)for(let k=0;k<2;k++)p.plants.push(ball(p.group,x+(k?-.12:.12),.72+stage*.2,z+.12,.11,color))}
+function plantLook(p,type,stage){
+  p.plants.forEach(o=>p.group.remove(o));p.plants=[];if(!type)return;
+  const scale=[.58,.82,1.08][stage]||1,green=M(0x4f9854),light=M(0x80bd68),fruit=M(seeds[type].color);
+  const add=(o)=>{p.plants.push(o);return o};
+  const leaf=(x,y,z,sx,sy,sz,rot=0)=>{let o=add(ball(p.group,x,y,z,.2,stage===0?0x77b96b:0x5b9f55,1));o.scale.set(sx,sy,sz);o.rotation.z=rot;return o};
+  const stem=(x,y,z,h,r=.045)=>add(mesh(p.group,new THREE.CylinderGeometry(r*.7,r,h,8),green,x,y,z));
+  const cluster=(x,z)=>{const h=.48*scale;stem(x,.47+h/2,z,h);leaf(x-.13,.59*scale,z,.95*scale,.48*scale,.55*scale,-.65);leaf(x+.13,.61*scale,z,.95*scale,.48*scale,.55*scale,.65)};
+  if(type==='tomato'){
+    for(let i=0;i<3;i++){let x=(i-1)*.34;stem(x,.65*scale,0,.7*scale,.04);leaf(x-.16,.83*scale,0,1.1,.48,.58,-.65);leaf(x+.15,.9*scale,0,1.1,.48,.58,.65);if(stage>=2){ball(p.group,x,.74*scale,.18,.13,fruit,1.05);ball(p.group,x+.12,.88*scale,-.06,.11,fruit)}}
+  }else if(type==='lettuce'){
+    for(let i=0;i<9;i++){let a=i*Math.PI*2/9,r=.19+(i%2)*.06;let o=leaf(Math.cos(a)*r,.53*scale+(i%3)*.035,Math.sin(a)*r,1.1*scale,.55*scale,.8*scale,a);o.material=light}
+    ball(p.group,0,.61*scale,0,.2*scale,0x9bcf76,1.1);
+  }else if(type==='carrot'){
+    for(let i=0;i<5;i++){let a=i*1.25,x=Math.cos(a)*.13,z=Math.sin(a)*.13;let fr=stem(x,.83*scale,z,.7*scale,.025);fr.rotation.z=Math.cos(a)*.35;leaf(x+.12,.9*scale,z,.5,.9,.42,Math.sin(a)*.5}
+    if(stage>=1){let root=add(mesh(p.group,new THREE.ConeGeometry(.13*scale,.48*scale,9),fruit,0,.42*scale,.13));root.rotation.x=Math.PI}
+  }else if(type==='corn'){
+    for(let i=-1;i<=1;i++){stem(i*.22,.86*scale,0,1.25*scale,.055);leaf(i*.22-.18,.76*scale,.02,.45,1.6,.42,-.6);leaf(i*.22+.18,1.02*scale,.03,.45,1.5,.42,.6);if(stage>=2)ball(p.group,i*.22,.82*scale,.2,.13,0xf4d35e,1.8)}
+  }else if(type==='strawberry'){
+    for(let i=0;i<7;i++){let a=i*2.4,x=Math.cos(a)*.22,z=Math.sin(a)*.22;leaf(x,.54*scale,z,1.15,.5,.8,a);if(stage>=2&&i%2===0)ball(p.group,x,.42*scale,z+.08,.105,fruit)}
+  }else if(type==='pumpkin'){
+    for(let i=0;i<5;i++){let a=i*1.26,x=Math.cos(a)*.2,z=Math.sin(a)*.2;leaf(x,.58*scale,z,1.15,.45,.85,a)}
+    stem(0,.68*scale,0,.3*scale,.05);if(stage>=2){let b=ball(p.group,0,.42*scale,.12,.34,fruit,.78);b.scale.x=1.15}
+  }else if(type==='wheat'){
+    for(let i=0;i<7;i++){let x=(i-3)*.09;let st=stem(x,.75*scale,0,1.1*scale,.018);st.rotation.z=(i-3)*.08;if(stage>=1){let head=add(mesh(p.group,new THREE.ConeGeometry(.075,.32*scale,7),M(0xe1bd60),x,1.25*scale,.02));head.rotation.z=-.12}}
+  }else if(type==='potato'){
+    for(let i=0;i<5;i++){let a=i*1.26,x=Math.cos(a)*.2,z=Math.sin(a)*.2;stem(x,.6*scale,z,.5*scale,.03);leaf(x+.1,.75*scale,z,.95,.5,.7,a)}
+    if(stage>=2)for(let i=0;i<3;i++)ball(p.group,(i-1)*.18,.39,.18,.13,0xb88a5b,.8)
+  }else if(type==='blueberry'){
+    for(let i=0;i<7;i++){let a=i*2.4,x=Math.cos(a)*.23,z=Math.sin(a)*.2;stem(x,.69*scale,z,.75*scale,.025);leaf(x,.9*scale,z,.9,.5,.7,a);if(stage>=2)for(let k=0;k<2;k++)ball(p.group,x+(k-.5)*.1,.68*scale+k*.06,z+.08,.075,0x5369b4)}
+  }else if(type==='pineapple'){
+    let body=add(mesh(p.group,new THREE.CylinderGeometry(.2*scale,.26*scale,.55*scale,9),fruit,0,.54*scale,.05));body.rotation.z=-.08;
+    for(let i=0;i<9;i++){let a=i*Math.PI*2/9,l=add(mesh(p.group,new THREE.ConeGeometry(.075,.65*scale,6),green,Math.cos(a)*.12,.98*scale,Math.sin(a)*.12));l.rotation.z=Math.cos(a)*.42;l.rotation.x=Math.sin(a)*.42}
+  }else if(type==='chili'){
+    for(let i=0;i<4;i++){let x=(i-1.5)*.14;stem(x,.74*scale,0,.92*scale,.025);leaf(x-.1,.78*scale,.02,.8,.42,.55,-.5);if(stage>=2){let pepper=add(mesh(p.group,new THREE.ConeGeometry(.07,.34,8),fruit,x,.55*scale,.17));pepper.rotation.z=Math.PI*.85}}
+  }else if(type==='eggplant'){
+    for(let i=0;i<4;i++){let x=(i-1.5)*.17;stem(x,.74*scale,0,.95*scale,.03);leaf(x,.87*scale,.02,1.2,.5,.8,i*.2);if(stage>=2){let e=ball(p.group,x+.08,.61*scale,.16,.12,fruit,1.8);e.rotation.z=-.4}}
+  }else if(type==='coconut'){
+    stem(0,.86*scale,0,1.35*scale,.09);for(let i=0;i<7;i++){let a=i*Math.PI*2/7;let fr=add(mesh(p.group,new THREE.ConeGeometry(.12,.95*scale,7),light,Math.cos(a)*.3,1.4*scale,Math.sin(a)*.3));fr.rotation.z=Math.cos(a)*.8;fr.rotation.x=Math.sin(a)*.8}
+    if(stage>=2)for(let i=0;i<3;i++)ball(p.group,Math.cos(i*2.1)*.15,1.03*scale,Math.sin(i*2.1)*.15,.12,0x8a603f)
+  }else if(type==='coffee'){
+    for(let i=0;i<5;i++){let a=i*1.25,x=Math.cos(a)*.2,z=Math.sin(a)*.2;stem(x,.75*scale,z,.95*scale,.035);leaf(x,.91*scale,z,1.05,.55,.72,a);if(stage>=2)for(let k=0;k<3;k++)ball(p.group,x+(k-1)*.08,.68*scale,z+.1,.06,0xb84f42)}
+  }else cluster(0,0);
+  p.plants.forEach(o=>{if(o.position)o.position.y*=1});
 }
-function farmSign(){let g=new THREE.Group();g.position.set(-9,0,8);scene.add(g);mesh(g,new THREE.CylinderGeometry(.09,.12,2.3,8),mats.wood,0,1.15,0);rounded(g,0,2.05,0,2.1,.8,.2,0xecc88b,.1);return g}farmSign();
+function farmSign()function farmSign(){let g=new THREE.Group();g.position.set(-9,0,8);scene.add(g);mesh(g,new THREE.CylinderGeometry(.09,.12,2.3,8),mats.wood,0,1.15,0);rounded(g,0,2.05,0,2.1,.8,.2,0xecc88b,.1);return g}farmSign();
 const chickens=[];
 // restaurant starts as a small locked plot, unlocked at level 5
 // A proper open-front island restaurant, with a dining deck, kitchen, counter and seating.
@@ -116,8 +175,38 @@ restaurantTable(-3.8,1.3);restaurantTable(3.8,1.3);restaurantTable(0,2.8);
 const diner=npc(4,-5,0xe5a17f);diner.visible=false;const mealPlate=new THREE.Group();mealPlate.position.set(7.8,1.12,-6.7);scene.add(mealPlate);mesh(mealPlate,new THREE.CylinderGeometry(.48,.48,.08,24),M(0xfff6df),0,.1,0);ball(mealPlate,0,.22,0,.2,0xd97855,.45);mealPlate.visible=false;let customerState='none',customerTimer=0;
 const furnitures=[];const furniture=[{id:'table',name:'Island table',emoji:'🪵',cost:45},{id:'chair',name:'Woven chair',emoji:'🪑',cost:25},{id:'flower',name:'Flower pot',emoji:'🌺',cost:18}];
 function addFurniture(id){let g=new THREE.Group();g.position.set(4+Math.random()*2,0,-4+Math.random()*2);scene.add(g);if(id==='table'){mesh(g,new THREE.CylinderGeometry(.68,.68,.16,16),M(0xb47b4f),0,.9,0);mesh(g,new THREE.CylinderGeometry(.12,.16,.9,10),M(0x8b5c3e),0,.43,0)}else if(id==='chair'){mesh(g,new THREE.CylinderGeometry(.43,.43,.13,12),M(0xd4a36d),0,.48,0);rounded(g,0,.95,-.28,.75,.9,.14,0xb47b4f,.12)}else{let pot=mesh(g,new THREE.CylinderGeometry(.22,.32,.4,12),M(0xd27d62),0,.2,0);ball(g,0,.65,0,.35,0xe77d8a)}furnitures.push(g)}
-// Player with soft proportions and idle bob
-const player=new THREE.Group();scene.add(player);ball(player,0,.85,0,.4,0x6b9eaa,1.25);ball(player,0,1.52,0,.3,0xe4b28d);ball(player,0,1.7,-.06,.29,0x624532,.6);ball(player,-.1,1.51,.25,.035,0x334b45);ball(player,.1,1.51,.25,.035,0x334b45);const playerLimbs=[];for(const x of [-.2,.2]){let arm=new THREE.Group();arm.position.set(x,1.05,0);mesh(arm,new THREE.CylinderGeometry(.09,.11,.62,9),M(0x6b9eaa),0,-.28,0);player.add(arm);playerLimbs.push(arm);let leg=new THREE.Group();leg.position.set(x*.6,.52,0);mesh(leg,new THREE.CylinderGeometry(.11,.13,.58,9),M(0x5b5148),0,-.25,0);player.add(leg);playerLimbs.push(leg)}player.position.set(-1,0,3);
+// Player avatar: a stylized islander with a distinct silhouette, hair, face, dress and apron.
+const player=new THREE.Group();scene.add(player);
+const skinMat=M(0xd99b78),hairMat=M(0x493329),dressMat=M(0x4d8e83),apronMat=M(0xf0d5ad),shoeMat=M(0x68483d);
+const torso=mesh(player,new THREE.CylinderGeometry(.27,.36,.82,18),dressMat,0,1.02,0);torso.rotation.z=0;
+ball(player,0,1.47,0,.31,0xd99b78,1.08);
+ball(player,0,1.61,-.055,.315,0x493329,.88);
+ball(player,0,1.39,-.13,.29,0x493329,.9);
+ball(player,-.245,1.43,-.02,.12,0x493329,1.35);
+ball(player,.245,1.43,-.02,.12,0x493329,1.35);
+ball(player,0,1.67,.15,.19,0x493329,.62);
+for(const ex of [-.105,.105]){
+  ball(player,ex,1.49,.275,.035,0xfff7e9,.85);
+  ball(player,ex,1.49,.305,.019,0x493b32,.9);
+  let brow=mesh(player,new THREE.CylinderGeometry(.018,.022,.105,7),M(0x493329),ex,1.555,.277);brow.rotation.z=ex<0?-.16:.16;
+}
+ball(player,0,1.425,.302,.035,0xc78365,.75);
+let smile=mesh(player,new THREE.TorusGeometry(.055,.009,5,16,Math.PI),M(0x8f4f4b),0,1.385,.292);smile.rotation.z=Math.PI;
+const apron=mesh(player,new THREE.BoxGeometry(.34,.5,.035),apronMat,0,.92,.19);apron.rotation.z=0;
+rounded(player,0,.67,.2,.28,.13,.06,0xd7b98f,.04);
+const playerLimbs=[];
+for(const side of [-1,1]){
+  const arm=new THREE.Group();arm.position.set(side*.31,1.28,0);player.add(arm);
+  let sleeve=mesh(arm,new THREE.CylinderGeometry(.105,.12,.27,12),dressMat,0,-.11,0);sleeve.rotation.z=side*.12;
+  let forearm=mesh(arm,new THREE.CylinderGeometry(.065,.078,.34,12),skinMat,0,-.39,.015);forearm.rotation.z=-side*.08;
+  ball(arm,0,-.58,.02,.085,0xd99b78,.9);playerLimbs.push(arm);
+  const leg=new THREE.Group();leg.position.set(side*.16,.53,0);player.add(leg);
+  mesh(leg,new THREE.CylinderGeometry(.09,.105,.48,12),skinMat,0,-.22,0);
+  mesh(leg,new THREE.SphereGeometry(.12,12,10),shoeMat,0,-.47,.07).scale.set(1,.55,1.45);
+  playerLimbs.push(leg);
+}
+const pony=ball(player,-.27,1.39,-.18,.16,0x493329,1.55);pony.rotation.z=-.3;
+player.position.set(-1,0,3);
 let coins=120,bag=0,xp=0,selected='tomato',plantMode=false,harvestMode=false,waterMode=false,level=1,inventory={tomato:0,lettuce:0,carrot:0,corn:0,strawberry:0,pumpkin:0,wheat:0,potato:0,blueberry:0,pineapple:0,chili:0,eggplant:0,coconut:0,coffee:0,milk:0,eggs:0,wool:0,truffles:0,honey:0},unlockedDishes=0,served=0,soundOn=false,audioCtx=null,dragging=false,dragVisited=new Set(),cooking=null,readyDish=null,customerWaiting=false;
 const recipes=[
 {name:'Tropical Tomato Salad',emoji:'🥗',need:{tomato:2,lettuce:1},sell:42},
@@ -143,7 +232,7 @@ const recipes=[
 // Level rewards: crop varieties every 2 levels, animals every 2-3 levels.
 function levelNow(){return 1+Math.floor(xp/60)}
 const animalDefs={chicken:{name:'Chicken',emoji:'🐔',level:1,cost:0,product:'eggs',yield:1,period:32,color:0xfff0d5},cow:{name:'Cow',emoji:'🐮',level:3,cost:90,product:'milk',yield:2,period:48,color:0xf4eee0},pig:{name:'Pig',emoji:'🐷',level:5,cost:125,product:'truffles',yield:1,period:68,color:0xe9a0a0},sheep:{name:'Sheep',emoji:'🐑',level:7,cost:150,product:'wool',yield:1,period:60,color:0xfff5df},goat:{name:'Goat',emoji:'🐐',level:9,cost:180,product:'milk',yield:1,period:48,color:0xd8c9a8},duck:{name:'Duck',emoji:'🦆',level:11,cost:210,product:'eggs',yield:2,period:38,color:0xe9d27b},bee:{name:'Bee hive',emoji:'🐝',level:13,cost:240,product:'honey',yield:2,period:55,color:0xf2bf45}};
-const animalHerd={chicken:2,cow:0,pig:0,sheep:0,goat:0};let animalModels=[],animalProducts={milk:0,eggs:0,wool:0,truffles:0};
+const animalHerd={chicken:2,cow:0,pig:0,sheep:0,goat:0,duck:0,bee:0};let animalModels=[],animalProducts={milk:0,eggs:0,wool:0,truffles:0,honey:0};
 const taskDeck=[
 {title:'Day 1: Settle in',desc:'Plant 3 crops in your new garden.',type:'plant',goal:3,xp:35,coins:25},
 {title:'Day 1: Give them a drink',desc:'Water 2 planted crops to help them grow faster.',type:'water',goal:2,xp:30,coins:20},
@@ -162,11 +251,44 @@ const taskDeck=[
 ];let taskIndex=0,taskProgress=0,taskDone=false,plantedVarieties=[];
 function taskAction(type,value){if(taskDone)return;let t=taskDeck[taskIndex];if(t.type!==type)return;if(type==='variety'){if(!plantedVarieties.includes(value))plantedVarieties.push(value);taskProgress=plantedVarieties.length}else if(type==='collect')taskProgress+=Math.max(1,Number(value)||1);else if(type==='adopt'){if(value!==t.animal)return;taskProgress++}else if(type==='crop'){if(value!==t.crop)return;taskProgress++}else taskProgress++;if(taskProgress>=t.goal){taskDone=true;coins+=t.coins;addXP(t.xp);toast('Task complete! +'+t.xp+' XP and '+t.coins+' coins 🎉')}}
 function nextTask(){if(!taskDone)return;taskIndex=(taskIndex+1)%taskDeck.length;taskProgress=0;taskDone=false;plantedVarieties=[];ui()}
-function animalShape(kind,x,z){let g=new THREE.Group();g.position.set(x,0,z);scene.add(g);let bodyColor=animalDefs[kind].color;
-if(kind==='chicken'||kind==='duck'){ball(g,0,.42,0,kind==='duck'?.38:.34,bodyColor,.8);ball(g,.22,.6,.02,.17,bodyColor);ball(g,.37,.57,.1,.075,kind==='duck'?0xe69a38:0xe9a04b);if(kind==='chicken')ball(g,.2,.77,0,.07,0xe47d68);else{ball(g,-.22,.64,-.02,.12,0x7da56a);ball(g,.03,.68,-.28,.22,0x9cbd78,.5)}}
-else{ball(g,0,.62,0,kind==='cow'?.62:.53,bodyColor,kind==='pig'?.82:1);ball(g,.42,.72,.02,.3,bodyColor,.9);ball(g,.66,.67,.16,.14,kind==='pig'?0xd77f8a:0xe5b8a0);if(kind==='cow'){for(let i=0;i<4;i++)ball(g,(i%2?-.22:.22),.92,(i<2?-.18:.2),.13,0x66594e);ball(g,.53,.98,-.02,.1,0xf4eee0)}if(kind==='sheep')for(let i=0;i<5;i++)ball(g,Math.cos(i*1.25)*.4,.86,Math.sin(i*1.25)*.35,.22,0xfff8e9);if(kind==='goat'){mesh(g,new THREE.ConeGeometry(.08,.42,7),M(0xe8d8b5),.35,1.12,-.12);mesh(g,new THREE.ConeGeometry(.08,.42,7),M(0xe8d8b5),.55,1.12,-.12)}if(kind==='bee'){ball(g,0,.62,0,.38,0xf3c449,.72);for(let i=0;i<3;i++)mesh(g,new THREE.BoxGeometry(.1,.5,.58),M(0x554a32),-.12+i*.14,.62,0);ball(g,-.18,.95,-.08,.22,0xe9f5ef,.35);ball(g,.18,.95,-.08,.22,0xe9f5ef,.35)}}
-const legs=[];for(const x of [-.23,.23])for(const z of [-.2,.2]){let leg=new THREE.Group();leg.position.set(x,.43,z);mesh(leg,new THREE.CylinderGeometry(.075,.09,.48,8),M(kind==='chicken'||kind==='duck'?0xd49a45:0x80634e),0,-.2,0);g.add(leg);legs.push(leg)}g.userData.legs=legs;g.userData.phase=Math.random()*Math.PI*2;return g}
-const animalReady={chicken:0,cow:0,pig:0,sheep:0,goat:0,duck:0,bee:0};
+function animalShape(kind,x,z){
+  const g=new THREE.Group();g.position.set(x,0,z);scene.add(g);
+  const def=animalDefs[kind],fur=M(def.color),dark=M(0x55463b),skin=M(kind==='pig'?0xd88991:0xe7b9a0),eye=M(0x302a28);
+  const makeLegs=(count=4)=>{const legs=[];for(let i=0;i<count;i++){const side=i%2?1:-1,row=i<2?-.22:.22;const leg=new THREE.Group();leg.position.set(side*.24,.48,row);g.add(leg);mesh(leg,new THREE.CylinderGeometry(.075,.09,.46,10),M(kind==='chicken'||kind==='duck'?0xd69b43:0x82664f),0,-.2,0);if(kind==='cow'||kind==='pig'||kind==='sheep'||kind==='goat')ball(leg,0,-.43,.025,.095,0x5a463b,.72);legs.push(leg)}g.userData.legs=legs};
+  const eyePair=(headX,headY,headZ,spread=.12)=>{for(const side of [-1,1]){ball(g,headX+side*spread,headY,headZ+.19,.052,0xfff8e9);ball(g,headX+side*spread,headY,headZ+.235,.026,0x302a28)}};
+  if(kind==='chicken'||kind==='duck'){
+    ball(g,-.02,.43,0,kind==='duck'?.39:.34,def.color,.82);
+    ball(g,.23,.68,.04,.19,def.color,1.05);
+    eyePair(.23,.71,.18,.085);
+    if(kind==='duck'){rounded(g,.46,.61,.24,.28,.12,.24,0xe89a3b,.045);ball(g,-.2,.65,-.03,.17,0x7c9d70,.55)}
+    else{ball(g,.23,.91,.04,.09,0xd95f55,1.4);for(let i=-1;i<=1;i++)ball(g,.23+i*.07,.84,.09,.055,0xd95f55)}
+    for(const side of [-1,1]){let wing=ball(g,side*.13,.48,-.17,.22,kind==='duck'?0x8fae82:0xe7d9bd,.58);wing.rotation.z=side*.25}
+    makeLegs(2);
+  }else if(kind==='bee'){
+    ball(g,0,.68,0,.38,0xf4c64f,.76);
+    for(let i=0;i<3;i++)mesh(g,new THREE.BoxGeometry(.095,.53,.59),dark,-.13+i*.13,.68,-.01);
+    ball(g,.02,.98,.04,.19,0xf4c64f,.85);eyePair(.02,.98,.19,.07);
+    for(const side of [-1,1]){let wing=ball(g,side*.2,1.02,-.1,.23,0xe9f7f4,.26);wing.rotation.z=side*.22}
+    makeLegs(4);
+  }else{
+    const body=ball(g,-.02,.66,0,kind==='cow'?.62:.54,def.color,kind==='pig'?.82:kind==='sheep'?1.08:.92);
+    ball(g,.39,.76,.03,kind==='cow'?.31:.27,def.color,1.03);
+    ball(g,.56,.67,.2,kind==='pig'?.18:.14,kind==='pig'?0xd77f89:0xe6bda4,.78);
+    eyePair(.42,.84,.22,.115);
+    ball(g,.57,.63,.32,.025,0x704b48,.8);
+    if(kind==='cow'){
+      for(const [sx,sy,sz] of [[-.35,.96,-.12],[.03,.99,.2],[-.12,.95,-.3]])ball(g,sx,sy,sz,.17,0x5a5049,1.1);
+      for(const side of [-1,1]){let horn=mesh(g,new THREE.ConeGeometry(.07,.27,9),M(0xe8d9bd),.35+side*.14,1.08,-.03);horn.rotation.z=side*.32;ball(g,.31+side*.19,.92,.03,.13,def.color,.55)}
+      ball(g,.35,.57,-.31,.2,0xf0e7d8,.55);
+    }
+    if(kind==='pig'){ball(g,.58,.68,.34,.105,0x9e5863,.7);for(const side of [-1,1]){let ear=ball(g,.35+side*.16,1.01,.08,.12,0xd98791,1.35);ear.rotation.z=side*.55}}
+    if(kind==='sheep'){for(let i=0;i<9;i++){let a=i*Math.PI*2/9;ball(g,Math.cos(a)*.36,.9,Math.sin(a)*.32,.22,0xfff8e9,1.08)}ball(g,.48,.83,.03,.2,0x6c5146,1.05)}
+    if(kind==='goat'){for(const side of [-1,1]){let horn=mesh(g,new THREE.ConeGeometry(.065,.42,9),M(0xd9c7a8),.36+side*.13,1.12,-.05);horn.rotation.z=side*.32;ball(g,.31+side*.18,1.0,-.04,.11,def.color,.65)}ball(g,.5,.45,.0,.09,0x9d7552,1.7)}
+    makeLegs(4);
+  }
+  g.userData.phase=Math.random()*Math.PI*2;return g;
+}
+const animalReady={const animalReady={chicken:0,cow:0,pig:0,sheep:0,goat:0,duck:0,bee:0};
 const animalTimers={chicken:18,cow:0,pig:0,sheep:0,goat:0,duck:0,bee:0};
 function createAnimal(kind,index){
   const slot=animalModels.length,col=slot%4,row=Math.floor(slot/4);
@@ -221,18 +343,18 @@ $('#tasksBtn').onclick=tasksPanel;
 function ui(){level=levelNow();unlockedDishes=Math.min(recipes.length,Math.max(0,level-4));restaurant.visible=level>=5;$('#coins').textContent=coins;$('#level').textContent=level;$('#bag').textContent=bag;$('#recipeBtn').style.display=level>=5?'block':'none';$('#orderBtn').style.display=readyDish&&customerState==='waiting'?'block':'none';let t=taskDeck[taskIndex];$('#quest').innerHTML='<b>📋 '+t.title+'</b><br>'+t.desc+'<br><small>Progress: '+Math.min(taskProgress,t.goal)+'/'+t.goal+' · Reward: '+t.xp+' XP + '+t.coins+' coins</small><br><b>'+(level<5?'Restaurant unlocks at Level 5':'🍽️ Restaurant unlocked!')+'</b><br><small>Level '+level+' · '+(xp%60)+'/60 XP</small>'}
 function toast(t){let e=$('#toast');e.textContent=t;e.classList.add('show');clearTimeout(toast.timer);toast.timer=setTimeout(()=>e.classList.remove('show'),1900)}
 function addXP(n){let old=level;xp+=n;let now=levelNow();if(now>old){toast('Level '+now+'! '+(now===5?'Your restaurant is unlocked!' :'New crops, animals or recipes unlocked!'));if(now>=5){restaurant.visible=true;unlockedDishes=Math.min(recipes.length,now-4)}}ui()}
-function selectSeed(s){selected=s;plantMode=true;harvestMode=false;waterMode=false;$('#plantBtn').classList.add('active');$('#harvest').classList.remove('active');$('#waterBtn').classList.remove('active');toast(seeds[s].emoji+' '+seeds[s].name+' selected. Move over empty soil to plant, or drag across plots!')}
+function selectSeed(s){selected=s;plantMode=true;harvestMode=false;waterMode=false;$('#plantBtn').classList.add('active');$('#harvest').classList.remove('active');$('#waterBtn').classList.remove('active');toast(seeds[s].emoji+' '+seeds[s].name+' selected. Click an empty plot to plant.')}
 function seedPicker(){let html='<h2>🎒 Your seed backpack</h2><p>Choose a seed, then tap an empty garden plot. New seeds appear here as you level up.</p><div class="items">'+Object.entries(seeds).map(([id,s])=>{let unlocked=level>=s.level;return '<div class="item"><div class="emoji">'+s.emoji+'</div><b>'+s.name+'</b><small>'+(unlocked?'In bag: '+(inventory[id]||0)+' harvested<br>Seed cost: '+s.seedCost+' coins':'🔒 Unlocks at Level '+s.level)+'</small><button data-seedpick="'+id+'" '+(!unlocked?'disabled':'')+'>'+(unlocked?'Select seed':'Locked')+'</button></div>'}).join('')+'</div>';openModal(html);document.querySelectorAll('[data-seedpick]').forEach(b=>b.onclick=()=>{$('#modal').classList.remove('show');selectSeed(b.dataset.seedpick)})}
 $('#bagBtn').onclick=seedPicker;
 function plant(p){if(p.crop||harvestMode||waterMode)return;if(coins<seeds[selected].seedCost){toast('Not enough coins for seeds');return}coins-=seeds[selected].seedCost;p.crop=selected;p.planted=performance.now();p.ready=false;p.watered=false;p.stage=0;plantLook(p,selected,0);taskAction('plant',selected);taskAction('variety',selected);taskAction('crop',selected);ui()}
 function water(p){if(!p.crop){toast('Plant a seed here before watering.');return}if(p.ready){toast('This crop is already ready to harvest!');return}if(p.watered){toast('This crop has already been watered. 💧');return}p.watered=true;p.planted-=8000;let drops=new THREE.Group();drops.position.copy(p.group.position);scene.add(drops);for(let i=0;i<9;i++){let d=mesh(drops,new THREE.SphereGeometry(.055,8,8),M(0x79c9e8),((i%3)-1)*.34,1.5+Math.floor(i/3)*.22,((i%2)-.5)*.34);d.scale.set(.8,1.5,.8);d.userData.fall=1.1+Math.random()*.7}waterEffects.push({group:drops,age:0});taskAction('water',1);toast('Watered! Your crop grows faster. 🌱');ui()}
 function harvest(p){if(!p.crop){toast('Choose a seed and plant this plot');return}if(!p.ready){toast('Still growing! Give it a little time 🌱');return}let t=p.crop;inventory[t]=(inventory[t]||0)+1;bag++;coins+=seeds[t].sell;taskAction('harvest',t);addXP(20);p.crop=null;p.ready=false;p.stage=-1;plantLook(p,null,0);toast(seeds[t].emoji+' '+seeds[t].name+' harvested! +'+seeds[t].sell+' coins')}
-const ray=new THREE.Raycaster(),pointer=new THREE.Vector2();let hoveredPlot=null;function plotAt(e){const rect=renderer.domElement.getBoundingClientRect();pointer.x=((e.clientX-rect.left)/rect.width)*2-1;pointer.y=-((e.clientY-rect.top)/rect.height)*2+1;ray.setFromCamera(pointer,camera);const hits=ray.intersectObjects(plots.map(p=>p.hitArea),false);if(!hits.length)return null;return plots.find(p=>p.hitArea===hits[0].object)||null}function setHoveredPlot(p){if(hoveredPlot===p)return;if(hoveredPlot?.highlight)hoveredPlot.highlight.visible=false;hoveredPlot=p;if(hoveredPlot?.highlight)hoveredPlot.highlight.visible=true;renderer.domElement.style.cursor=p?'pointer':'grab'}renderer.domElement.addEventListener('pointermove',e=>{if(e.buttons>1)return;const p=plotAt(e);if(p!==hoveredPlot){setHoveredPlot(p);if(p){if(plantMode&&!p.crop)plant(p);else if(harvestMode&&p.crop&&p.ready)harvest(p);else if(waterMode&&p.crop&&!p.ready&&!p.watered)water(p)}}});renderer.domElement.addEventListener('pointerleave',()=>setHoveredPlot(null));
+const ray=new THREE.Raycaster(),pointer=new THREE.Vector2();let hoveredPlot=null;function plotAt(e){const rect=renderer.domElement.getBoundingClientRect();pointer.x=((e.clientX-rect.left)/rect.width)*2-1;pointer.y=-((e.clientY-rect.top)/rect.height)*2+1;ray.setFromCamera(pointer,camera);const hits=ray.intersectObjects(plots.map(p=>p.hitArea),false);if(!hits.length)return null;return plots.find(p=>p.hitArea===hits[0].object)||null}function setHoveredPlot(p){if(hoveredPlot===p)return;if(hoveredPlot?.highlight)hoveredPlot.highlight.visible=false;hoveredPlot=p;if(hoveredPlot?.highlight)hoveredPlot.highlight.visible=true;renderer.domElement.style.cursor=p?'pointer':'grab'}renderer.domElement.addEventListener('pointermove',e=>{if(e.buttons>1)return;setHoveredPlot(plotAt(e))});renderer.domElement.addEventListener('pointerleave',()=>setHoveredPlot(null));
 renderer.domElement.addEventListener('pointerdown',e=>{if(e.button!==0)return;let p=plotAt(e);if(!p)return;e.preventDefault();if(plantMode){plant(p);return}if(harvestMode){harvest(p);return}if(waterMode){water(p);return}if(p.crop){toast(p.ready?'This crop is ready! Switch to Harvest mode.':p.watered?'Growing nicely! Already watered.':'This crop needs water. Select Water mode! 💧');return}plotSeedPicker(p)});
 function plotSeedPicker(p){let html='<h2>🌱 Choose what to plant</h2><p>Choose a seed, then move your mouse over empty soil to plant. You can also drag across plots.</p><div class="items">'+Object.entries(seeds).map(([id,s])=>{let unlocked=level>=s.level;return '<div class="item"><div class="emoji">'+s.emoji+'</div><b>'+s.name+'</b><small>'+(unlocked?'Cost: '+s.seedCost+' coins':'🔒 Level '+s.level)+'</small><button data-plotseed="'+id+'" '+(!unlocked||coins<s.seedCost?'disabled':'')+'>Plant here</button></div>'}).join('')+'</div>';openModal(html);document.querySelectorAll('[data-plotseed]').forEach(b=>b.onclick=()=>{selected=b.dataset.plotseed;$('#modal').classList.remove('show');plant(p)})}
-$('#plantBtn').onclick=()=>{plantMode=!plantMode;harvestMode=false;waterMode=false;$('#plantBtn').classList.toggle('active',plantMode);$('#harvest').classList.remove('active');$('#waterBtn').classList.remove('active');toast(plantMode?'Plant mode: choose a seed, then move over empty soil or drag across plots.':'Plant mode off')};
-$('#harvest').onclick=()=>{harvestMode=!harvestMode;plantMode=false;waterMode=false;$('#plantBtn').classList.remove('active');$('#waterBtn').classList.remove('active');$('#harvest').classList.toggle('active',harvestMode);toast(harvestMode?'Harvest mode: move over ripe crops or drag across them.':'Harvest mode off')};
-$('#waterBtn').onclick=()=>{waterMode=!waterMode;plantMode=false;harvestMode=false;$('#plantBtn').classList.remove('active');$('#harvest').classList.remove('active');$('#waterBtn').classList.toggle('active',waterMode);toast(waterMode?'Water mode: move over crops or drag across them to water. 💧':'Watering mode off')};
+$('#plantBtn').onclick=()=>{plantMode=!plantMode;harvestMode=false;waterMode=false;$('#plantBtn').classList.toggle('active',plantMode);$('#harvest').classList.remove('active');$('#waterBtn').classList.remove('active');toast(plantMode?'Plant mode: choose a seed, then click an empty plot.':'Plant mode off')};
+$('#harvest').onclick=()=>{harvestMode=!harvestMode;plantMode=false;waterMode=false;$('#plantBtn').classList.remove('active');$('#waterBtn').classList.remove('active');$('#harvest').classList.toggle('active',harvestMode);toast(harvestMode?'Harvest mode: click ripe crops to harvest.':'Harvest mode off')};
+$('#waterBtn').onclick=()=>{waterMode=!waterMode;plantMode=false;harvestMode=false;$('#plantBtn').classList.remove('active');$('#harvest').classList.remove('active');$('#waterBtn').classList.toggle('active',waterMode);toast(waterMode?'Water mode: click a crop to water it. 💧':'Watering mode off')};
 function openModal(html){$('#modalContent').innerHTML=html;$('#modal').classList.add('show')}$('#closeModal').onclick=()=>$('#modal').classList.remove('show');
 $('#shopBtn').onclick=()=>{let html='<h2>🪑 Island furniture shop</h2><p>Make your restaurant feel like home. Every piece is bought with the coins you earn on the island.</p><div class="items">'+furniture.map(f=>'<div class="item"><div class="emoji">'+f.emoji+'</div><b>'+f.name+'</b><small>🪙 '+f.cost+' coins</small><button data-buy="'+f.id+'" '+(coins<f.cost?'disabled':'')+'>Buy</button></div>').join('')+'</div>';openModal(html);document.querySelectorAll('[data-buy]').forEach(b=>b.onclick=()=>{let f=furniture.find(x=>x.id===b.dataset.buy);if(coins<f.cost)return;coins-=f.cost;addFurniture(f.id);taskAction('furniture',f.id);ui();toast(f.name+' added!');$('#shopBtn').click()})};
 function kitchen(){if(level<5)return;let available=recipes.slice(0,Math.min(recipes.length,level-4));let status=cooking?'<p>🔥 Cooking '+cooking.recipe.name+'... '+Math.ceil(cooking.remaining)+'s remaining</p>':readyDish?'<p>✨ '+readyDish.emoji+' '+readyDish.name+' · '+(customerState==='waiting'?'A guest is waiting for service':customerState==='walking'?'Guest is walking to a table':customerState==='eating'?'Guest is eating':customerState==='leaving'?'Guest is checking out':'Dish ready')+'</p>':'<p>Choose a recipe to start cooking. Your ingredients are used when cooking begins.</p>';let html='<h2>🍲 Island kitchen</h2><p>Choose a dish, prepare it at the stove, then serve it to a waiting island customer.</p>'+status+'<div class="items">'+available.map((r,i)=>{let ok=Object.entries(r.need).every(([k,v])=>(inventory[k]||0)>=v);return '<div class="item"><div class="emoji">'+r.emoji+'</div><b>'+r.name+'</b><small>'+Object.entries(r.need).map(([k,v])=>v+' '+k).join(' + ')+'<br>Customer pays '+r.sell+' coins</small><button data-cook="'+i+'" '+(!ok||cooking||readyDish?'disabled':'')+'>Start cooking</button></div>'}).join('')+'</div><p id="recipeTip">The next recipe unlocks at Level '+(level+1)+'.</p>';openModal(html);document.querySelectorAll('[data-cook]').forEach(b=>b.onclick=()=>{let r=available[Number(b.dataset.cook)];for(let [k,v] of Object.entries(r.need))inventory[k]-=v;cooking={recipe:r,remaining:8};toast('Cooking started! Watch the stove 🍳');kitchen()})}
