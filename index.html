@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Retirement Life | Coastal Farm</title>
+<meta name="description" content="A cozy coastal farming and cooking life simulation prototype.">
+<style>
+:root{--cream:#fff8e9;--ink:#29413d;--green:#477b55;--gold:#f3c86a}
+*{box-sizing:border-box}body{margin:0;overflow:hidden;font-family:ui-rounded,"Trebuchet MS",system-ui,sans-serif;color:var(--ink);background:#b7dce2}
+#game{position:fixed;inset:0}canvas{display:block}
+.panel{background:rgba(255,250,237,.94);border:2px solid rgba(255,255,255,.8);border-radius:18px;box-shadow:0 8px 24px #24443b22;backdrop-filter:blur(8px)}
+#topbar{position:fixed;top:14px;left:14px;right:14px;display:flex;align-items:center;justify-content:space-between;gap:10px;pointer-events:none}
+#brand{padding:10px 16px;font-weight:900;font-size:18px;letter-spacing:.2px}#stats{display:flex;gap:8px} .stat{padding:10px 14px;font-weight:800}
+#task{position:fixed;top:82px;left:14px;padding:12px 15px;max-width:260px;font-size:13px;line-height:1.45}
+#tools{position:fixed;bottom:16px;left:50%;transform:translateX(-50%);display:flex;gap:8px;padding:9px;max-width:calc(100vw - 20px)}
+button{border:0;border-radius:13px;padding:11px 15px;background:#e8f0dc;color:#29413d;font-weight:800;font-size:13px;cursor:pointer;box-shadow:inset 0 -2px #b9c9a8;white-space:nowrap}
+button.active,button:hover{background:#f4cf78;transform:translateY(-1px)}button:disabled{opacity:.5;cursor:not-allowed}
+#hint{position:fixed;right:14px;bottom:18px;padding:10px 13px;font-size:12px;max-width:210px;line-height:1.4}
+#toast{position:fixed;left:50%;top:25%;transform:translate(-50%,-10px);opacity:0;transition:.25s;background:#29413d;color:white;padding:12px 18px;border-radius:14px;font-weight:800;pointer-events:none}
+#toast.show{opacity:1;transform:translate(-50%,0)}
+#help{position:fixed;right:14px;top:82px;padding:11px 13px;font-size:12px;line-height:1.5;max-width:190px}
+@media(max-width:650px){#brand{font-size:14px;padding:9px} .stat{padding:9px;font-size:12px}#task{top:70px;max-width:185px;font-size:11px}#help{top:auto;bottom:84px;max-width:150px;font-size:10px}#hint{display:none}#tools{width:calc(100vw - 16px);justify-content:center;flex-wrap:wrap;bottom:8px}button{padding:9px 11px;font-size:11px}}
+</style>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.161.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.161.0/examples/jsm/"}}</script>
+</head>
+<body>
+<div id="game"></div>
+<div id="topbar"><div id="brand" class="panel">🌴 RETIREMENT LIFE</div><div id="stats"><div class="stat panel">🪙 <span id="coins">80</span></div><div class="stat panel">⭐ Lv. <span id="level">1</span></div><div class="stat panel">🎒 <span id="bag">0</span></div></div></div>
+<div id="task" class="panel"><b>🌞 A fresh start</b><br>Welcome to your little corner of the coast! Plant your first crop, harvest it, and start building your new life.</div>
+<div id="help" class="panel"><b>How to play</b><br>WASD / arrows: move<br>Drag: rotate camera<br>Scroll: zoom<br>Click a garden plot: interact</div>
+<div id="hint" class="panel">Choose a seed, then click an empty plot. Crops grow while you explore.</div>
+<div id="tools" class="panel"><button class="active" data-tool="tomato">🍅 Tomato seed</button><button data-tool="lettuce">🥬 Lettuce seed</button><button data-tool="carrot">🥕 Carrot seed</button><button id="harvest">🧺 Harvest mode</button><button id="save">💾 Save</button></div>
+<div id="toast"></div>
+<script type="module">
+import * as THREE from 'three';
+import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
+const host=document.querySelector('#game');
+const scene=new THREE.Scene();scene.background=new THREE.Color(0x9bd5df);scene.fog=new THREE.Fog(0x9bd5df,32,75);
+const camera=new THREE.PerspectiveCamera(48,innerWidth/innerHeight,.1,150);camera.position.set(12,15,19);
+const renderer=new THREE.WebGLRenderer({antialias:true});renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.outputColorSpace=THREE.SRGBColorSpace;host.appendChild(renderer.domElement);
+const controls=new OrbitControls(camera,renderer.domElement);controls.target.set(0,0,0);controls.enableDamping=true;controls.maxPolarAngle=Math.PI*.47;controls.minDistance=7;controls.maxDistance=32;controls.enablePan=true;
+scene.add(new THREE.HemisphereLight(0xe7fbff,0x73875a,2));
+const sun=new THREE.DirectionalLight(0xfff1cf,2.5);sun.position.set(-8,18,10);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);sun.shadow.camera.left=-25;sun.shadow.camera.right=25;sun.shadow.camera.top=25;sun.shadow.camera.bottom=-25;scene.add(sun);
+const mat=(c,r=.9)=>new THREE.MeshStandardMaterial({color:c,roughness:r});
+const grass=mat(0x83b86c),sand=mat(0xe8d49c),wood=mat(0x9a6745),cream=mat(0xffe8bd),roof=mat(0xc96d52),leaf=mat(0x4f925d),soil=mat(0x79533c),water=mat(0x55b9cb,.35);
+function box(parent,x,y,z,sx,sy,sz,m){let o=new THREE.Mesh(new THREE.BoxGeometry(sx,sy,sz),m);o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;parent.add(o);return o}
+function sphere(parent,x,y,z,s,m){let o=new THREE.Mesh(new THREE.SphereGeometry(s,16,12),m);o.position.set(x,y,z);o.castShadow=true;parent.add(o);return o}
+const ground=new THREE.Mesh(new THREE.PlaneGeometry(100,100),grass);ground.rotation.x=-Math.PI/2;ground.position.y=-.12;ground.receiveShadow=true;scene.add(ground);
+const sea=new THREE.Mesh(new THREE.PlaneGeometry(100,30),water);sea.rotation.x=-Math.PI/2;sea.position.set(0,-.05,-34);scene.add(sea);
+const beach=new THREE.Mesh(new THREE.PlaneGeometry(100,12),sand);beach.rotation.x=-Math.PI/2;beach.position.set(0,-.08,-15);scene.add(beach);
+for(let i=0;i<14;i++){let x=-22+i*3.4;let palm=new THREE.Group();palm.position.set(x,0,-10-Math.sin(i)*2);scene.add(palm);let trunk=new THREE.Mesh(new THREE.CylinderGeometry(.16,.25,3.2,7),wood);trunk.position.y=1.6;trunk.rotation.z=-.12;trunk.castShadow=true;palm.add(trunk);for(let a=0;a<6;a++){let f=new THREE.Mesh(new THREE.ConeGeometry(.25,2.4,5),leaf);f.position.set(Math.cos(a*Math.PI/3)*.75,3.15,Math.sin(a*Math.PI/3)*.75);f.rotation.z=Math.cos(a*Math.PI/3)*.9;f.rotation.x=Math.sin(a*Math.PI/3)*.9;palm.add(f)}}
+ // cottage
+const house=new THREE.Group();house.position.set(-8,0,2);scene.add(house);
+box(house,0,1.35,0,5.5,2.7,4.2,cream);let r1=new THREE.Mesh(new THREE.ConeGeometry(3.9,2.2,4),roof);r1.position.y=3.65;r1.rotation.y=Math.PI/4;r1.scale.z=.78;r1.castShadow=true;house.add(r1);
+box(house,0,.85,2.12,1.05,1.7,.12,wood);for(let x of [-1.8,1.8]){box(house,x,1.7,2.14,.85,.85,.1,mat(0x82c4d2));box(house,x,1.7,2.2,.08,.9,.08,cream)}
+// paths
+const pathmat=mat(0xd8bd88);for(let i=0;i<8;i++)box(scene,-3+i*.85,.005,4,.7,.025,1.1,pathmat);
+ // garden plots
+const plots=[];const cropTypes={tomato:{name:'Tomato',color:0xd94f42,price:12},lettuce:{name:'Lettuce',color:0x7bc65a,price:10},carrot:{name:'Carrot',color:0xf39a3b,price:11}};
+for(let i=0;i<6;i++){let x=-2+(i%3)*2.2,z=7+Math.floor(i/3)*2.25;let g=new THREE.Group();g.position.set(x,0,z);scene.add(g);box(g,0,.08,0,1.8,.18,1.7,wood);box(g,0,.19,0,1.62,.12,1.5,soil);plots.push({group:g, crop:null, plantedAt:0, plants:[]});}
+function plantVisual(plot,type,stage){plot.plants.forEach(o=>plot.group.remove(o));plot.plants=[];if(!type)return;let c=cropTypes[type].color;for(let i=0;i<4;i++){let x=(i%2-.5)*.65,z=(Math.floor(i/2)-.5)*.55;let stem=new THREE.Mesh(new THREE.CylinderGeometry(.035,.05,.35+stage*.25,6),mat(0x4b8748));stem.position.set(x,.36+stage*.12,z);plot.group.add(stem);plot.plants.push(stem);let head=sphere(plot.group,x,.58+stage*.22,z,.17+stage*.06,mat(stage>=2?c:0x78a95b));plot.plants.push(head);if(type==='tomato'&&stage>=2){let fruit=sphere(plot.group,x+.12,.45,z+.08,.12,mat(c));plot.plants.push(fruit)}}}
+ // coop and chickens
+const coop=new THREE.Group();coop.position.set(5,0,5);scene.add(coop);box(coop,0,.8,0,3,1.6,2.5,mat(0xe4bd83));let cr=new THREE.Mesh(new THREE.ConeGeometry(2.1,1.2,4),roof);cr.position.y=2;cr.rotation.y=Math.PI/4;coop.add(cr);box(coop,0,.45,1.28,.7,.9,.1,wood);
+const chickens=[];for(let i=0;i<3;i++){let c=new THREE.Group();c.position.set(4+i*.9,.1,7+(i%2)*.7);scene.add(c);sphere(c,0,.35,0,.34,mat(0xfff4df));sphere(c,.2,.53,.05,.18,mat(0xfff4df));sphere(c,.34,.5,.08,.06,mat(0xe7a34b));let beak=new THREE.Mesh(new THREE.ConeGeometry(.08,.18,4),mat(0xe7a34b));beak.position.set(.4,.5,.08);beak.rotation.z=-Math.PI/2;c.add(beak);chickens.push(c)}
+ // player
+const player=new THREE.Group();scene.add(player);const body=sphere(player,0,.85,0,.42,mat(0x4d8492));body.scale.y=1.35;sphere(player,0,1.55,0,.3,mat(0xe7b78f));let hair=sphere(player,0,1.72,-.05,.29,mat(0x51382e));hair.scale.set(1,.55,1);box(player,0,.1,0,.42,.2,.35,mat(0x6c5542));player.position.set(0,0,1);
+let coins=80,bag=0,xp=0,tool='tomato',harvestMode=false;const coinEl=document.querySelector('#coins'),bagEl=document.querySelector('#bag'),levelEl=document.querySelector('#level');function updateUI(){coinEl.textContent=coins;bagEl.textContent=bag;levelEl.textContent=1+Math.floor(xp/50)}
+function toast(s){let el=document.querySelector('#toast');el.textContent=s;el.classList.add('show');clearTimeout(toast.t);toast.t=setTimeout(()=>el.classList.remove('show'),1800)}
+document.querySelectorAll('[data-tool]').forEach(b=>b.onclick=()=>{tool=b.dataset.tool;harvestMode=false;document.querySelectorAll('[data-tool]').forEach(x=>x.classList.toggle('active',x===b));document.querySelector('#harvest').classList.remove('active')});
+document.querySelector('#harvest').onclick=()=>{harvestMode=!harvestMode;document.querySelector('#harvest').classList.toggle('active',harvestMode);document.querySelectorAll('[data-tool]').forEach(x=>x.classList.remove('active'));toast(harvestMode?'Harvest mode: click a ripe crop':'Choose a seed to plant')};
+const raycaster=new THREE.Raycaster(),mouse=new THREE.Vector2();renderer.domElement.addEventListener('pointerdown',e=>{if(e.button!==0)return;mouse.x=e.clientX/innerWidth*2-1;mouse.y=-(e.clientY/innerHeight)*2+1;raycaster.setFromCamera(mouse,camera);let hits=raycaster.intersectObjects(scene.children,true);for(let h of hits){let p=plots.find(p=>{let o=h.object;while(o){if(o===p.group)return true;o=o.parent}return false});if(p){interact(p);break}}});
+function interact(p){if(!p.crop){if(harvestMode){toast('This plot is empty');return}if(coins<5){toast('You need 5 coins for seeds');return}coins-=5;p.crop=tool;p.plantedAt=performance.now();plantVisual(p,tool,0);toast(cropTypes[tool].name+' planted!');}
+else{let age=(performance.now()-p.plantedAt)/1000;if(age<18){toast('Still growing! '+Math.ceil(18-age)+'s to go');return}bag++;xp+=10;coins+=cropTypes[p.crop].price;toast('Harvested '+cropTypes[p.crop].name+'! +'+cropTypes[p.crop].price+' coins');p.crop=null;p.plants.forEach(o=>p.group.remove(o));p.plants=[]}updateUI()}
+document.querySelector('#save').onclick=()=>{localStorage.setItem('retirementLifeSave',JSON.stringify({coins,bag,xp,plots:plots.map(p=>({crop:p.crop,remaining:p.crop?Math.max(0,18-(performance.now()-p.plantedAt)/1000):0}))}));toast('Your coastal life has been saved!')};
+const saved=localStorage.getItem('retirementLifeSave');if(saved){try{let s=JSON.parse(saved);coins=s.coins??80;bag=s.bag??0;xp=s.xp??0;s.plots?.forEach((v,i)=>{if(v.crop&&plots[i]){plots[i].crop=v.crop;plots[i].plantedAt=performance.now()-(18-v.remaining)*1000;plantVisual(plots[i],v.crop,Math.min(2,(18-v.remaining)/9))}});updateUI()}catch{}}
+const keys={};addEventListener('keydown',e=>keys[e.key.toLowerCase()]=true);addEventListener('keyup',e=>keys[e.key.toLowerCase()]=false);
+let last=performance.now();function animate(now){requestAnimationFrame(animate);let dt=Math.min((now-last)/1000,.05);last=now;let dx=0,dz=0;if(keys.w||keys.arrowup)dz-=1;if(keys.s||keys.arrowdown)dz+=1;if(keys.a||keys.arrowleft)dx-=1;if(keys.d||keys.arrowright)dx+=1;if(dx||dz){let v=new THREE.Vector3(dx,0,dz).normalize();player.position.addScaledVector(v,dt*4);player.position.x=THREE.MathUtils.clamp(player.position.x,-17,17);player.position.z=THREE.MathUtils.clamp(player.position.z,-5,15);player.rotation.y=Math.atan2(v.x,v.z)}
+plots.forEach(p=>{if(p.crop){let age=(now-p.plantedAt)/1000;plantVisual(p,p.crop,Math.min(2,Math.floor(age/9)))}});chickens.forEach((c,i)=>{c.position.x=4+i*.9+Math.sin(now*.001+i)*.35;c.position.z=7+(i%2)*.7+Math.cos(now*.0013+i)*.25;c.rotation.y=Math.sin(now*.001+i)*.3});controls.update();renderer.render(scene,camera)}
+requestAnimationFrame(animate);addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});
+</script>
+</body></html>
