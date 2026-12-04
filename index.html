@@ -121,7 +121,7 @@ const taskDeck=[
 {title:'Day 4: Fresh from the farm',desc:'Collect 3 animal products.',type:'collect',goal:3,xp:75,coins:70},
 {title:'Day 5: A proper restaurant',desc:'Serve 2 meals to island customers.',type:'serve',goal:2,xp:100,coins:95},
 {title:'Day 5: A little makeover',desc:'Buy a piece of restaurant furniture.',type:'furniture',goal:1,xp:65,coins:60},
-{title:'Day 6: Sweet harvest',desc:'Plant 3 strawberry or pumpkin crops.',type:'crop',crop:'strawberry',goal:3,xp:80,coins:85},
+{title:'Day 6: Sweet harvest',desc:'Plant 3 strawberry crops.',type:'crop',crop:'strawberry',goal:3,xp:80,coins:85},
 {title:'Day 6: Farm expansion',desc:'Adopt a pig for the animal yard.',type:'adopt',animal:'pig',goal:1,xp:100,coins:100},
 {title:'Day 7: Kitchen star',desc:'Serve 3 meals to your guests.',type:'serve',goal:3,xp:130,coins:125}
 ];let taskIndex=0,taskProgress=0,taskDone=false,plantedVarieties=[];
@@ -166,7 +166,6 @@ function createAnimal(kind,index){
   return g;
 }
 function buildAnimal(kind){let count=animalHerd[kind]||0;for(let i=0;i<count;i++)createAnimal(kind,i)}
-for(const [kind,count] of Object.entries(animalHerd))for(let i=0;i<count;i++)createAnimal(kind,i);
 function animalYard(){
   const readyTotal=Object.values(animalReady).reduce((a,b)=>a+b,0);
   let html='<h2>🐾 Animal yard</h2><p>Your animals produce fresh ingredients over time. Collect their products here and use them in restaurant recipes.</p><div class="items">'+Object.entries(animalDefs).map(([id,a])=>{
