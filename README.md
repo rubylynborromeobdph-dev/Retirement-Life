@@ -1,45 +1,65 @@
 # Retirement Life 🌴
 
-A cozy coastal farming, cooking, and restaurant life-simulation game. This repository is separate from the creator's portfolio.
+A browser-based tropical farming, animal care, cooking, and restaurant simulation.
 
-## Play the prototype
+**Play:** https://rubylynborromeobdph-dev.github.io/Retirement-Life/
 
-Open **index.html** in a modern browser, or enable GitHub Pages to host it online. The current prototype uses Three.js from a CDN, so an internet connection is required while playing.
+**Repository:** https://github.com/rubylynborromeobdph-dev/Retirement-Life
 
-## Current build: Coastal Farm Prototype 0.1
+## Current development build
 
-- Explore a small coastal homestead in a stylized 3D scene
-- Move the avatar with WASD or arrow keys
-- Rotate the camera by dragging and zoom with the scroll wheel
-- Plant tomatoes, lettuce, and carrots
-- Let crops grow while you explore, then harvest them
-- Earn coins and XP
-- Save progress locally in the browser
+The game is a Three.js browser experience. It includes:
 
-### Controls
+- A five-scene animated story introduction, skip control, and replay
+- A 3D tropical island with beaches, palms, cottages, farm plots, animal paddock, and a restaurant that unlocks at Level 5
+- Keyboard movement and an orbiting camera
+- Farming with 14 crop types, three visible growth stages, watering, harvesting, crop inventory, coins, and XP
+- Seven animal types with timed product generation and collection
+- A recipe book with ingredient-consuming timed cooking
+- Restaurant customers who walk in, sit, eat, and pay after service
+- Level-gated crops, animals, and recipes, plus a sequence of island tasks
+- Furniture purchases, local save/load, autosave, and a confirmed reset option
+
+## Controls
 
 | Action | Control |
 |---|---|
-| Move | WASD / Arrow keys |
-| Rotate view | Drag |
+| Move | WASD or arrow keys |
+| Rotate camera | Drag |
 | Zoom | Mouse wheel / trackpad |
-| Plant | Select a seed, click an empty plot |
-| Harvest | Click a ripe crop, or enable Harvest mode |
-| Save | Save button |
+| Plant | Select a seed, enable Plant, then click an empty plot |
+| Water | Enable Water, then click a planted crop |
+| Harvest | Enable Harvest, then click a ripe crop |
+| Other systems | Use the toolbar and right-side buttons |
 
-## Roadmap
+Hovering over a plot only highlights it. It does not plant, water, or harvest.
 
-1. **Coastal Farm Prototype**: movement, camera, planting, harvesting, local save.
-2. **Farm Life**: inventory, orchard, animals, fishing, crafting and better animations.
-3. **Kitchen**: ingredients, recipes, cooking stations and timed preparation.
-4. **Restaurant**: customers, orders, seating, serving, tips and upgrades.
-5. **Life & Village**: avatar customization, residents, quests, shops and expanded coastline.
-6. **Mobile**: touch controls, performance pass, Android export and cloud-save planning.
+## Local development
 
-## Technology
+The project is a static browser game. Serve the repository root with any static HTTP server, for example:
 
-The first browser prototype is a lightweight Three.js experience. The long-term production target is a polished 3D game that can run on web and Android. The engine choice and architecture can be revisited as the prototype grows.
+    python3 -m http.server 4173
 
-## Important
+Then open http://localhost:4173/.
 
-This is an early playable prototype, not the finished game. Art currently uses procedural placeholder geometry. The next iterations will replace placeholders with custom models, animations, sound, and richer game systems.
+Three.js and OrbitControls are currently imported from jsDelivr through an import map, so the game requires an internet connection to load those libraries. The game does not require a private backend or paid API.
+
+## Automated QA
+
+A Playwright smoke-test workflow lives at .github/workflows/game-qa.yml. It checks the browser boot, story skip, planting, watering, harvesting, animal product collection, cooking, customer payment, movement, shop purchase, save/load, mobile toolbar bounds, and save reset.
+
+For isolated automated tests, the game exposes test helpers only when loaded with ?qa=1. They are not exposed during normal play.
+
+## Known limitations in this development build
+
+This is not being represented as a finished commercial-quality simulation yet.
+
+- World characters, animals, crops, and buildings are procedural Three.js models, not finished rigged GLB character/animal assets.
+- Character and animal animation is lightweight procedural motion rather than a full skeletal animation system.
+- Restaurant service currently handles one active customer/order at a time.
+- The task sequence is a progression track, not a real-time calendar with daily resets.
+- Mobile layout is responsive, but touch movement controls and a full mobile interaction pass still need implementation and testing.
+- Three.js is currently loaded from a CDN rather than bundled locally.
+- Full end-to-end browser QA must pass in GitHub Actions before a release can be called verified.
+
+The goal is to keep the game browser-only and hosted on GitHub Pages.
