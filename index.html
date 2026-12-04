@@ -501,7 +501,8 @@ if(new URLSearchParams(location.search).get('qa')==='1'){
     setInventory:items=>Object.assign(inventory,items),
     addXP,
     setAnimalTimer:(kind,seconds)=>{animalTimers[kind]=seconds;animalFeedTimers[kind]=Math.max(30,seconds+5)},
-    finishCookingForTest:()=>{if(!cooking)throw new Error('No active cooking job');cooking.remaining=.05}
+    finishCookingForTest:()=>{if(!cooking)throw new Error('No active cooking job');cooking.remaining=.05},
+    finishCustomerForTest:()=>{if(customerState!=='walking'&&customerState!=='eating')throw new Error('Customer is not being served');customerState='leaving';diner.position.set(3.9,0,-1.9)}
   };
 }
 window.setInterval(()=>saveGame(false),30000);requestAnimationFrame(animate);addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});
