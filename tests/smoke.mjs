@@ -33,6 +33,7 @@ try {
   await page.evaluate(()=>window.__RETIREMENT_LIFE_QA__.harvest(0));
   let harvested=await page.evaluate(()=>window.__RETIREMENT_LIFE_QA__.state());
   assert.equal(harvested.inventory.tomato,1,'harvesting adds produce to inventory');
+  assert.equal(harvested.seedInventory.tomato,4,'planting consumes a seed from stock');
 
   await page.locator('#tasksBtn').click();
   assert.match(await page.locator('#modalContent').innerText(),/Task complete|Next island task|Progress/i);
@@ -61,6 +62,11 @@ try {
   const afterMove=await page.evaluate(()=>window.__RETIREMENT_LIFE_QA__.state().player);
   assert.notEqual(afterMove.z,beforeMove.z,'keyboard movement changes player position');
 
+  await page.locator('#bagBtn').click();
+  await page.locator('[data-buyseed="tomato"]').click();
+  const seedStock=await page.evaluate(()=>window.__RETIREMENT_LIFE_QA__.state().seedInventory.tomato);
+  assert.equal(seedStock,7,'buying seeds increases seed stock');
+  await page.locator('#closeModal').click();
   await page.locator('#shopBtn').click();
   await page.locator('[data-buy="table"]').click();
   await page.locator('#closeModal').click();
@@ -76,6 +82,7 @@ try {
   const restored=await page.evaluate(()=>window.__RETIREMENT_LIFE_QA__.state());
   assert.equal(restored.level,5,'level survives refresh');
   assert.ok(restored.inventory.tomato>=2,'inventory survives refresh');
+  assert.equal(restored.seedInventory.tomato,7,'seed stock survives refresh');
 
   await page.setViewportSize({width:390,height:844});
   await page.waitForTimeout(300);
