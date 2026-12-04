@@ -50,10 +50,9 @@ try {
   await page.waitForFunction(()=>window.__RETIREMENT_LIFE_QA__.state().customerState==='waiting',{timeout:15000});
   await page.locator('#orderBtn').click();
   const beforePayment=await page.evaluate(()=>window.__RETIREMENT_LIFE_QA__.state().coins);
-  await page.waitForFunction(()=>window.__RETIREMENT_LIFE_QA__.state().customerState==='none' && window.__RETIREMENT_LIFE_QA__.state().coins>arguments[0],{timeout:20000},beforePayment).catch(async()=>{
-    await page.waitForFunction(()=>window.__RETIREMENT_LIFE_QA__.state().coins>beforePayment,{timeout:20000});
-  });
+  await page.waitForFunction(()=>window.__RETIREMENT_LIFE_QA__.state().coins>beforePayment,{timeout:20000});
 
+  await page.evaluate(()=>window.__RETIREMENT_LIFE_QA__.setInventory({tomato:2}));
   const beforeMove=await page.evaluate(()=>window.__RETIREMENT_LIFE_QA__.state().player);
   await page.keyboard.down('w');await page.waitForTimeout(500);await page.keyboard.up('w');
   const afterMove=await page.evaluate(()=>window.__RETIREMENT_LIFE_QA__.state().player);
