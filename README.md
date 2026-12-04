@@ -2,6 +2,8 @@
 
 A browser-based tropical farming, animal-care, cooking, and restaurant simulation.
 
+The latest visual pass adds organic island scenery, a friendly farmer avatar, expressive animal faces, and gentle animal idle animations.
+
 **Play:** https://rubylynborromeobdph-dev.github.io/Retirement-Life/
 
 **Repository:** https://github.com/rubylynborromeobdph-dev/Retirement-Life
