@@ -69,7 +69,7 @@ cottage(-10,1,1.05);cottage(12,-2,.82,0xffd9a8,0x7db8a0);
 function npc(x,z,shirt,skin=0xd9a27e){let g=new THREE.Group();g.position.set(x,0,z);scene.add(g);ball(g,0,.85,0,.38,shirt,1.25);ball(g,0,1.48,0,.29,skin);ball(g,-.07,1.63,-.04,.28,0x513a2d,.55);ball(g,-.11,1.48,.25,.035,0x31453d);ball(g,.11,1.48,.25,.035,0x31453d);return g}
 const villagers=[npc(-6,1,0x73a8b1),npc(9,2,0xe59b77),npc(14,-1,0x8b9fce)];
 // starter garden: plots are visible soft-edged beds with rounded raised borders
-const plots=[];const seeds={tomato:{name:'Tomato',emoji:'🍅',color:0xe35c4e,seedCost:4,sell:13,level:1},lettuce:{name:'Lettuce',emoji:'🥬',color:0x79bd65,seedCost:3,sell:11,level:1},carrot:{name:'Carrot',emoji:'🥕',color:0xf2a04b,seedCost:3,sell:12,level:1},corn:{name:'Sweet corn',emoji:'🌽',color:0xf2ca52,seedCost:5,sell:18,level:2},strawberry:{name:'Strawberry',emoji:'🍓',color:0xe84d65,seedCost:6,sell:23,level:3},pumpkin:{name:'Pumpkin',emoji:'🎃',color:0xe98d36,seedCost:8,sell:30,level:4},wheat:{name:'Wheat',emoji:'🌾',color:0xd9b45b,seedCost:5,sell:17,level:5},potato:{name:'Potato',emoji:'🥔',color:0xc49a68,seedCost:7,sell:22,level:7},blueberry:{name:'Blueberry',emoji:'🫐',color:0x627ac4,seedCost:9,sell:29,level:9},pineapple:{name:'Pineapple',emoji:'🍍',color:0xd9a83e,seedCost:12,sell:38,level:11},chili:{name:'Chili pepper',emoji:'🌶️',color:0xd94c3d,seedCost:14,sell:45,level:13},eggplant:{name:'Eggplant',emoji:'🍆',color:0x79509a,seedCost:16,sell:52,level:15},coconut:{name:'Coconut',emoji:'🥥',color:0x9b7048,seedCost:19,sell:62,level:17},coffee:{name:'Coffee beans',emoji:'☕',color:0x76503b,seedCost:22,sell:72,level:19}};
+const plots=[];const seeds={tomato:{name:'Tomato',emoji:'🍅',color:0xe35c4e,seedCost:4,sell:13,level:1},lettuce:{name:'Lettuce',emoji:'🥬',color:0x79bd65,seedCost:3,sell:11,level:1},carrot:{name:'Carrot',emoji:'🥕',color:0xf2a04b,seedCost:3,sell:12,level:1},corn:{name:'Sweet corn',emoji:'🌽',color:0xf2ca52,seedCost:5,sell:18,level:3},strawberry:{name:'Strawberry',emoji:'🍓',color:0xe84d65,seedCost:6,sell:23,level:5},pumpkin:{name:'Pumpkin',emoji:'🎃',color:0xe98d36,seedCost:8,sell:30,level:7},wheat:{name:'Wheat',emoji:'🌾',color:0xd9b45b,seedCost:5,sell:17,level:9},potato:{name:'Potato',emoji:'🥔',color:0xc49a68,seedCost:7,sell:22,level:11},blueberry:{name:'Blueberry',emoji:'🫐',color:0x627ac4,seedCost:9,sell:29,level:13},pineapple:{name:'Pineapple',emoji:'🍍',color:0xd9a83e,seedCost:12,sell:38,level:15},chili:{name:'Chili pepper',emoji:'🌶️',color:0xd94c3d,seedCost:14,sell:45,level:17},eggplant:{name:'Eggplant',emoji:'🍆',color:0x79509a,seedCost:16,sell:52,level:19},coconut:{name:'Coconut',emoji:'🥥',color:0x9b7048,seedCost:19,sell:62,level:21},coffee:{name:'Coffee beans',emoji:'☕',color:0x76503b,seedCost:22,sell:72,level:23}};
 for(let i=0;i<12;i++){let x=-5.2+(i%4)*2.05,z=8+Math.floor(i/4)*2.05;let g=new THREE.Group();g.position.set(x,0,z);scene.add(g);mesh(g,new THREE.BoxGeometry(1.78,.22,1.72),M(0x9d7654),0,.11,0);mesh(g,new THREE.BoxGeometry(1.58,.12,1.5),M(0x80583e),0,.25,0);mesh(g,new THREE.BoxGeometry(1.48,.04,1.4),M(0x946947),0,.32,0);plots.push({group:g,crop:null,planted:0,plants:[],ready:false,stage:-1,highlight:null})}
 function plantLook(p,type,stage){p.plants.forEach(o=>p.group.remove(o));p.plants=[];if(!type)return;let color=seeds[type].color;for(let i=0;i<5;i++){let x=((i%3)-1)*.36,z=(Math.floor(i/3)-.5)*.5;let stem=mesh(p.group,new THREE.CylinderGeometry(.035,.05,.42+stage*.18,7),M(0x4d914d),x,.53+stage*.09,z);p.plants.push(stem);let leaves=ball(p.group,x-.13,.67+stage*.15,z,.19,0x68ad62,.55);leaves.rotation.z=-.7;p.plants.push(leaves);let head=ball(p.group,x,.78+stage*.21,z,.16+stage*.08,stage>=2?color:0x78b96b,.9);p.plants.push(head);if(type==='tomato'&&stage>=2)for(let k=0;k<2;k++)p.plants.push(ball(p.group,x+(k?-.12:.12),.72+stage*.2,z+.12,.11,color))}
 }
@@ -109,19 +109,22 @@ const recipes=[
 {name:'Tropical Tomato Salad',emoji:'🥗',need:{tomato:2,lettuce:1},sell:42},
 {name:'Island Carrot Soup',emoji:'🍲',need:{carrot:2},sell:38},
 {name:'Sweet Corn Chowder',emoji:'🌽',need:{corn:2,milk:1},sell:62},
-{name:'Strawberry Jam Tart',emoji:'🍓',need:{strawberry:2,wheat:1},sell:75},
+{name:'Strawberry Island Parfait',emoji:'🍓',need:{strawberry:2,milk:1},sell:75},
 {name:'Pumpkin Island Soup',emoji:'🎃',need:{pumpkin:2,milk:1},sell:82},
 {name:'Garden Veggie Toast',emoji:'🥪',need:{tomato:1,lettuce:1},sell:88},
 {name:'Creamy Potato Soup',emoji:'🥣',need:{potato:2,milk:1},sell:95},
 {name:'Farmhouse Omelette',emoji:'🍳',need:{eggs:2,milk:1},sell:105},
 {name:'Blueberry Pancakes',emoji:'🥞',need:{blueberry:2,eggs:1,milk:1},sell:125},
-{name:'Tropical Pineapple Tart',emoji:'🥧',need:{pineapple:1,wheat:2,eggs:1},sell:145},
-{name:'Honey Berry Toast',emoji:'🍯',need:{wheat:2,honey:1,blueberry:1},sell:165},
-{name:'Truffle Garden Pasta',emoji:'🍝',need:{wheat:2,truffles:1,milk:1},sell:185},
-{name:'Golden Farm Breakfast',emoji:'🍳',need:{eggs:2,milk:2,pineapple:1},sell:205},
-{name:'Coconut Honey Cake',emoji:'🍰',need:{coconut:1,honey:1,wheat:2},sell:235},
-{name:'Island Coffee Pudding',emoji:'🍮',need:{coffee:1,milk:2,eggs:1},sell:265},
-{name:'Roasted Garden Eggplant',emoji:'🍆',need:{eggplant:2,chili:1,truffles:1},sell:295}
+{name:'Tropical Wheat Loaf',emoji:'🍞',need:{wheat:3,eggs:1},sell:138},
+{name:'Tropical Pineapple Tart',emoji:'🥧',need:{pineapple:1,wheat:2,eggs:1},sell:155},
+{name:'Honey Berry Toast',emoji:'🍯',need:{wheat:2,honey:1,blueberry:1},sell:175},
+{name:'Truffle Garden Pasta',emoji:'🍝',need:{wheat:2,truffles:1,milk:1},sell:195},
+{name:'Golden Farm Breakfast',emoji:'🍳',need:{eggs:2,milk:2,pineapple:1},sell:215},
+{name:'Spicy Island Curry',emoji:'🍛',need:{chili:1,carrot:1,milk:1},sell:230},
+{name:'Roasted Garden Eggplant',emoji:'🍆',need:{eggplant:2,chili:1,truffles:1},sell:255},
+{name:'Coconut Honey Cake',emoji:'🍰',need:{coconut:1,honey:1,wheat:2},sell:285},
+{name:'Coconut Pineapple Bowl',emoji:'🥥',need:{coconut:1,pineapple:1,strawberry:2},sell:305},
+{name:'Island Coffee Pudding',emoji:'🍮',need:{coffee:1,milk:2,eggs:1},sell:340}
 ];
 // Level rewards: crop varieties every 2 levels, animals every 2-3 levels.
 function levelNow(){return 1+Math.floor(xp/60)}
