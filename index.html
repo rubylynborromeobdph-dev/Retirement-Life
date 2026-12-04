@@ -162,7 +162,53 @@ for(let i=0;i<6;i++){const x=(rand()-.5)*40,z=(rand()-.5)*30;if(Math.abs(x)<8&&z
 
 function cottage(x,z,scale=1,wall=0xffe8c4,roof=0xe58b67){let g=new THREE.Group();g.position.set(x,0,z);g.scale.setScalar(scale);scene.add(g);rounded(g,0,1.2,0,4.8,2.4,3.8,wall,.22);let roofgeo=new THREE.ConeGeometry(3.5,2,4);let r=mesh(g,roofgeo,M(roof),0,3,0);r.rotation.y=Math.PI/4;r.scale.z=.78;rounded(g,0,.78,1.93,.85,1.55,.13,0x986547,.08);for(let xx of [-1.45,1.45]){rounded(g,xx,1.55,1.95,.8,.8,.12,0x8bcbd2,.08);rounded(g,xx,1.55,2.03,.07,.9,.05,0xfff1d3,.02)}return g}
 cottage(-10,1,1.05);cottage(12,-2,.82,0xffd9a8,0x7db8a0);
-function npc(x,z,shirt,skin=0xd9a27e){let g=new THREE.Group();g.position.set(x,0,z);scene.add(g);ball(g,0,.85,0,.38,shirt,1.25);ball(g,0,1.48,0,.29,skin);ball(g,-.07,1.63,-.04,.28,0x513a2d,.55);ball(g,-.11,1.48,.25,.035,0x31453d);ball(g,.11,1.48,.25,.035,0x31453d);let limbs=[];for(let x of [-.2,.2]){let arm=new THREE.Group();arm.position.set(x,1.05,0);mesh(arm,new THREE.CylinderGeometry(.075,.09,.58,8),M(shirt),0,-.27,0);g.add(arm);limbs.push(arm);let leg=new THREE.Group();leg.position.set(x*.55,.48,0);mesh(leg,new THREE.CylinderGeometry(.09,.11,.55,8),M(0x6b5547),0,-.24,0);g.add(leg);limbs.push(leg)}g.userData.limbs=limbs;return g}
+function npc(x,z,shirt,skin=0xd9a27e){
+  const g=new THREE.Group();g.position.set(x,0,z);scene.add(g);
+  const variant=Math.abs(Math.round(x+z))%3,hairColor=[0x493329,0x5a382d,0x382c2a][variant],pantsColor=[0x58746b,0x80604b,0x536b82][variant];
+  // Soft chibi proportions keep the islanders readable at the game's normal camera distance.
+  const torso=mesh(g,new THREE.CapsuleGeometry(.25,.42,6,12),M(shirt),0,1.02,0);torso.rotation.z=.015;
+  ball(g,0,.69,.015,.25,shirt,.78);
+  if(variant===1){const skirt=mesh(g,new THREE.CylinderGeometry(.29,.42,.34,24),M(shirt),0,.69,0);skirt.rotation.y=.12}
+  else mesh(g,new THREE.CapsuleGeometry(.24,.28,4,10),M(pantsColor),0,.59,-.015);
+  const head=new THREE.Group();head.position.set(0,1.58,0);g.add(head);
+  ball(head,0,0,0,.325,skin,1.06);
+  ball(head,-.015,.205,-.065,.325,hairColor,.68);
+  ball(head,0,.11,.225,.24,hairColor,.42);
+  for(const side of [-1,1]){
+    ball(head,side*.29,-.015,.005,.085,skin,.92);
+    ball(head,side*.13,-.025,.282,.052,0xfff7eb,.9);
+    ball(head,side*.13,-.025,.326,.028,0x302b2b,.92);
+    ball(head,side*.12,-.012,.349,.011,0xffffff);
+    ball(head,side*.225,-.12,.247,.056,0xf19a9c,.58);
+    let brow=mesh(head,new THREE.CapsuleGeometry(.018,.07,3,6),M(hairColor),side*.13,.075,.278);brow.rotation.z=side*.12;
+  }
+  ball(head,0,-.085,.318,.03,0xd38d76,.75);
+  const smile=mesh(head,new THREE.TorusGeometry(.066,.01,6,16,Math.PI),M(0x8d5150),0,-.17,.29);smile.rotation.z=Math.PI;
+  if(variant===0){
+    mesh(head,new THREE.CylinderGeometry(.34,.34,.045,24),M(0xe9c783),0,.255,-.025);
+    mesh(head,new THREE.CylinderGeometry(.23,.27,.16,20),M(0xe9c783),0,.33,-.045);
+    ball(head,-.24,.27,.12,.055,0xffa5ae,.8);ball(head,-.24,.27,.16,.025,0xffd56c);
+  }else if(variant===1){
+    ball(head,-.29,.02,-.005,.12,hairColor,1.4);
+    for(let i=0;i<3;i++)ball(head,.31,.02-i*.11,-.035,.09,hairColor,1.05);
+    ball(head,.26,.29,.04,.055,0x7fc3a0,.7);
+  }else{
+    const band=mesh(head,new THREE.TorusGeometry(.29,.035,6,24),M(0xd9a45f),0,.1,-.025);band.rotation.x=.12;
+    ball(head,0,.26,-.04,.13,hairColor,.55);
+  }
+  const limbs=[];
+  for(const side of [-1,1]){
+    const arm=new THREE.Group();arm.position.set(side*.28,1.23,0);g.add(arm);
+    ball(arm,0,-.08,0,.13,shirt,.9);
+    mesh(arm,new THREE.CapsuleGeometry(.065,.25,5,9),M(skin),0,-.29,.025);
+    ball(arm,0,-.44,.065,.085,skin,.9);limbs.push(arm);
+    const leg=new THREE.Group();leg.position.set(side*.13,.52,0);g.add(leg);
+    mesh(leg,new THREE.CapsuleGeometry(.075,.25,5,9),M(pantsColor),0,-.16,0);
+    const shoe=ball(leg,0,-.34,.09,.13,0x755344,.65);shoe.scale.set(1,.72,1.25);limbs.push(leg);
+  }
+  const collar=mesh(g,new THREE.TorusGeometry(.14,.025,6,20),M(0xffeed2),0,1.30,.02);collar.rotation.x=Math.PI/2;
+  g.userData.limbs=limbs;g.userData.head=head;g.userData.phase=Math.abs(x+z)*.3;return g;
+}
 const villagers=[npc(-6,1,0x73a8b1),npc(9,2,0xe59b77),npc(14,-1,0x8b9fce)];
 // starter garden: plots are visible soft-edged beds with rounded raised borders
 const waterEffects=[];const plots=[];const seeds={tomato:{name:'Tomato',emoji:'🍅',color:0xe35c4e,seedCost:4,sell:13,level:1},lettuce:{name:'Lettuce',emoji:'🥬',color:0x79bd65,seedCost:3,sell:11,level:1},carrot:{name:'Carrot',emoji:'🥕',color:0xf2a04b,seedCost:3,sell:12,level:1},corn:{name:'Sweet corn',emoji:'🌽',color:0xf2ca52,seedCost:5,sell:18,level:3},strawberry:{name:'Strawberry',emoji:'🍓',color:0xe84d65,seedCost:6,sell:23,level:5},pumpkin:{name:'Pumpkin',emoji:'🎃',color:0xe98d36,seedCost:8,sell:30,level:7},wheat:{name:'Wheat',emoji:'🌾',color:0xd9b45b,seedCost:5,sell:17,level:9},potato:{name:'Potato',emoji:'🥔',color:0xc49a68,seedCost:7,sell:22,level:11},blueberry:{name:'Blueberry',emoji:'🫐',color:0x627ac4,seedCost:9,sell:29,level:13},pineapple:{name:'Pineapple',emoji:'🍍',color:0xd9a83e,seedCost:12,sell:38,level:15},chili:{name:'Chili pepper',emoji:'🌶️',color:0xd94c3d,seedCost:14,sell:45,level:17},eggplant:{name:'Eggplant',emoji:'🍆',color:0x79509a,seedCost:16,sell:52,level:19},coconut:{name:'Coconut',emoji:'🥥',color:0x9b7048,seedCost:19,sell:62,level:21},coffee:{name:'Coffee beans',emoji:'☕',color:0x76503b,seedCost:22,sell:72,level:23}};
@@ -514,11 +560,61 @@ function makeCompanion(){
 }
 function makeWorker(role,index){
   const palettes={farmhand:0x679a62,cook:0xe8e2d4,server:0x6c91b5,cleaner:0xd5a45c};
-  const g=new THREE.Group();scene.add(g);const shirt=M(palettes[role]||0x719b83),skin=M(0xc98f70),pants=M(0x52606b),hair=M(0x49352e);
-  let torso=mesh(g,new THREE.CapsuleGeometry(.24,.48,5,12),shirt,0,1.0,0);torso.rotation.z=.02;
-  ball(g,0,1.62,0,.25,0xc98f70,1.08);ball(g,0,1.77,-.04,.25,0x49352e,.65);
-  for(const side of [-1,1]){ball(g,side*.09,1.64,.22,.025,0x332a25);let arm=new THREE.Group();arm.position.set(side*.27,1.2,0);g.add(arm);mesh(arm,new THREE.CapsuleGeometry(.065,.32,4,8),skin,0,-.2,0);g.userData.arms??=[];g.userData.arms.push(arm);let leg=new THREE.Group();leg.position.set(side*.13,.55,0);g.add(leg);mesh(leg,new THREE.CapsuleGeometry(.075,.32,4,8),pants,0,-.18,0);g.userData.legs??=[];g.userData.legs.push(leg)}
-  g.userData.role=role;g.userData.phase=index*.8;g.userData.homeX=role==='farmhand'?-5:role==='cook'?7:role==='server'?8:10;g.userData.homeZ=role==='farmhand'?8:role==='cook'?-5:role==='server'?-2:0;
+  const g=new THREE.Group();scene.add(g);
+  const shirt=M(palettes[role]||0x719b83),skin=M(0xc98f70),pants=M(0x52606b),hairColor=role==='cook'?0x382b29:role==='server'?0x493329:0x5a382d;
+  mesh(g,new THREE.CapsuleGeometry(.25,.48,6,12),shirt,0,1.02,0);
+  if(role==='cook'){
+    rounded(g,0,.95,.255,.39,.49,.075,0xffe9c9,.08);
+    rounded(g,0,.66,.30,.18,.12,.035,0xd6bc98,.025);
+  }else if(role==='server'){
+    const tie=mesh(g,new THREE.ConeGeometry(.07,.28,5),M(0xc95e54),0,1.09,.245);tie.rotation.x=-.12;
+    ball(g,0,1.29,.265,.055,0xffe8c0,.7);
+  }else if(role==='cleaner'){
+    rounded(g,0,1.02,.24,.22,.18,.05,0xffe4b8,.04);
+  }else{
+    const strap=mesh(g,new THREE.CapsuleGeometry(.035,.48,4,8),M(0xe8cf9e),.15,.99,.25);strap.rotation.z=-.25;
+  }
+  const head=new THREE.Group();head.position.set(0,1.62,.015);g.add(head);
+  ball(head,0,0,0,.315,0xc98f70,1.06);
+  ball(head,0,.19,-.06,.31,hairColor,.63);
+  ball(head,-.22,.025,.08,.13,hairColor,1.2);
+  ball(head,.22,.025,.08,.13,hairColor,1.2);
+  for(const side of [-1,1]){
+    ball(head,side*.125,-.015,.277,.052,0xfff8e9,.9);
+    ball(head,side*.125,-.015,.322,.027,0x332a25,.9);
+    ball(head,side*.115,.003,.343,.011,0xffffff);
+    ball(head,side*.21,-.12,.245,.055,0xf09b9c,.55);
+    const brow=mesh(head,new THREE.CapsuleGeometry(.018,.07,3,6),M(hairColor),side*.125,.08,.276);brow.rotation.z=side*.16;
+    ball(head,side*.29,-.005,.005,.075,0xc98f70,.9);
+  }
+  ball(head,0,-.085,.31,.027,0xd18b73,.72);
+  const smile=mesh(head,new THREE.TorusGeometry(.064,.01,6,16,Math.PI),M(0x86504a),0,-.165,.285);smile.rotation.z=Math.PI;
+  if(role==='farmhand'){
+    mesh(head,new THREE.CylinderGeometry(.39,.39,.05,24),M(0xe9c783),0,.27,-.035);
+    mesh(head,new THREE.CylinderGeometry(.24,.28,.16,20),M(0xe9c783),0,.34,-.05);
+    ball(head,-.23,.24,.11,.05,0xffa4aa,.8);ball(head,-.23,.24,.14,.023,0xffd36e);
+  }else if(role==='cook'){
+    mesh(head,new THREE.CylinderGeometry(.23,.28,.28,18),M(0xfffaf0),0,.36,-.035);
+    ball(head,0,.49,-.035,.16,0xfffaf0,.55);
+  }else if(role==='cleaner'){
+    mesh(head,new THREE.TorusGeometry(.29,.045,6,20),M(0xd69f59),0,.08,-.02);
+  }else{
+    const hairClip=ball(head,.24,.23,.08,.07,0xf1bb75,.8);
+    hairClip.rotation.z=.3;
+  }
+  for(const side of [-1,1]){
+    const arm=new THREE.Group();arm.position.set(side*.29,1.22,0);g.add(arm);
+    ball(arm,0,-.07,0,.13,palettes[role]||0x719b83,.9);
+    mesh(arm,new THREE.CapsuleGeometry(.065,.29,5,9),skin,0,-.29,.02);
+    ball(arm,0,-.47,.06,.085,0xc98f70,.9);
+    g.userData.arms??=[];g.userData.arms.push(arm);
+    const leg=new THREE.Group();leg.position.set(side*.13,.55,0);g.add(leg);
+    mesh(leg,new THREE.CapsuleGeometry(.078,.3,5,9),pants,0,-.18,0);
+    const shoe=ball(leg,0,-.38,.09,.14,0x6f5142,.65);shoe.scale.set(1,.72,1.22);
+    g.userData.legs??=[];g.userData.legs.push(leg);
+  }
+  g.userData.role=role;g.userData.head=head;g.userData.phase=index*.8;
+  g.userData.homeX=role==='farmhand'?-5:role==='cook'?7:role==='server'?8:10;g.userData.homeZ=role==='farmhand'?8:role==='cook'?-5:role==='server'?-2:0;
   g.position.set(g.userData.homeX,0,g.userData.homeZ);return g;
 }
 function buildExpansionActors(){
