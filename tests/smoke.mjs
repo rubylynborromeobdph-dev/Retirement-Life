@@ -52,6 +52,7 @@ try {
   await page.locator('#recipeBtn').click();
   await page.locator('[data-cook="0"]').click();
   await page.waitForFunction(()=>window.__RETIREMENT_LIFE_QA__.state().customerState==='waiting',{timeout:15000});
+  await page.locator('#closeModal').click();
   await page.locator('#orderBtn').click();
   const beforePayment=await page.evaluate(()=>window.__RETIREMENT_LIFE_QA__.state().coins);
   await page.waitForFunction(()=>window.__RETIREMENT_LIFE_QA__.state().coins>beforePayment,{timeout:20000});
