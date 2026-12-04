@@ -4,12 +4,15 @@ import assert from 'node:assert/strict';
 const browser = await chromium.launch({headless:true,args:['--no-sandbox','--use-gl=swiftshader','--enable-webgl']});
 const page = await browser.newPage({viewport:{width:1440,height:900}});
 const errors=[];
+const requests=[];
+page.on('request',r=>requests.push(r.url()));
 page.on('pageerror',e=>errors.push(e.message));
 page.on('console',m=>{if(m.type()==='error')errors.push(m.text())});
 
 try {
   await page.goto('http://127.0.0.1:4173/?qa=1',{waitUntil:'domcontentloaded'});
   await page.waitForSelector('canvas',{timeout:30000});
+  for (const asset of ['/vendor/three.module.js','/vendor/controls/OrbitControls.js','/vendor/geometries/RoundedBoxGeometry.js']) { const response=await page.request.get('http://127.0.0.1:4173'+asset); assert.equal(response.status(),200,'bundled dependency loads: '+asset); }
   await page.waitForFunction(()=>!!window.__RETIREMENT_LIFE_QA__,{timeout:30000});
   await page.locator('#skipStory').click();
   await page.waitForFunction(()=>document.querySelector('#intro').style.display==='none');
@@ -85,6 +88,7 @@ try {
   await page.locator('#resetSave').click();
   await page.waitForFunction(()=>!localStorage.getItem('retirementLifeSaveV2'),{timeout:5000});
 
+  assert.ok(requests.every(url=>!url.includes('cdn.jsdelivr.net')),'runtime does not request the CDN');
   assert.deepEqual(errors,[],'no browser console or page errors during smoke test');
   console.log('PASS: load, story skip, planting, watering, harvesting, task UI, animal products, cooking, customer service, movement, shop, save/load, mobile layout, reset; no console errors.');
 } finally {
