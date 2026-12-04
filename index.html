@@ -386,7 +386,7 @@ $('#orderBtn').onclick=()=>{
 };
 // RETIREMENT_LIFE_EXPANSION_SYSTEM: feeding, land progression, companion and hired staff.
 const animalFeedTimers={chicken:0,cow:0,pig:0,sheep:0,goat:0,duck:0,bee:0};
-let petOwned=false,petModel=null,petTaskTimer=0,petAction='follow',petTarget=null,staffWageTimer=0;
+let petOwned=false,petModel=null,petTaskTimer=0,petAction='follow',petTarget=null,staffWageTimer=0,staffOnBreak=false;
 const staffRoster={farmhand:0,cook:0,server:0,cleaner:0};
 const staffModels=[],staffTimers={farmhand:0,cook:0,server:0,cleaner:0};
 let restaurantCleanliness=100;
@@ -476,16 +476,16 @@ function expansionTick(dt,now){
    else{petModel.userData.legs.forEach(l=>l.rotation.x=0);petTaskTimer+=dt;if(petTaskTimer>2.5){petTaskTimer=0;if(petAction==='harvest'&&ready){const crop=ready.crop;inventory[crop]=(inventory[crop]||0)+1;bag++;coins+=seeds[crop].sell;ready.crop=null;ready.ready=false;ready.stage=-1;plantLook(ready,null,0);addXP(5);toast('Your companion brought in a '+seeds[crop].name+' harvest! 🐾')}else if(petAction==='plant'&&empty&&(seedInventory.tomato||0)>0){seedInventory.tomato--;empty.crop='tomato';empty.planted=performance.now();empty.ready=false;empty.stage=-1;empty.watered=false;plantLook(empty,'tomato',0);toast('Your companion planted tomatoes! 🌱')}else if(petAction==='feed'&&hungry&&(inventory.carrot||0)>0){inventory.carrot--;animalFeedTimers[hungry]=90;animalHappiness[hungry]=Math.min(100,(animalHappiness[hungry]??100)+12);toast('Your companion fed the '+animalDefs[hungry].name+'! 🐾')}}}
    petModel.position.y=.025+Math.abs(Math.sin(now*.009))*.035;petModel.userData.tail.rotation.x=Math.sin(now*.012)*.4;
  }
- staffModels.forEach((w,i)=>{const role=w.userData.role;staffTimers[role]+=dt;const phase=now*.002+w.userData.phase;w.userData.arms?.forEach((a,j)=>a.rotation.x=Math.sin(phase*2+j*Math.PI)*.13);w.userData.legs?.forEach((l,j)=>l.rotation.x=Math.sin(phase*2+(j%2)*Math.PI)*.15);
+ staffModels.forEach((w,i)=>{const role=w.userData.role;staffTimers[role]+=dt;const phase=now*.002+w.userData.phase;w.userData.arms?.forEach((a,j)=>a.rotation.x=Math.sin(phase*2+j*Math.PI)*.13);w.userData.legs?.forEach((l,j)=>l.rotation.x=Math.sin(phase*2+(j%2)*Math.PI)*.15);if(staffOnBreak){w.userData.legs?.forEach(l=>l.rotation.x=0);return}
    let target=new THREE.Vector3(w.userData.homeX,0,w.userData.homeZ),task=null;
-   if(role==='farmhand'){const ripe=plots.find(p=>p.crop&&p.ready);if(ripe){target=ripe.group.position;task=()=>{let id=ripe.crop;inventory[id]=(inventory[id]||0)+1;bag++;coins+=seeds[id].sell;ripe.crop=null;ripe.ready=false;ripe.stage=-1;plantLook(ripe,null,0);addXP(4)}}else{const empty=plots.find((p,k)=>levelNow()>=p.unlockLevel&&!p.crop);if(empty&&seedInventory.tomato>0){target=empty.group.position;task=()=>{seedInventory.tomato--;empty.crop='tomato';empty.planted=performance.now();empty.ready=false;empty.stage=-1;plantLook(empty,'tomato',0)}}}}
+   if(role==='farmhand'){const ripe=plots.find(p=>p.crop&&p.ready);if(ripe){target=ripe.group.position;task=()=>{let id=ripe.crop;inventory[id]=(inventory[id]||0)+1;bag++;coins+=seeds[id].sell;ripe.crop=null;ripe.ready=false;ripe.stage=-1;plantLook(ripe,null,0);addXP(4)}}else{const empty=plots.find((p,k)=>levelNow()>=p.unlockLevel&&!p.crop);if(empty&&seedInventory.tomato>0){target=empty.group.position;task=()=>{seedInventory.tomato--;empty.crop='tomato';empty.planted=performance.now();empty.ready=false;empty.stage=-1;plantLook(empty,'tomato',0)}}}if(!task){const hungry=Object.keys(animalHerd).find(id=>animalHerd[id]>0&&animalFeedTimers[id]<=0);if(hungry&&(inventory.carrot||0)>0){target.set(11,0,8);task=()=>{inventory.carrot--;animalFeedTimers[hungry]=90;animalHappiness[hungry]=Math.min(100,(animalHappiness[hungry]??100)+12);toast('Your farmhand fed the '+animalDefs[hungry].name+'! 🥕')}}}}
    if(role==='server'&&customerState==='waiting'&&readyDish){target=diner.position;task=()=>{$('#orderBtn').click()}}
    if(role==='cook'&&!cooking&&!readyDish&&level>=5){const r=recipes.find(r=>Object.entries(r.need).every(([k,v])=>(inventory[k]||0)>=v));if(r){target.set(7,0,-5);task=()=>{for(const [k,v] of Object.entries(r.need))inventory[k]-=v;cooking={recipe:r,remaining:8};toast('Your cook started '+r.name+'! 👩‍🍳')}}}
    if(role==='cleaner'){restaurantCleanliness=Math.min(100,restaurantCleanliness+dt*.18)}
    const d=target.clone().sub(w.position);if(d.length()>.45){d.normalize();w.position.addScaledVector(d,dt*1.8);w.rotation.y=Math.atan2(d.x,d.z)}else if(task&&staffTimers[role]>4){staffTimers[role]=0;task();ui()}
    if(role==='cleaner'&&staffTimers[role]>30){staffTimers[role]=0;coins+=4;toast('Your cleaner kept the restaurant sparkling! +4 tip coins ✨')}
  });
- staffWageTimer+=dt;if(staffWageTimer>=90){staffWageTimer=0;const totalStaff=Object.values(staffRoster).reduce((a,b)=>a+b,0),wage=totalStaff*8;if(wage>0){if(coins>=wage){coins-=wage;toast('Team wages paid: '+wage+' coins.');ui()}else{toast('Not enough coins for staff wages. Your team is taking a break.')}}
+ staffWageTimer+=dt;if(staffWageTimer>=90){staffWageTimer=0;const totalStaff=Object.values(staffRoster).reduce((a,b)=>a+b,0),wage=totalStaff*8;if(wage>0){if(coins>=wage){coins-=wage;staffOnBreak=false;toast('Team wages paid: '+wage+' coins.');ui()}else{staffOnBreak=true;toast('Not enough coins for staff wages. Your team is taking a break.')}}else staffOnBreak=false;
 }
 }
 
