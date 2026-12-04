@@ -368,7 +368,7 @@ function animalShape(kind,x,z){
     ball(g,0,.68,0,.38,0xf4c64f,.76);
     for(let i=0;i<3;i++)mesh(g,new THREE.BoxGeometry(.095,.53,.59),dark,-.13+i*.13,.68,-.01);
     ball(g,.02,.98,.04,.19,0xf4c64f,.85);eyePair(.02,.98,.19,.07);
-    for(const side of [-1,1]){let wing=ball(g,side*.2,1.02,-.1,.23,0xe9f7f4,.26);wing.rotation.z=side*.22;g.userData.wings.push(wing)}
+    for(const side of [-1,1]){let wing=ball(g,side*.2,1.02,-.1,.23,0xe9f7f4,.26);wing.rotation.z=side*.22;g.userData.wings.push(wing);g.userData.wingBase.push(wing.rotation.z)}
     makeLegs(4);
   }else{
     const body=ball(g,-.02,.66,0,kind==='cow'?.62:.54,def.color,kind==='pig'?.82:kind==='sheep'?1.08:.92);
@@ -382,7 +382,7 @@ function animalShape(kind,x,z){
       const tail=mesh(g,new THREE.CapsuleGeometry(.045,.26,4,8),fur,-.57,.69,-.04);tail.rotation.z=Math.PI/2;ball(g,-.74,.68,-.04,.075,0x5a5049,.75);g.userData.tail=tail
       ball(g,.35,.57,-.31,.2,0xf0e7d8,.55);
     }
-    if(kind==='pig'){ball(g,.58,.68,.34,.105,0x9e5863,.7);for(const side of [-1,1]){let ear=ball(g,.35+side*.16,1.01,.08,.12,0xd98791,1.35);ear.rotation.z=side*.55;g.userData.ears.push(ear)}let curl=mesh(g,new THREE.TorusGeometry(.105,.035,8,18),M(0xd88991),-.57,.73,.02);curl.rotation.y=Math.PI/2;g.userData.tail=curl}
+    if(kind==='pig'){ball(g,.58,.68,.34,.105,0x9e5863,.7);for(const side of [-1,1]){let ear=ball(g,.35+side*.16,1.01,.08,.12,0xd98791,1.35);ear.rotation.z=side*.55;g.userData.ears.push(ear);g.userData.earBase.push(ear.rotation.z)}let curl=mesh(g,new THREE.TorusGeometry(.105,.035,8,18),M(0xd88991),-.57,.73,.02);curl.rotation.y=Math.PI/2;g.userData.tail=curl}
     if(kind==='sheep'){for(let i=0;i<9;i++){let a=i*Math.PI*2/9;ball(g,Math.cos(a)*.36,.9,Math.sin(a)*.32,.22,0xfff8e9,1.08)}ball(g,.48,.83,.03,.2,0x6c5146,1.05);let tail=ball(g,-.55,.78,0,.18,0xfff8e9,1.05);g.userData.tail=tail}
     if(kind==='goat'){for(const side of [-1,1]){let horn=mesh(g,new THREE.ConeGeometry(.065,.42,9),M(0xd9c7a8),.36+side*.13,1.12,-.05);horn.rotation.z=side*.32;ball(g,.31+side*.18,1.0,-.04,.11,def.color,.65);let ear=ball(g,.22+side*.34,.94,-.08,.2,0xcbb99f,.48);ear.rotation.z=side*.4;g.userData.ears.push(ear)}ball(g,.5,.45,.0,.09,0x9d7552,1.7);const tail=mesh(g,new THREE.CapsuleGeometry(.04,.22,4,8),fur,-.57,.75,0);tail.rotation.z=Math.PI/2;g.userData.tail=tail}
     makeLegs(4);
