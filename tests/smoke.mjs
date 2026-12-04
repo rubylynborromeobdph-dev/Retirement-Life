@@ -81,11 +81,13 @@ try {
   assert.ok(Array.isArray(saved.furnitures),'furniture is saved with identity and position');
   assert.ok(saved.player,'player position is saved');
 
+  const beforeReload=await page.evaluate(()=>window.__RETIREMENT_LIFE_QA__.state());
   await page.reload({waitUntil:'domcontentloaded'});
   await page.waitForSelector('canvas',{timeout:30000});
   await page.waitForFunction(()=>!!window.__RETIREMENT_LIFE_QA__,{timeout:30000});
   const restored=await page.evaluate(()=>window.__RETIREMENT_LIFE_QA__.state());
-  assert.equal(restored.level,saved.level,'level survives refresh');
+  assert.equal(restored.xp,saved.xp,'XP is stored in the save');
+  assert.equal(restored.level,beforeReload.level,'level survives refresh');
   assert.ok(restored.inventory.tomato>=2,'inventory survives refresh');
   assert.equal(restored.seedInventory.tomato,7,'seed stock survives refresh');
 
