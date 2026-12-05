@@ -10,12 +10,13 @@ Take a quiet seat by the water, cast a line, and see what swims by. The game foc
 
 - An illustrated 2D lake scene drawn with the browser's Canvas API.
 - Moving water, clouds, drifting fish, bubbles, shoreline plants, a little jetty, and nearby NPC anglers.
-- Simple fishing: cast, wait for a bite, and reel in before the fish slips away.
+- Fully automatic fishing: the fisher casts, waits for a bite, reels in, and casts again without any tapping.
+- One simple pause/resume control for the automatic fishing loop. A fish already on the line is always reeled in automatically.
 - A fish book that records every species discovered and the largest specimen caught.
 - Fish rarity levels: common, rare, epic, and legendary.
 - Rod and lure upgrades that improve bite times and discovery odds.
 - Three fishing places with their own fish: Willowbend Pond, Seaglass Cove, and Moonpetal Lake.
-- Optional auto fishing, unlocked with better gear, plus capped offline catch rewards.
+- Automatic fishing from the first visit, with capped offline catch rewards.
 - Original ambient music generated in the browser with Web Audio. It starts only when the player turns it on.
 - Local save/load in the current browser, including upgrades, location, and discoveries.
 - Responsive layout and touch-friendly controls for phones and tablets.
@@ -24,15 +25,15 @@ Take a quiet seat by the water, cast a line, and see what swims by. The game foc
 
 | Action | Control |
 |---|---|
-| Cast | Select **Cast line** |
-| Reel in | Tap **Reel in!** when the float bobs |
-| Fish hands-free | Unlock and enable **Auto fishing** |
+| Fishing | Starts automatically when the game opens |
+| Pause / resume | **Pause fishing** or **Resume fishing** |
+| Reeling | Automatic whenever a fish bites |
 | View discoveries | **Fish book** |
 | Change location | **Places** |
 | Improve gear | **Improve gear** |
 | Music | Toggle **Music on/off** |
 
-The game can be played at the pace you choose. There are no energy bars, forced ads, or real-money purchases.
+The game handles casting and reeling for you. There are no energy bars, forced ads, or real-money purchases.
 
 ## Browser technology
 
@@ -55,9 +56,9 @@ The anglers visible in the first build are ambient NPC characters. Real-time mul
 The Playwright smoke suite checks:
 
 - 2D canvas startup
-- Casting, bite timing, and reeling in
+- Automatic casting, bite timing, and reeling without manual input
 - Fish book discoveries
-- Rod upgrades and auto fishing unlock
+- Rod upgrades and automatic fishing pause/resume
 - Fishing location unlock and travel
 - Save/load persistence
 - Music toggle

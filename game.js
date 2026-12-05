@@ -29,7 +29,7 @@ const spots = [
  {id:'moon',name:'Moonpetal Lake',desc:'Quiet waters beneath the stars',unlock:10,price:880,sky:['#a9b6d0','#b9c7cf'],water:'#526f8f',fish:5}
 ];
 const defaultState = () => ({
- version:1,coins:120,level:1,xp:0,rodLevel:1,lureLevel:1,autoUnlocked:false,autoMode:false,
+ version:1,coins:120,level:1,xp:0,rodLevel:1,lureLevel:1,autoUnlocked:true,autoMode:true,
  spot:'willow',caught:{},largest:{},totalCaught:0,lastSaved:Date.now()
 });
 let state = defaultState();
@@ -67,14 +67,12 @@ function updateStats(){
  $('xpFill').style.width=Math.min(100,state.xp/levelNeed()*100)+'%';
  $('spotName').textContent=currentSpot().name;
  $('spotDesc').textContent=currentSpot().desc;
- $('autoCaption').textContent=state.autoUnlocked?(state.autoMode?'Auto fishing is on':'Tap to fish hands-free'):'Unlock at rod level 3';
+ $('autoCaption').textContent=state.autoMode?'Casting and reeling automatically':'Fishing paused';
+ $('autoBtn').querySelector('b').textContent=state.autoMode?'Pause fishing':'Resume fishing';
  $('musicBtn').querySelector('b').textContent=audioOn?'Music on':'Music off';
  $('musicBtn').classList.toggle('active',audioOn);
  $('autoBtn').classList.toggle('selected',state.autoMode);
- $('reelBtn').disabled=castState!=='bite';
- $('reelBtn').querySelector('small').textContent=castState==='bite'?'A fish is nibbling!':castState==='waiting'?'Wait for a little tug':'Ready when you are';
- $('castBtn').disabled=castState!=='idle';
- $('autoBtn').disabled=!state.autoUnlocked;
+
 }
 function addXP(amount){
  state.xp+=amount;
@@ -101,12 +99,12 @@ function beginCast(automatic=false){
  if(castState!=='idle')return;
  castState='waiting';const delay=4300+Math.random()*3600-state.rodLevel*180-state.lureLevel*120;
  biteAt=Date.now()+Math.max(2200,delay);biteDeadline=0;
- setStatus(automatic?'Your line is out. Let the lake surprise you.':'Line cast. Listen for a little splash.');
+ setStatus('Your line is out. Let the lake surprise you.');
  updateStats();
 }
 function triggerBite(){
- castState='bite';biteDeadline=Date.now()+3100;setStatus('A little tug! Tap REEL IN! 🐟',true);playChime();
- if(state.autoMode)autoBiteAt=Date.now()+650;
+ castState='bite';biteDeadline=Date.now()+3100;setStatus('A little tug! Reeling in your catch automatically. 🐟',true);playChime();
+ autoBiteAt=Date.now()+950;
  updateStats();
 }
 function missBite(){
@@ -141,12 +139,8 @@ function buyUpgrade(type){
   if(state.coins<cost){showToast('Not quite enough coins yet.');return}
   state.coins-=cost;state.lureLevel++;showToast('A prettier lure. Rare fish may notice!');
  }else if(type==='auto'){
-  if(state.autoUnlocked){state.autoMode=!state.autoMode;nextAutoAt=Date.now()+800;showToast(state.autoMode?'Your little helper is fishing now.':'Auto fishing paused.');}
-  else{
-   if(state.rodLevel<3){showToast('Upgrade your rod to level 3 first.');return}
-   if(state.coins<650){showToast('You need 650 coins for the little fishing helper.');return}
-   state.coins-=650;state.autoUnlocked=true;state.autoMode=true;nextAutoAt=Date.now()+800;showToast('Auto fishing unlocked! You can relax while the line works.');
-  }
+  state.autoUnlocked=true;state.autoMode=!state.autoMode;nextAutoAt=Date.now()+800;
+  showToast(state.autoMode?'Automatic fishing resumed. Sit back and relax.':'Fishing paused. Your current catch will still be reeled in.');
  }
  updateStats();saveGame(false);if($('modal').classList.contains('show'))openUpgrades();
 }
@@ -197,6 +191,7 @@ function loadGame(){
   const raw=localStorage.getItem(SAVE_KEY);if(!raw)return;
   const saved=JSON.parse(raw);if(!saved||saved.version!==1)return;
   state=Object.assign(defaultState(),saved);
+  state.autoUnlocked=true;state.autoMode=true;
   const away=Math.max(0,Math.min(8*60*60*1000,Date.now()-(saved.lastSaved||Date.now())));
   if(state.autoUnlocked&&state.autoMode&&away>45000){
    const catches=Math.min(180,Math.floor(away/65000));
@@ -358,13 +353,11 @@ function animate(now){
   if(state.autoMode&&Date.now()>=autoBiteAt)catchFish();
   else if(Date.now()>biteDeadline)missBite();
  }
- if(state.autoMode&&state.autoUnlocked&&castState==='idle'&&Date.now()>=nextAutoAt)beginCast(true);
+ if(state.autoMode&&castState==='idle'&&Date.now()>=nextAutoAt)beginCast(true);
  drawWorld(now,dt);requestAnimationFrame(animate);
 }
 function wire(){
- $('castBtn').addEventListener('click',()=>beginCast(false));
- $('reelBtn').addEventListener('click',()=>{if(castState==='bite')catchFish();else if(castState==='waiting')showToast('A tiny bit of patience. Wait for the tug.');else beginCast(false)});
- $('autoBtn').addEventListener('click',()=>{if(!state.autoUnlocked){openUpgrades();return}buyUpgrade('auto')});
+ $('autoBtn').addEventListener('click',()=>buyUpgrade('auto'));
  $('upgradeBtn').addEventListener('click',openUpgrades);
  $('bookBtn').addEventListener('click',openBook);
  $('mapBtn').addEventListener('click',openMap);
@@ -386,8 +379,9 @@ function boot(){
 if(new URLSearchParams(location.search).get('qa')==='1'){
  window.__STILLWATER_QA__={
   state:()=>({coins:state.coins,level:state.level,xp:state.xp,rodLevel:state.rodLevel,lureLevel:state.lureLevel,autoUnlocked:state.autoUnlocked,autoMode:state.autoMode,spot:state.spot,totalCaught:state.totalCaught,caught:{...state.caught},castState,audioOn}),
-  forceBite:()=>{castState='bite';biteDeadline=Date.now()+5000;updateStats()},
+  forceBite:()=>{castState='bite';biteDeadline=Date.now()+5000;autoBiteAt=Date.now()+950;updateStats()},
   catchFish,
+  setIdle:()=>{castState='idle';autoBiteAt=0;updateStats()},
   setCoins:n=>{state.coins=n;updateStats()},
   setLevel:n=>{state.level=n;updateStats()},
   addXP,
