@@ -691,7 +691,7 @@ if(new URLSearchParams(location.search).get('qa')==='1'){
  };
 }
 window.__STILLWATER_VIEW__ = {
- get state(){return {spot:state.spot,boatX:state.boatX,boatY:state.boatY,level:state.level,rodLevel:state.rodLevel,lureLevel:state.lureLevel,totalCaught:state.totalCaught,creaturesUnlocked:[...state.creaturesUnlocked],castState};},
+ get state(){return {spot:state.spot,boatX:state.boatX,boatY:state.boatY,level:state.level,rodLevel:state.rodLevel,lureLevel:state.lureLevel,totalCaught:state.totalCaught,creaturesUnlocked:[...state.creaturesUnlocked],castState,catchColor:currentCatch?.color||'#e5b66e'};},
  get heading(){return boatHeading;},
  get target(){return castTarget?{x:castTarget.x,y:castTarget.y}:null;},
  get castStartedAt(){return castStartedAt;},
