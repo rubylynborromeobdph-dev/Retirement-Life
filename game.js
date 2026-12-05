@@ -451,6 +451,8 @@ function drawWaterPlant(x,y,s,phase){
 }
 function drawWorld(now,dt){
  const w=width,h=height,spot=currentSpot();
+ // Isometric-style 2D projection: a tilted, illustrated world, not a 3D scene.
+ ctx.save();ctx.translate(w*.5,h*.5);ctx.transform(.92,.38,-.92,.38,0,0);ctx.scale(1.18,1.18);ctx.translate(-w*.5,-h*.5);
  const waterTop=h*.055,waterBottom=h*.94;
  const palettes={
   willow:{water:'#35b9e8',deep:'#168dc5',shore:'#f0d7a0',land:'#8fcf85',rock:'#a8b8b6',leaf:'#4caa78'},
@@ -538,29 +540,47 @@ function drawWorld(now,dt){
   const x=(i*113+now*.012)%(w+20)-10,y=(i*79+now*.018)%(h*.85)+h*.08;
   ctx.strokeStyle='#e4ffff66';ctx.lineWidth=1.3;ctx.beginPath();ctx.arc(x,y,2+(i%3),0,Math.PI*2);ctx.stroke();
  }
- // Boats are viewed from above, with a playful low-poly look.
+ // Cute chibi anglers in tiny wooden skiffs, drawn entirely in 2D.
  function drawBoat(x,y,scale,angle,shirt,hat,label,level,player=false){
   ctx.save();ctx.translate(x,y);ctx.rotate(angle);ctx.scale(scale,scale);
-  // Wake.
-  ctx.fillStyle='#d7faff32';ctx.beginPath();ctx.ellipse(0,29,22,39,0,0,Math.PI*2);ctx.fill();
-  // Hull and wooden inner rim.
-  ctx.fillStyle='#8a5c3d';ctx.beginPath();ctx.moveTo(0,-39);ctx.quadraticCurveTo(27,-22,23,17);ctx.quadraticCurveTo(17,39,0,43);ctx.quadraticCurveTo(-17,39,-23,17);ctx.quadraticCurveTo(-27,-22,0,-39);ctx.fill();
-  ctx.fillStyle=player?'#e8c26e':'#c99b69';ctx.beginPath();ctx.moveTo(0,-34);ctx.quadraticCurveTo(20,-20,17,15);ctx.quadraticCurveTo(12,31,0,35);ctx.quadraticCurveTo(-12,31,-17,15);ctx.quadraticCurveTo(-20,-20,0,-34);ctx.fill();
-  ctx.fillStyle='#f2d7a1';ctx.beginPath();ctx.ellipse(0,2,12,23,0,0,Math.PI*2);ctx.fill();
-  // Seated fisher from above.
-  ctx.fillStyle=shirt;ctx.beginPath();ctx.ellipse(0,6,11,13,0,0,Math.PI*2);ctx.fill();
-  ctx.fillStyle='#f0b58e';ctx.beginPath();ctx.arc(0,-13,10,0,Math.PI*2);ctx.fill();
-  ctx.fillStyle=hat;ctx.beginPath();ctx.ellipse(0,-17,12,7,0,Math.PI,Math.PI*2);ctx.fill();
-  ctx.fillStyle='#fff3d6';ctx.beginPath();ctx.ellipse(0,-19,10,3,0,0,Math.PI*2);ctx.fill();
-  ctx.fillStyle='#4d5b58';ctx.beginPath();ctx.arc(-3,-13,1.2,0,Math.PI*2);ctx.arc(3,-13,1.2,0,Math.PI*2);ctx.fill();
-  // Fishing rod and line.
-  ctx.strokeStyle='#6c4c36';ctx.lineWidth=2.5;ctx.beginPath();ctx.moveTo(9,-4);ctx.lineTo(24,-46);ctx.stroke();
-  ctx.strokeStyle='#eaffffcc';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(24,-46);ctx.lineTo(42,-62);ctx.stroke();
+  // Soft boat shadow and shimmering wake.
+  ctx.fillStyle='#174e5b24';ctx.beginPath();ctx.ellipse(2,31,31,48,0,0,Math.PI*2);ctx.fill();
+  ctx.fillStyle='#e8ffff48';ctx.beginPath();ctx.ellipse(0,37,24,43,0,0,Math.PI*2);ctx.fill();
+  // Rounded wooden hull with a warm golden rim.
+  ctx.fillStyle='#76503b';ctx.beginPath();ctx.moveTo(0,-47);ctx.bezierCurveTo(29,-36,34,10,22,39);ctx.quadraticCurveTo(0,57,-22,39);ctx.bezierCurveTo(-34,10,-29,-36,0,-47);ctx.fill();
+  ctx.fillStyle=player?'#e9bd69':'#d5a16d';ctx.beginPath();ctx.moveTo(0,-41);ctx.bezierCurveTo(24,-32,27,9,17,34);ctx.quadraticCurveTo(0,48,-17,34);ctx.bezierCurveTo(-27,9,-24,-32,0,-41);ctx.fill();
+  ctx.strokeStyle='#fff0c2';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(-18,-22);ctx.quadraticCurveTo(-25,10,-14,31);ctx.moveTo(18,-22);ctx.quadraticCurveTo(25,10,14,31);ctx.stroke();
+  // Seat and little body.
+  ctx.fillStyle='#8c5e42';ctx.beginPath();ctx.roundRect(-14,12,28,7,4);ctx.fill();
+  ctx.fillStyle=shirt;ctx.beginPath();ctx.ellipse(0,9,14,16,0,0,Math.PI*2);ctx.fill();
+  ctx.fillStyle='#fff4df';ctx.beginPath();ctx.moveTo(-9,0);ctx.lineTo(0,8);ctx.lineTo(9,0);ctx.lineTo(5,15);ctx.lineTo(-5,15);ctx.closePath();ctx.fill();
+  ctx.fillStyle=hat;ctx.beginPath();ctx.arc(0,-15,19,Math.PI,Math.PI*2);ctx.quadraticCurveTo(20,-5,0,-1);ctx.quadraticCurveTo(-20,-5,-19,-15);ctx.fill();
+  // Hair peeks around a round face.
+  ctx.fillStyle='#704a3e';ctx.beginPath();ctx.ellipse(0,-13,18,20,0,0,Math.PI*2);ctx.fill();
+  ctx.fillStyle='#f7c9a9';ctx.beginPath();ctx.ellipse(0,-12,15,16,0,0,Math.PI*2);ctx.fill();
+  ctx.fillStyle='#704a3e';ctx.beginPath();ctx.arc(-13,-15,6,0,Math.PI*2);ctx.arc(13,-15,6,0,Math.PI*2);ctx.fill();
+  // Huge glossy eyes, long lashes, rosy cheeks and a tiny smile.
+  for(const ex of [-6,6]){
+   ctx.strokeStyle='#513a38';ctx.lineWidth=1.8;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(ex-2,-17);ctx.quadraticCurveTo(ex,-22,ex+2,-18);ctx.stroke();
+   ctx.fillStyle='#fffdf7';ctx.beginPath();ctx.ellipse(ex,-13,3.4,4.4,0,0,Math.PI*2);ctx.fill();
+   ctx.fillStyle='#68463b';ctx.beginPath();ctx.arc(ex,-12.5,2.6,0,Math.PI*2);ctx.fill();
+   ctx.fillStyle='#211d26';ctx.beginPath();ctx.arc(ex,-12,1.8,0,Math.PI*2);ctx.fill();
+   ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(ex-1,-14,1.1,0,Math.PI*2);ctx.fill();
+   ctx.strokeStyle='#513a38';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(ex-2,-17);ctx.lineTo(ex-4,-20);ctx.moveTo(ex+1,-17);ctx.lineTo(ex+3,-20);ctx.stroke();
+  }
+  ctx.fillStyle='#ef9997';ctx.beginPath();ctx.ellipse(-10,-6,3.4,1.8,0,0,Math.PI*2);ctx.ellipse(10,-6,3.4,1.8,0,0,Math.PI*2);ctx.fill();
+  ctx.strokeStyle='#a75f60';ctx.lineWidth=1.2;ctx.beginPath();ctx.arc(0,-7,3,0.25,Math.PI-.25);ctx.stroke();
+  // Little cap, flower pin and fishing rod.
+  ctx.fillStyle=hat;ctx.beginPath();ctx.ellipse(0,-28,17,6,0,Math.PI,Math.PI*2);ctx.fill();
+  ctx.fillStyle='#fff0d6';ctx.beginPath();ctx.arc(0,-31,3,0,Math.PI*2);ctx.fill();
+  for(let j=0;j<5;j++){ctx.fillStyle='#fff0df';ctx.beginPath();ctx.arc(Math.cos(j*1.256)*2.5,-31+Math.sin(j*1.256)*2.5,1.8,0,Math.PI*2);ctx.fill();}
+  ctx.strokeStyle='#694b38';ctx.lineWidth=2.6;ctx.beginPath();ctx.moveTo(12,3);ctx.quadraticCurveTo(25,-15,31,-55);ctx.stroke();
+  ctx.strokeStyle='#efffffcc';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(31,-55);ctx.lineTo(45,-68);ctx.stroke();
   ctx.restore();
   if(label){
-   ctx.textAlign='center';ctx.font='bold 12px Trebuchet MS';ctx.lineWidth=3;ctx.strokeStyle='#164e6a99';ctx.strokeText(label,x,y+scale*57);
-   ctx.fillStyle='#ffffff';ctx.fillText(label,x,y+scale*57);
-   if(player){ctx.font='bold 10px Trebuchet MS';ctx.fillStyle='#f5dc70';ctx.fillText('LEVEL '+level,x,y+scale*70)}
+   ctx.textAlign='center';ctx.font='bold 12px Trebuchet MS';ctx.lineWidth=3;ctx.strokeStyle='#164e6a99';ctx.strokeText(label,x,y+scale*65);
+   ctx.fillStyle='#ffffff';ctx.fillText(label,x,y+scale*65);
+   if(player){ctx.font='bold 10px Trebuchet MS';ctx.fillStyle='#f5dc70';ctx.fillText('LEVEL '+level,x,y+scale*78)}
   }
  }
  // Other anglers have their own boats, like a small friendly fishing world.
@@ -570,7 +590,7 @@ function drawWorld(now,dt){
  // The player can steer freely around the open water in every unlocked area.
  const boatX=state.boatX*w+Math.sin(now*.00028)*w*.004;
  const boatY=state.boatY*h+Math.sin(now*.00125)*3;
- const boatScale=Math.min(1.08,w/720);
+ const boatScale=Math.min(1.18,w/620);
  drawBoat(boatX,boatY,boatScale,boatHeading||Math.sin(now*.00055)*.045,'#ef9c70','#f5cf78','You',state.level,true);
  // The fishing sequence is staged: rod cast, line splash, float bite, fish struggle, then reel-in.
  const rodX=boatX+boatScale*24,rodY=boatY-boatScale*46;
@@ -596,6 +616,7 @@ function drawWorld(now,dt){
    for(let i=0;i<3;i++){ctx.globalAlpha=1-progress;ctx.strokeStyle='#f5ffff';ctx.beginPath();ctx.ellipse(fishX+(i-1)*9,fishY+12,8+i*4,3+i,0,0,Math.PI*2);ctx.stroke()}ctx.globalAlpha=1;
   }
  }
+ ctx.restore();
 }
 function updateBoat(dt){
  const left=movementKeys.has('ArrowLeft')||movementKeys.has('a');
@@ -614,7 +635,6 @@ function updateBoat(dt){
  return true;
 }
 function animate(now){
- if($('world3d')&&!window.__STILLWATER_3D__){requestAnimationFrame(animate);return;}
  if(!renderReady){renderReady=true;nextAutoAt=Date.now()+(new URLSearchParams(location.search).get('qa')==='1'?60000:1200);}
  const dt=Math.min(.06,(now-lastFrame)/1000);lastFrame=now;
  const moving=updateBoat(dt);
@@ -692,13 +712,5 @@ if(new URLSearchParams(location.search).get('qa')==='1'){
   reset:()=>{localStorage.removeItem(SAVE_KEY);state=defaultState();initProgression();castState='idle';updateStats()}
  };
 }
-window.__STILLWATER_VIEW__ = {
- get state(){return {spot:state.spot,boatX:state.boatX,boatY:state.boatY,level:state.level,rodLevel:state.rodLevel,lureLevel:state.lureLevel,totalCaught:state.totalCaught,creaturesUnlocked:[...state.creaturesUnlocked],castState,catchColor:currentCatch?.color||'#e5b66e'};},
- get heading(){return boatHeading;},
- get target(){return castTarget?{x:castTarget.x,y:castTarget.y}:null;},
- get castStartedAt(){return castStartedAt;},
- get reelStartedAt(){return reelStartedAt;},
- get boatScreen(){return {x:state.boatX*width,y:state.boatY*height};}
-};
 boot();
 })();
