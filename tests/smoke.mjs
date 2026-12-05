@@ -79,7 +79,7 @@ try {
   assert.equal(state.autoMode,true,'automatic casting can be resumed');
 
   await page.locator('#autoBtn').click();
-  await page.evaluate(()=>{const q=window.__STILLWATER_QA__;q.setIdle();q.setLevel(6);q.setTotalCaught(20);q.checkCreatureUnlocks(false)});
+  await page.evaluate(()=>{const q=window.__STILLWATER_QA__;q.setIdle();q.setLevel(6);q.setTotalCaught(20);q.checkCreatureUnlocks(false);q.setTotalCaught(2)});
   await page.locator('#mapBtn').click();
   assert.match(await page.locator('#modalContent').innerText(),/Seaglass Cove/);
   await page.locator('[data-spot="coral"]').click();
