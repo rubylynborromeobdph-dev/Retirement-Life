@@ -1,66 +1,57 @@
-# Retirement Life: Game Design Overview
+# Stillwater: Game Design
 
 ## High concept
-A stylized 3D coastal life simulation that blends the satisfying progression of a farming game with the creativity and time management of a restaurant game. The player leaves the rush of city life, moves to a sleepy seaside town, and turns a neglected property into a thriving farm-to-table destination.
+A quiet, browser-based 2D fishing getaway. The player visits gentle lakes and coves, catches small and mysterious fish, improves their gear, and slowly fills a personal fish book.
 
-## Pillars
-- **Grow:** plant, water, harvest, raise animals and gather ingredients.
-- **Make:** cook recipes and turn fresh ingredients into meals.
-- **Welcome:** serve villagers and visitors in a warm coastal restaurant.
-- **Build:** expand the homestead, improve facilities and decorate the world.
-- **Belong:** meet residents, complete requests and make the town feel alive.
+## Design pillars
+- **Relax:** soft colours, gentle movement, original ambient music, no pressured timers or energy gates.
+- **Discover:** every waterway holds a distinct set of fish, sizes, and rarity levels.
+- **Progress:** rods and lures become more capable; new fishing places open as the player grows.
+- **Collect:** the fish book tracks discoveries, catch counts, rarity, and personal size records.
+- **Belong:** small background anglers and environmental life make each place feel inhabited without demanding social interaction.
 
-## World
-The world is a sunny coastal village with four connected areas:
-1. Homestead: house, garden plots, orchard, greenhouse, coop and storage.
-2. Seaside Bistro: kitchen, indoor dining and an outdoor deck.
-3. Coastal Village: market, shops, town square and resident homes.
-4. Waterfront: beach, fishing pier, marina and seafood market.
+## Visual direction
+A handcrafted 2D illustration style, with pastel skies, calm water, layered shoreline shapes, a small wooden jetty, drifting fish, slow bubbles, plants, clouds, and tiny human silhouettes. Use Canvas 2D drawing rather than procedural 3D meshes. Interface surfaces should feel like warm paper and soft glass, with generous spacing and clear touch targets.
 
-## Camera and controls
-Free 3D camera with an isometric-inspired default angle. Players can rotate, pan and zoom, with sensible distance and angle limits. Desktop movement begins with keyboard controls. Mobile will use touch movement and camera gestures.
+## Audio direction
+Original, low-volume ambient tones generated locally with Web Audio. Music is opt-in and can be paused at any time. No third-party music or copyrighted soundtrack is bundled.
 
-## Main gameplay loop
-1. Plant and tend crops.
-2. Harvest ingredients and collect animal products.
-3. Prepare recipes in the kitchen.
-4. Receive customer orders and serve meals.
-5. Earn coins, experience and reputation.
-6. Upgrade the farm, kitchen, restaurant and property.
+## Main loop
+1. Cast the line.
+2. Wait for a subtle float movement and bite cue.
+3. Reel in while the bite window is open.
+4. Add the fish to the collection and earn coins and experience.
+5. Improve the rod and lure to improve bite time and odds of rare catches.
+6. Unlock other waterways and discover their local fish.
+7. Unlock optional hands-free fishing for a calmer idle play style.
 
-## First playable milestone
-- One small coastal property and starter house
-- Six garden plots
-- Three crops: tomato, lettuce and carrot
-- Basic player avatar and free camera
-- Simple chicken coop and animated chickens
-- Coins, experience and local save
-- Plant, grow and harvest interactions
+## Progression
+- Willowbend Pond is the starter location.
+- Seaglass Cove unlocks at Level 5.
+- Moonpetal Lake unlocks at Level 10.
+- Rod upgrades improve waiting time and rarity weighting.
+- Lure upgrades improve rare-fish weighting.
+- Auto fishing unlocks after the rod reaches Level 3 and a coin purchase is made.
+- Offline rewards are capped and only apply after auto fishing is unlocked and enabled.
 
-## Planned systems
-### Farming
-Crop growth stages, watering, soil quality, seasons, seed purchasing, orchard trees and harvest inventory.
+## Fish and rarity
+Fish have a species, location, rarity, coin value, and size range. The fish book stores the number caught and the largest recorded size. First-time discoveries give a small bonus.
 
-### Animals and gathering
-Chickens first, followed by additional farm animals. Fishing and shoreline gathering will add coastal ingredients.
+Rarity levels: Common, Rare, Epic, and Legendary.
 
-### Cooking
-Recipes consume inventory ingredients and produce dishes. Kitchen stations can be upgraded to unlock more complex recipes.
+## Platform and technical scope
+The game is a static web page built with HTML, CSS, JavaScript, Canvas 2D, and Web Audio. It is intended to run on desktop and mobile browsers and deploy through GitHub Pages. No native app installation is required.
 
-### Restaurant
-Customers arrive with preferences and patience. The player prepares orders, serves tables, earns payment and tips, and improves restaurant reputation.
+The first build stores progress in browser local storage. Visible background anglers are NPCs, not live players. Actual multiplayer presence, chat, player accounts, and cross-device cloud saves require a future backend and must not be implied by the offline prototype.
 
-### Progression
-Coins fund functional upgrades and decoration. XP unlocks features and areas. Quests introduce systems gradually and give the player clear goals.
-
-### Customization
-Customizable player appearance, outfits, furniture, building themes, garden layouts and seasonal decorations.
-
-## Monetization principles
-The intended model is free-to-play with optional cosmetic purchases and optional rewarded ads only. Avoid forced ads and pay-to-win mechanics. Premium convenience must not make core progression frustrating. Any real-money purchases must be implemented with platform-compliant billing and server-side validation.
-
-## Visual and audio direction
-Bright, inviting stylized 3D with rounded forms, expressive character animation, lush greenery, warm timber, pastel coastal buildings and sparkling water. The world should feel gently busy: chickens wander, leaves sway, customers gesture, kitchen tools animate and the sea moves.
-
-## Prototype notes
-The current browser build is a mechanics and camera test using procedural placeholder meshes. It is deliberately small so the core interaction loop can be tested before investing in custom models, complex animation or a larger world.
+## First playable feature set
+- Responsive 2D scene
+- Fishing cast/bite/reel loop
+- Fish rarity, sizes, and collection book
+- Rod and lure upgrades
+- Three unlockable fishing locations
+- Optional auto fishing and capped offline earnings
+- Music toggle and generated ambient soundtrack
+- Local save/load and reset
+- Mobile-friendly controls
+- Automated browser smoke tests

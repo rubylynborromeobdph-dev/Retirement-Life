@@ -1,74 +1,71 @@
-# Retirement Life 🌴
+# Stillwater 🌿
 
-A browser-based tropical farming, animal-care, cooking, and restaurant simulation.
-
-The latest visual pass adds organic island scenery, a friendly farmer avatar, expressive animal faces, and gentle animal idle animations.
+**Stillwater** is a cozy, browser-based 2D fishing game hosted on GitHub Pages. It is designed for desktop and mobile browsers, with no app installation and no runtime CDN dependency.
 
 **Play:** https://rubylynborromeobdph-dev.github.io/Retirement-Life/
 
-**Repository:** https://github.com/rubylynborromeobdph-dev/Retirement-Life
+## The experience
 
-## Current playable systems
+Take a quiet seat by the water, cast a line, and see what swims by. The game focuses on gentle progression rather than timers or pressure.
 
-- A five-scene animated story introduction with skip and replay controls.
-- A tropical 3D island with beaches, palm trees, cottages, stepping stones, meadow details, a farm, an animal paddock, and a restaurant that unlocks at Level 5.
-- A cute farmer avatar, expressive island residents, and role-specific staff characters.
-- Island residents who stroll around their home areas with gentle walking and idle animations.
-- Keyboard movement, mobile touch movement controls, a draggable orbit camera, and zoom.
-- Twelve garden plots that unlock progressively as the player levels up.
-- Fourteen crops with individual growth times, three visible growth stages, watering, harvesting, seed stock, seed purchases, inventory, coins, and XP.
-- Seven animal types: chickens, cows, pigs, sheep, goats, ducks, and bees. Animals unlock by level, can be fed, gain or lose happiness, and produce eggs, milk, wool, truffles, or honey over time.
-- A pet-and-staff management system. The Island Corgi unlocks at Level 4; farmhands, cooks, servers, and cleaners unlock at higher levels and automate parts of the farm or restaurant.
-- A recipe book with ingredient-consuming timed cooking.
-- Restaurant guests who walk in, take a seat, eat, and pay after service.
-- Progression tasks, furniture purchases, local save/load, autosave, and a confirmed reset option.
+- An illustrated 2D lake scene drawn with the browser's Canvas API.
+- Moving water, clouds, drifting fish, bubbles, shoreline plants, a little jetty, and nearby NPC anglers.
+- Simple fishing: cast, wait for a bite, and reel in before the fish slips away.
+- A fish book that records every species discovered and the largest specimen caught.
+- Fish rarity levels: common, rare, epic, and legendary.
+- Rod and lure upgrades that improve bite times and discovery odds.
+- Three fishing places with their own fish: Willowbend Pond, Seaglass Cove, and Moonpetal Lake.
+- Optional auto fishing, unlocked with better gear, plus capped offline catch rewards.
+- Original ambient music generated in the browser with Web Audio. It starts only when the player turns it on.
+- Local save/load in the current browser, including upgrades, location, and discoveries.
+- Responsive layout and touch-friendly controls for phones and tablets.
 
 ## Controls
 
 | Action | Control |
 |---|---|
-| Move | WASD or arrow keys |
-| Move on touch screens | On-screen direction pad |
-| Rotate camera | Drag |
-| Zoom | Mouse wheel or trackpad |
-| Plant | Select a seed, enable Plant, then click an empty plot |
-| Water | Enable Water, then click a planted crop |
-| Harvest | Enable Harvest, then click a ripe crop |
-| Other systems | Use the toolbar and right-side buttons |
+| Cast | Select **Cast line** |
+| Reel in | Tap **Reel in!** when the float bobs |
+| Fish hands-free | Unlock and enable **Auto fishing** |
+| View discoveries | **Fish book** |
+| Change location | **Places** |
+| Improve gear | **Improve gear** |
+| Music | Toggle **Music on/off** |
 
-Hovering over a plot only highlights it. It does not plant, water, or harvest.
+The game can be played at the pace you choose. There are no energy bars, forced ads, or real-money purchases.
 
-## Animal care and progression
+## Browser technology
 
-Animals need feed to produce goods. The animal-yard panel shows ownership, feed status, happiness, and products ready to collect. One carrot feeds the current herd for a limited period. New animal types unlock at different player levels.
+The game is a static website made with HTML, CSS, JavaScript, Canvas 2D, and the Web Audio API. It does not require Three.js, a game engine download, a remote font, or a runtime asset CDN.
 
-The farmer's garden expands through twelve plots. Additional crops, animals, recipes, the restaurant, the pet companion, and staff are gated by level progression.
-
-## Local development
-
-The project is a static browser game. Serve the repository root with any static HTTP server, for example:
+To run locally from the repository root:
 
     python3 -m http.server 4173
 
 Then open http://localhost:4173/.
 
-Three.js r161, OrbitControls, and RoundedBoxGeometry are bundled under vendor/ and loaded through a relative import map. The game has no runtime CDN dependency and does not require a private backend or paid API.
+## Saving and social-world scope
+
+Progress is saved locally in the browser. A save does not automatically sync between devices or browsers.
+
+The anglers visible in the first build are ambient NPC characters. Real-time multiplayer, online accounts, chat, and cloud saves require a backend service and are not represented as live multiplayer in this version.
 
 ## Automated QA
 
-A Playwright smoke-test workflow lives at .github/workflows/game-qa.yml. It checks browser startup, story skip, planting, watering, harvesting, animal product collection, cooking, customer payment, movement, shop purchases, save/load, mobile viewport layout, and save reset.
+The Playwright smoke suite checks:
 
-For isolated automated tests, the game exposes test helpers only when loaded with ?qa=1. They are not exposed during normal play.
+- 2D canvas startup
+- Casting, bite timing, and reeling in
+- Fish book discoveries
+- Rod upgrades and auto fishing unlock
+- Fishing location unlock and travel
+- Save/load persistence
+- Music toggle
+- Mobile control layout
+- Reset and absence of runtime CDN requests or browser console errors
 
-## Known limitations
+The game exposes QA helpers only when loaded with `?qa=1`. These helpers are not present during ordinary play.
 
-This is a playable development build, not a finished commercial release.
+## Project direction
 
-- Characters, animals, crops, and buildings are procedural Three.js models rather than custom rigged GLB assets.
-- Character and animal movement uses lightweight procedural animation rather than a full skeletal animation system.
-- Restaurant service currently handles one active customer/order at a time.
-- The task sequence is a progression track, not a real-time calendar with daily resets.
-- Mobile touch movement is implemented and the viewport has an automated layout check, but comprehensive real-device and touch-camera testing remains.
-- Automated browser checks are smoke tests, not exhaustive testing of every unlock, device, and long play session.
-
-The goal is to keep the game browser-only and hosted on GitHub Pages.
+This build replaces the former 3D farm/restaurant prototype with a distinct 2D cozy fishing experience. The older procedural 3D prototype remains in Git history, but it is no longer the active game direction.

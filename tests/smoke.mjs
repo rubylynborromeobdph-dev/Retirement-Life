@@ -1,115 +1,90 @@
 import { chromium } from 'playwright';
 import assert from 'node:assert/strict';
 
-const browser = await chromium.launch({headless:true,args:['--no-sandbox','--use-gl=swiftshader','--enable-webgl']});
+const browser = await chromium.launch({headless:true,args:['--no-sandbox','--use-gl=swiftshader']});
 const page = await browser.newPage({viewport:{width:1440,height:900}});
-const errors=[];
-const requests=[];
+const errors = [];
+const requests = [];
 page.on('request',r=>requests.push(r.url()));
 page.on('pageerror',e=>errors.push(e.message));
 page.on('console',m=>{if(m.type()==='error')errors.push(m.text())});
 
 try {
   await page.goto('http://127.0.0.1:4173/?qa=1',{waitUntil:'domcontentloaded'});
-  await page.waitForSelector('canvas',{timeout:30000});
-  for (const asset of ['/vendor/three.module.js','/vendor/controls/OrbitControls.js','/vendor/geometries/RoundedBoxGeometry.js']) { const response=await page.request.get('http://127.0.0.1:4173'+asset); assert.equal(response.status(),200,'bundled dependency loads: '+asset); }
-  await page.waitForFunction(()=>!!window.__RETIREMENT_LIFE_QA__,{timeout:30000});
-  await page.locator('#skipStory').click();
-  await page.waitForFunction(()=>document.querySelector('#intro').style.display==='none');
+  await page.waitForSelector('#world',{timeout:10000});
+  await page.waitForFunction(()=>!!window.__STILLWATER_QA__,{timeout:10000});
+  assert.equal(await page.title(),'Stillwater | A Cozy Fishing Getaway');
+  assert.equal(await page.locator('#world').evaluate(c=>c.getContext('2d')!==null),true,'the game renders with a native 2D canvas');
+  let state=await page.evaluate(()=>window.__STILLWATER_QA__.state());
+  assert.equal(state.coins,120,'new game starts with 120 coins');
+  assert.equal(state.totalCaught,0,'new game starts with an empty fish book');
 
-  const initial=await page.evaluate(()=>window.__RETIREMENT_LIFE_QA__.state());
-  assert.equal(initial.coins,120,'new game starts with 120 coins');
+  await page.locator('#castBtn').click();
+  await page.waitForFunction(()=>window.__STILLWATER_QA__.state().castState==='waiting');
+  await page.evaluate(()=>window.__STILLWATER_QA__.forceBite());
+  await page.locator('#reelBtn').click();
+  await page.waitForFunction(()=>window.__STILLWATER_QA__.state().totalCaught===1,{timeout:5000});
+  state=await page.evaluate(()=>window.__STILLWATER_QA__.state());
+  assert.ok(state.coins>120,'a successful catch earns coins');
+  assert.equal(Object.values(state.caught).reduce((a,b)=>a+b,0),1,'a catch is added to the fish book');
 
-  const residentStart=initial.villagers;
-  await page.waitForTimeout(7500);
-  const residentMoved=(await page.evaluate(()=>window.__RETIREMENT_LIFE_QA__.state())).villagers;
-  assert.ok(residentMoved.some((v,i)=>Math.hypot(v.x-residentStart[i].x,v.z-residentStart[i].z)>.1),'island villagers wander away from their idle positions');
+  await page.locator('#bookBtn').click();
+  assert.match(await page.locator('#modalContent').innerText(),/Little fish book/);
+  assert.match(await page.locator('#modalContent').innerText(),/discovered/);
+  await page.locator('.close-button').click();
 
-  await page.evaluate(()=>{const q=window.__RETIREMENT_LIFE_QA__;q.plant(0,'tomato');q.plant(1,'lettuce');q.plant(2,'carrot')});
-  let planted=await page.evaluate(()=>window.__RETIREMENT_LIFE_QA__.state());
-  assert.equal(planted.plots.slice(0,3).filter(p=>p.crop).length,3,'three crops can be planted');
+  await page.evaluate(()=>{
+    const q=window.__STILLWATER_QA__;
+    q.setCoins(12000);q.buyRod();q.buyRod();
+  });
+  state=await page.evaluate(()=>window.__STILLWATER_QA__.state());
+  assert.equal(state.rodLevel,3,'rod upgrades increase the rod level');
+  await page.evaluate(()=>window.__STILLWATER_QA__.buyAuto());
+  state=await page.evaluate(()=>window.__STILLWATER_QA__.state());
+  assert.equal(state.autoUnlocked,true,'auto fishing can be unlocked');
+  await page.evaluate(()=>window.__STILLWATER_QA__.buyAuto());
+  state=await page.evaluate(()=>window.__STILLWATER_QA__.state());
+  assert.equal(state.autoMode,false,'auto fishing can be paused');
 
-  await page.evaluate(()=>{const q=window.__RETIREMENT_LIFE_QA__;q.water(1)});
-  let watered=await page.evaluate(()=>window.__RETIREMENT_LIFE_QA__.state());
-  assert.equal(watered.plots[1].watered,true,'watering changes crop state');
+  await page.evaluate(()=>window.__STILLWATER_QA__.setLevel(6));
+  await page.locator('#mapBtn').click();
+  assert.match(await page.locator('#modalContent').innerText(),/Seaglass Cove/);
+  await page.locator('[data-spot="coral"]').click();
+  state=await page.evaluate(()=>window.__STILLWATER_QA__.state());
+  assert.equal(state.spot,'coral','unlocked fishing places can be visited');
 
-  await page.evaluate(()=>window.__RETIREMENT_LIFE_QA__.setReady(0));
-  await page.waitForFunction(()=>window.__RETIREMENT_LIFE_QA__.state().plots[0].ready,{timeout:5000});
-  await page.evaluate(()=>window.__RETIREMENT_LIFE_QA__.harvest(0));
-  let harvested=await page.evaluate(()=>window.__RETIREMENT_LIFE_QA__.state());
-  assert.equal(harvested.inventory.tomato,1,'harvesting adds produce to inventory');
-  assert.equal(harvested.seedInventory.tomato,4,'planting consumes a seed from stock');
-
-  await page.locator('#tasksBtn').click();
-  assert.match(await page.locator('#modalContent').innerText(),/Task complete|Next island task|Progress/i);
-  await page.locator('#closeModal').click();
-
-  await page.locator('#animalsBtn').click();
-  await page.evaluate(()=>window.__RETIREMENT_LIFE_QA__.setAnimalTimer('chicken',31));
-  await page.waitForFunction(()=>!document.querySelector('#collectAnimals').disabled,{timeout:5000});
-  await page.locator('#collectAnimals').click();
-  let animalState=await page.evaluate(()=>window.__RETIREMENT_LIFE_QA__.state());
-  assert.ok(animalState.inventory.eggs>=2,'animal production can be collected');
-
-  await page.evaluate(()=>{const q=window.__RETIREMENT_LIFE_QA__;q.addXP(240);q.setInventory({tomato:2,lettuce:1})});
-  await page.waitForFunction(()=>window.__RETIREMENT_LIFE_QA__.state().level>=5);
-  await page.locator('#closeModal').click();
-  await page.locator('#recipeBtn').click();
-  await page.locator('[data-cook="0"]').click();
-  await page.waitForFunction(()=>window.__RETIREMENT_LIFE_QA__.state().cookingRemaining>0,{timeout:5000});
-  await page.evaluate(()=>window.__RETIREMENT_LIFE_QA__.finishCookingForTest());
-  await page.waitForFunction(()=>window.__RETIREMENT_LIFE_QA__.state().customerState==='waiting',{timeout:5000});
-  await page.locator('#closeModal').click();
-  const beforePayment=await page.evaluate(()=>window.__RETIREMENT_LIFE_QA__.state().coins);
-  await page.locator('#orderBtn').click();
-  await page.waitForFunction(()=>window.__RETIREMENT_LIFE_QA__.state().customerState==='walking',{timeout:3000});
-  await page.evaluate(()=>window.__RETIREMENT_LIFE_QA__.finishCustomerForTest());
-  await page.waitForFunction((startingCoins)=>window.__RETIREMENT_LIFE_QA__.state().coins>startingCoins,beforePayment,{timeout:5000});
-
-  await page.evaluate(()=>window.__RETIREMENT_LIFE_QA__.setInventory({tomato:2}));
-  const beforeMove=await page.evaluate(()=>window.__RETIREMENT_LIFE_QA__.state().player);
-  await page.keyboard.down('w');await page.waitForTimeout(500);await page.keyboard.up('w');
-  const afterMove=await page.evaluate(()=>window.__RETIREMENT_LIFE_QA__.state().player);
-  assert.notEqual(afterMove.z,beforeMove.z,'keyboard movement changes player position');
-
-  await page.locator('#bagBtn').click();
-  await page.locator('[data-buyseed="tomato"]').click();
-  const seedStock=await page.evaluate(()=>window.__RETIREMENT_LIFE_QA__.state().seedInventory.tomato);
-  assert.equal(seedStock,7,'buying seeds increases seed stock');
-  await page.locator('#closeModal').click();
-  await page.locator('#shopBtn').click();
-  await page.locator('[data-buy="table"]').click();
-  await page.locator('#closeModal').click();
-  await page.locator('#save').click();
-  const saved=await page.evaluate(()=>JSON.parse(localStorage.getItem('retirementLifeSaveV2')));
-  assert.equal(saved.version,3,'save schema is versioned');
-  assert.ok(Array.isArray(saved.furnitures),'furniture is saved with identity and position');
-  assert.ok(saved.player,'player position is saved');
-
-  const beforeReload=await page.evaluate(()=>window.__RETIREMENT_LIFE_QA__.state());
+  await page.evaluate(()=>window.__STILLWATER_QA__.save());
+  const saved=await page.evaluate(()=>JSON.parse(localStorage.getItem('stillwater-save-v1')));
+  assert.equal(saved.version,1,'the new game uses a versioned local save');
+  assert.equal(saved.spot,'coral','the selected fishing place is saved');
   await page.reload({waitUntil:'domcontentloaded'});
-  await page.waitForSelector('canvas',{timeout:30000});
-  await page.waitForFunction(()=>!!window.__RETIREMENT_LIFE_QA__,{timeout:30000});
-  const restored=await page.evaluate(()=>window.__RETIREMENT_LIFE_QA__.state());
-  assert.equal(restored.xp,saved.xp,'XP is stored in the save');
-  assert.equal(restored.level,beforeReload.level,'level survives refresh');
-  assert.ok(restored.inventory.tomato>=2,'inventory survives refresh');
-  assert.equal(restored.seedInventory.tomato,7,'seed stock survives refresh');
+  await page.waitForFunction(()=>!!window.__STILLWATER_QA__,{timeout:10000});
+  state=await page.evaluate(()=>window.__STILLWATER_QA__.state());
+  assert.equal(state.rodLevel,3,'rod upgrades survive refresh');
+  assert.equal(state.totalCaught,1,'fish discoveries survive refresh');
+  assert.equal(state.spot,'coral','the selected location survives refresh');
+
+  await page.locator('#musicBtn').click();
+  state=await page.evaluate(()=>window.__STILLWATER_QA__.state());
+  assert.equal(state.audioOn,true,'relaxing music can be enabled by the player');
+  await page.locator('#musicBtn').click();
+  state=await page.evaluate(()=>window.__STILLWATER_QA__.state());
+  assert.equal(state.audioOn,false,'music can be turned off');
 
   await page.setViewportSize({width:390,height:844});
-  await page.waitForTimeout(300);
-  const toolbar=await page.locator('#toolbar').boundingBox();
-  assert.ok(toolbar && toolbar.x>=0 && toolbar.x+toolbar.width<=390,'mobile toolbar stays within viewport');
-  assert.equal(await page.locator('#touchPad').isVisible(),true,'mobile movement pad is visible');
+  await page.waitForTimeout(250);
+  const controls=await page.locator('.dock-controls').boundingBox();
+  assert.ok(controls&&controls.x>=0&&controls.x+controls.width<=390,'mobile fishing controls fit the viewport');
+  assert.equal(await page.locator('#castBtn').isVisible(),true,'mobile players can cast');
 
-  await page.locator('#settingsBtn').click();
-  page.once('dialog',d=>d.accept());
-  await page.locator('#resetSave').click();
-  await page.waitForFunction(()=>!localStorage.getItem('retirementLifeSaveV2'),{timeout:5000});
+  await page.evaluate(()=>window.__STILLWATER_QA__.reset());
+  state=await page.evaluate(()=>window.__STILLWATER_QA__.state());
+  assert.equal(state.totalCaught,0,'reset clears fish discoveries');
+  assert.equal(state.coins,120,'reset restores the starter balance');
 
-  assert.ok(requests.every(url=>!url.includes('cdn.jsdelivr.net')),'runtime does not request the CDN');
-  assert.deepEqual(errors,[],'no browser console or page errors during smoke test');
-  console.log('PASS: load, story skip, planting, watering, harvesting, task UI, animal products, cooking, customer service, movement, shop, save/load, mobile layout, reset; no console errors.');
+  assert.ok(requests.every(url=>url.startsWith('http://127.0.0.1:4173/')),'the game has no external runtime asset requests');
+  assert.deepEqual(errors,[],'there are no browser page or console errors');
+  console.log('PASS: 2D canvas, cast and reel, fish collection, rod upgrades, auto fishing, location unlock, save/load, music toggle, mobile layout, reset, no external runtime dependencies, no console errors.');
 } finally {
   await browser.close();
 }
