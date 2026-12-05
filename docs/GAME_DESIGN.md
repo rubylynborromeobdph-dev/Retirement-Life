@@ -4,7 +4,7 @@
 A quiet, browser-based 2D fishing getaway. The player visits gentle lakes and coves, catches small and mysterious fish, improves their gear, and slowly fills a personal fish book.
 
 ## Design pillars
-- **Relax:** soft colours, gentle movement, original ambient music, no pressured timers or energy gates.
+- **Relax:** soft colours, gentle movement, bright major-key plucked melodies, no pressured timers or energy gates.
 - **Discover:** every waterway holds a distinct set of fish, sizes, and rarity levels.
 - **Progress:** rods and lures become more capable; new fishing places open as the player grows.
 - **Collect:** the fish book tracks discoveries, catch counts, rarity, and personal size records.
@@ -14,7 +14,7 @@ A quiet, browser-based 2D fishing getaway. The player visits gentle lakes and co
 A handcrafted 2D illustration style, with pastel skies, calm water, layered shoreline shapes, a small wooden jetty, drifting fish, slow bubbles, plants, clouds, and tiny human silhouettes. Use Canvas 2D drawing rather than procedural 3D meshes. Interface surfaces should feel like warm paper and soft glass, with generous spacing and clear touch targets.
 
 ## Audio direction
-Original, low-volume ambient tones generated locally with Web Audio. Music is opt-in and can be paused at any time. No third-party music or copyrighted soundtrack is bundled.
+Original, low-volume, cheerful major-key melodies with plucked, bell-like notes generated locally with Web Audio. Music is opt-in and can be paused at any time. No third-party music or copyrighted soundtrack is bundled.
 
 ## Main loop
 1. Cast the line.
@@ -46,6 +46,7 @@ The first build stores progress in browser local storage. Visible background ang
 
 ## First playable feature set
 - Responsive 2D scene
+- Free boat steering across the water with keyboard and touch controls; boat position is saved
 - Fishing cast/bite/reel loop
 - Fish rarity, sizes, and collection book
 - Rod and lure upgrades
