@@ -88,6 +88,12 @@ import * as THREE from './vendor/three.module.js';
 
   function resize(){if(!renderer)return;camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight,false);}
 
+  function organicBlob(parent,color,scale,pos,seed=1,roughness=.82){
+    const geo=new THREE.SphereGeometry(1,32,24),p=geo.attributes.position;
+    for(let i=0;i<p.count;i++){const x=p.getX(i),y=p.getY(i),z=p.getZ(i),n=1+.045*Math.sin(x*7+seed)*Math.cos(y*5+seed*.7)+.025*Math.sin(z*11+seed*2);p.setXYZ(i,x*n,y*n,z*n);}
+    geo.computeVertexNormals();const m=makeMesh(geo,mat(color,roughness),parent);m.scale.set(...scale);m.position.set(...pos);return m;
+  }
+  function taperedBranch(parent,a,b,r1,r2,color){const d=new THREE.Vector3().subVectors(b,a),m=makeMesh(new THREE.CylinderGeometry(r2,r1,d.length(),10),mat(color,.9),parent);m.position.copy(a).add(b).multiplyScalar(.5);m.quaternion.setFromUnitVectors(V(0,1,0),d.normalize());return m;}
   function buildShore(){
     const sand=mat('#e8d2a7',.92),grass=mat('#83b879',.96),grassLight=mat('#a3ca8c',.95),rock=mat('#9eaa9b',.88);
     const banks=[[-25,-22,12,10],[25,-22,12,10],[-27,21,12,10],[27,21,12,10],[-36,0,7,18],[36,0,7,18]];
@@ -100,9 +106,15 @@ import * as THREE from './vendor/three.module.js';
   }
 
   function makeTree(x,z,s){
-    const trunk=makeMesh(new THREE.CylinderGeometry(.22*s,.34*s,2.25*s,16),mat('#8b6246',.9));trunk.position.set(x,1.02*s,z);
-    const greens=['#6fa96e','#7fba78','#91c783','#78b477'];
-    for(let i=0;i<5;i++){const crown=makeMesh(new THREE.SphereGeometry(1,32,24),mat(greens[i%greens.length],.92));crown.position.set(x+(Math.random()-.5)*.8*s,2.05*s+i*.35*s,z+(Math.random()-.5)*.7*s);crown.scale.set((1.05+Math.random()*.18)*s,(.92+Math.random()*.16)*s,(1+Math.random()*.16)*s);}
+    const g=new THREE.Group();scene.add(g);g.position.set(x,0,z);
+    const greens=['#5f9e62','#70ad68','#83ba72','#9ac77d','#72a965'];
+    taperedBranch(g,V(0,0,0),V(.08,2.25*s,0),.27*s,.12*s,'#80543a');
+    taperedBranch(g,V(.02,1.05*s,0),V(-.68*s,2.35*s,.08*s),.12*s,.055*s,'#80543a');
+    taperedBranch(g,V(.04,1.45*s,0),V(.72*s,2.65*s,-.06*s),.11*s,.045*s,'#80543a');
+    taperedBranch(g,V(.06,1.8*s,0),V(.12*s,3.05*s,.05*s),.09*s,.035*s,'#80543a');
+    const clusters=[[-.68,2.55,.04,.88,.9,.82],[-.25,3.0,.2,1,1.05,.9],[.45,2.72,-.12,.95,.92,.88],[.12,3.55,.05,1,1.05,.92],[-.55,3.45,-.18,.72,.78,.72],[.7,3.45,.16,.72,.8,.74],[0,4,-.1,.63,.65,.66]];
+    clusters.forEach((v,i)=>organicBlob(g,greens[i%greens.length],[v[3]*s,v[4]*s,v[5]*s],[v[0]*s,v[1]*s,v[2]*s],i+Math.round(x*3)));
+    for(let i=0;i<18;i++){const a=i*2.399,r=(.35+Math.random()*.75)*s,y=(2.65+Math.random()*1.2)*s;organicBlob(g,i%4===0?'#a6cf82':greens[i%greens.length],[.19*s,.13*s,.2*s],[Math.cos(a)*r,y,Math.sin(a)*r],i+33,.9);}
   }
   function buildDecor(){
     const reedMat=mat('#527f68'),flowerMat=mat('#f2e4c2');
@@ -129,17 +141,25 @@ import * as THREE from './vendor/three.module.js';
     const g=new THREE.Group();scene.add(g);
     const wood=mat(isPlayer?'#8a5839':'#805a43',.42),trim=mat('#c89a62',.5),inside=mat('#e9d4a5',.68);
     const hullShape=new THREE.Shape();hullShape.moveTo(0,-2.2);hullShape.bezierCurveTo(1.2,-1.8,1.55,-.5,1.25,1.1);hullShape.quadraticCurveTo(.8,2.05,0,2.35);hullShape.quadraticCurveTo(-.8,2.05,-1.25,1.1);hullShape.bezierCurveTo(-1.55,-.5,-1.2,-1.8,0,-2.2);
-    const hullGeo=new THREE.ExtrudeGeometry(hullShape,{depth:.58,bevelEnabled:true,bevelSegments:3,steps:1,bevelSize:.12,bevelThickness:.1});
+    const hullGeo=new THREE.ExtrudeGeometry(hullShape,{depth:.72,bevelEnabled:true,bevelSegments:5,steps:1,bevelSize:.18,bevelThickness:.14,curveSegments:16});
     hullGeo.rotateX(-Math.PI/2);hullGeo.translate(0,.05,0);
     const hull=makeMesh(hullGeo,wood,g);hull.position.y=-.05;
     const floor=makeMesh(new THREE.BoxGeometry(1.75,.12,2.8),inside,g);floor.position.set(0,.42,.05);
     for(let i=0;i<5;i++){const plank=makeMesh(new THREE.BoxGeometry(1.55,.025,.36),trim,g);plank.position.set(0,.49,-.8+i*.42);}
-    const seat=makeMesh(new THREE.BoxGeometry(1.35,.18,.34),wood,g);seat.position.set(0,.7,.3);
-    const body=sphere(g,shirt,[.42,.58,.34],[0,1.12,-.02],.82);
-    const head=sphere(g,'#f0c4a3',[.31,.34,.3],[0,1.76,-.34],.86);
-    sphere(g,'#76523f',[.32,.17,.31],[0,1.98,-.34],.9);
-    sphere(g,'#fff8e9',[.055,.065,.035],[-.11,1.79,-.605],.45);sphere(g,'#fff8e9',[.055,.065,.035],[.11,1.79,-.605],.45);
-    sphere(g,'#4b5148',[.026,.035,.02],[-.11,1.79,-.636],.35);sphere(g,'#4b5148',[.026,.035,.02],[.11,1.79,-.636],.35);
+    const seat=makeMesh(new THREE.BoxGeometry(1.45,.16,.4),wood,g);seat.position.set(0,.72,.3);
+    const gunwale=makeMesh(new THREE.BoxGeometry(1.95,.16,3.35),trim,g);gunwale.position.set(0,.53,.02);gunwale.material=mat('#c18a54',.55);
+    for(const side of [-1,1]){const rail=makeMesh(new THREE.BoxGeometry(.12,.2,2.9),wood,g);rail.position.set(side*.92,.62,.05);for(let j=0;j<3;j++){const rib=makeMesh(new THREE.BoxGeometry(.08,.3,.12),trim,g);rib.position.set(side*.91,.57,-1.05+j*1.05);}sphere(g,'#e8d7b2',[.13,.13,.18],[side*1.04,.48,1.1],.75);}
+    for(let j=0;j<6;j++){const seam=makeMesh(new THREE.BoxGeometry(1.62,.012,.018),mat('#a8794c',.9),g);seam.position.set(0,.505,-1.15+j*.46);}
+    sphere(g,'#e5b99b',[.19,.2,.17],[0,.82,.02],.88);
+    sphere(g,shirt,[.43,.56,.34],[0,1.18,-.03],.84);sphere(g,'#f5dfbd',[.22,.12,.27],[0,1.48,-.17],.88);
+    sphere(g,shirt,[.17,.3,.18],[-.39,1.2,-.04],.86);sphere(g,shirt,[.17,.3,.18],[.39,1.2,-.04],.86);
+    taperedBranch(g,V(-.42,1.13,-.05),V(-.2,.9,-.35),.105,.075,'#f0c4a3');taperedBranch(g,V(.42,1.13,-.05),V(.2,.9,-.35),.105,.075,'#f0c4a3');
+    sphere(g,'#f0c4a3',[.09,.09,.1],[-.2,.9,-.35],.86);sphere(g,'#f0c4a3',[.09,.09,.1],[.2,.9,-.35],.86);
+    sphere(g,'#465a64',[.2,.16,.29],[-.22,.68,.25],.88);sphere(g,'#465a64',[.2,.16,.29],[.22,.68,.25],.88);
+    sphere(g,'#5b4638',[.17,.09,.25],[-.22,.57,-.03],.9);sphere(g,'#5b4638',[.17,.09,.25],[.22,.57,-.03],.9);
+    sphere(g,'#f0c4a3',[.31,.34,.3],[0,1.78,-.34],.86);sphere(g,'#76523f',[.32,.17,.31],[0,1.99,-.34],.9);
+    sphere(g,'#fff8e9',[.055,.065,.035],[-.11,1.8,-.605],.45);sphere(g,'#fff8e9',[.055,.065,.035],[.11,1.8,-.605],.45);
+    sphere(g,'#4b5148',[.026,.035,.02],[-.11,1.8,-.636],.35);sphere(g,'#4b5148',[.026,.035,.02],[.11,1.8,-.636],.35);
     const cap=sphere(g,hat,[.38,.13,.4],[0,2.02,-.38]);
     const brim=makeMesh(new THREE.CylinderGeometry(.35,.35,.065,32),mat(hat),g);brim.position.set(0,1.9,-.42);
     const rodStart=V(.32,1.55,-.05),rodEnd=V(.78,3.5,-1.35);
