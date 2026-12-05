@@ -41,7 +41,11 @@ try {
   const movedAgain=await page.evaluate(()=>window.__STILLWATER_QA__.state());
   assert.ok(movedAgain.boatY>movedBoat.boatY,'the player boat moves vertically around the lagoon');
   await page.evaluate(()=>window.__STILLWATER_QA__.forceBite());
-  await page.waitForFunction(()=>window.__STILLWATER_QA__.state().totalCaught===1,{timeout:5000});
+  assert.equal((await page.evaluate(()=>window.__STILLWATER_QA__.state())).castState,'bite','fish first struggles at the water surface');
+  assert.equal(await page.locator('.catch-alert .catch-rarity').count(),0,'fish name reveal waits until after the surface struggle and reel-in');
+  await page.waitForFunction(()=>window.__STILLWATER_QA__.state().castState==='reeling',{timeout:3000});
+  assert.equal(await page.locator('.catch-alert .catch-rarity').count(),0,'fish name reveal stays hidden while the fish is being reeled in');
+  await page.waitForFunction(()=>window.__STILLWATER_QA__.state().totalCaught===1,{timeout:4000});
   state=await page.evaluate(()=>window.__STILLWATER_QA__.state());
   assert.ok(state.coins>120,'a successful catch earns coins');
   assert.equal(Object.values(state.caught).reduce((a,b)=>a+b,0),1,'a catch is added to the fish book');
@@ -71,7 +75,8 @@ try {
   state=await page.evaluate(()=>window.__STILLWATER_QA__.state());
   assert.equal(state.autoMode,false,'automatic casting can be paused');
   await page.evaluate(()=>window.__STILLWATER_QA__.forceBite());
-  await page.waitForFunction(()=>window.__STILLWATER_QA__.state().totalCaught===2,{timeout:5000});
+  await page.waitForFunction(()=>window.__STILLWATER_QA__.state().castState==='reeling',{timeout:3000});
+  await page.waitForFunction(()=>window.__STILLWATER_QA__.state().totalCaught===2,{timeout:4000});
   state=await page.evaluate(()=>window.__STILLWATER_QA__.state());
   assert.equal(state.autoMode,false,'a hooked fish is reeled in even after pausing new casts');
   await page.locator('#autoBtn').click();
@@ -103,9 +108,18 @@ try {
   assert.equal(state.tasks.length,3,'task progress survives refresh');
   assert.ok(state.creaturesUnlocked.includes('crab'),'creature discoveries survive refresh');
 
+  await page.locator('#settingsBtn').click();
+  assert.match(await page.locator('#modalContent').innerText(),/Music volume/);
+  assert.match(await page.locator('#modalContent').innerText(),/Sound effects/);
+  await page.locator('#musicVolume').fill('92');
+  await page.locator('#effectsVolume').fill('78');
+  await page.locator('#soundDone').click();
+  state=await page.evaluate(()=>window.__STILLWATER_QA__.state());
+  assert.equal(state.audioSettings.music,.92,'music volume can be adjusted');
+  assert.equal(state.audioSettings.effects,.78,'sound effects volume can be adjusted');
   await page.locator('#musicBtn').click();
   state=await page.evaluate(()=>window.__STILLWATER_QA__.state());
-  assert.equal(state.audioOn,true,'relaxing music can be enabled by the player');
+  assert.equal(state.audioOn,true,'upbeat music can be enabled by the player');
   await page.locator('#musicBtn').click();
   state=await page.evaluate(()=>window.__STILLWATER_QA__.state());
   assert.equal(state.audioOn,false,'music can be turned off');
@@ -125,7 +139,7 @@ try {
 
   assert.ok(requests.every(url=>url.startsWith('http://127.0.0.1:4173/')),'the game has no external runtime asset requests');
   assert.deepEqual(errors,[],'there are no browser page or console errors');
-  console.log('PASS: 2D canvas, free boat movement, saved boat position, automatic fishing, fish collection and mastery levels, task rewards, sea creature unlocks, rod upgrades, location unlock, save/load, music toggle, mobile layout, reset, no external runtime dependencies, no console errors.');
+  console.log('PASS: 2D canvas, boat wake, staged cast/splash/fish struggle/reel-in reveal, separate music/effects volume settings, bouncy upbeat soundtrack, free boat movement, saved boat position, automatic fishing, fish collection and mastery levels, task rewards, sea creature unlocks, rod upgrades, location unlock, save/load, mobile layout, reset, no external runtime dependencies, no console errors.');
 } finally {
   await browser.close();
 }

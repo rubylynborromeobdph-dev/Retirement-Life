@@ -151,3 +151,14 @@ button:focus-visible{outline:3px solid #d88e71;outline-offset:3px}
 .creature-card .emoji{font-size:34px}
 #tasksBtn i{display:inline-grid;place-items:center;min-width:16px;height:16px;margin-left:2px;padding:0 4px;border-radius:99px;background:#ffcf66;color:#6b6a45;font-size:9px;font-style:normal}
 @media(max-width:740px){.side-actions{max-width:calc(100vw - 16px);flex-wrap:wrap;justify-content:flex-end}.task-top{align-items:flex-start;flex-direction:column;gap:3px}}
+
+/* Splashy water, boat wake and accessible audio controls. */
+.sound-setting{margin:16px 0;padding:14px 15px;border-radius:16px;background:linear-gradient(145deg,#f8ffff,#eaf5ee);border:1px solid #d9efea}
+.sound-setting-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;color:#286783;font-size:13px}
+.sound-setting-top strong{color:#2395a3;font-size:12px}
+.sound-setting input[type=range]{width:100%;accent-color:#32b9b5;cursor:pointer}
+.sound-toggle{display:flex;align-items:center;gap:10px;margin:14px 2px;color:#477d82;font-size:12px;font-weight:700}
+.sound-toggle input{width:18px;height:18px;accent-color:#32b9b5}
+.sound-actions{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:15px}
+.sound-actions .game-button{margin-top:0}
+@media(max-width:740px){.sound-setting{padding:12px}.sound-setting-top{font-size:12px}.sound-toggle{font-size:11px}}

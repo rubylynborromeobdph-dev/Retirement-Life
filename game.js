@@ -58,9 +58,14 @@ const defaultState = () => ({
 let state = defaultState();
 let width = 0,height = 0,dpr = 1,lastFrame = performance.now(),toastTimer=0,alertTimer=0;
 let castState='idle',biteAt=0,biteDeadline=0,nextAutoAt=0,autoBiteAt=0,lastStatus='';
+let castStartedAt=0,castTarget=null,reelStartedAt=0,currentCatch=null;
 const movementKeys=new Set();
 let boatHeading=0;
-let musicContext=null,musicMaster=null,musicInterval=null,chordIndex=0,audioOn=false;
+let musicContext=null,musicMaster=null,effectsMaster=null,musicInterval=null,chordIndex=0,audioOn=false;
+const AUDIO_KEY='stillwater-audio-v1';
+let audioSettings={music:0.88,effects:0.9,soundOn:true};
+try{audioSettings=Object.assign(audioSettings,JSON.parse(localStorage.getItem(AUDIO_KEY)||'{}'));}catch(e){}
+let waterEffects=[],wakeTimer=0;
 const swimmers = Array.from({length:13},(_,i)=>({
  x:Math.random(),y:.56+Math.random()*.34,scale:.45+Math.random()*.85,
  speed:(.012+Math.random()*.022)*(i%2?1:-1),phase:Math.random()*6.28,
@@ -173,32 +178,35 @@ function chooseFish(){
 }
 function beginCast(automatic=false){
  if(castState!=='idle')return;
- castState='waiting';const delay=4300+Math.random()*3600-state.rodLevel*180-state.lureLevel*120;
- biteAt=Date.now()+Math.max(2200,delay);biteDeadline=0;
- setStatus('Your line is out. Let the lake surprise you.');
- updateStats();
+ castState='casting';castStartedAt=Date.now();currentCatch=null;
+ const delay=4300+Math.random()*3600-state.rodLevel*180-state.lureLevel*120;
+ castTarget={x:Math.max(24,Math.min(width-24,state.boatX*width+Math.min(1.08,width/720)*104)),y:Math.max(82,Math.min(height-82,state.boatY*height-Math.min(1.08,width/720)*112))};
+ biteAt=Date.now()+Math.max(2200,delay)+520;biteDeadline=0;
+ setStatus('Casting your line...');updateStats();
 }
 function triggerBite(){
- castState='bite';biteDeadline=Date.now()+3100;setStatus('A little tug! Reeling in your catch automatically. 🐟',true);playChime();
- autoBiteAt=Date.now()+950;
- updateStats();
+ castState='bite';biteDeadline=Date.now()+4300;currentCatch=chooseFish();
+ setStatus('Something is nibbling! Look at that splash! 🐟',true);playChime();
+ emitSplash(castTarget?.x||state.boatX*width+104,castTarget?.y||state.boatY*height-112,1.65);
+ autoBiteAt=Date.now()+1650;updateStats();
 }
 function missBite(){
- castState='idle';autoBiteAt=0;setStatus('It slipped away. The water is still full of surprises.');
+ castState='idle';autoBiteAt=0;currentCatch=null;castTarget=null;setStatus('It slipped away. The water is still full of surprises.');
  if(state.autoMode)nextAutoAt=Date.now()+1600;
  showToast('A fish got away. Cast again when you like.');
  updateStats();
 }
 function catchFish(){
- if(castState!=='bite')return;
- const fish=chooseFish(),size=fish.min+Math.random()*(fish.max-fish.min);
+ if(castState!=='reeling'||!currentCatch)return;
+ const fish=currentCatch,size=fish.min+Math.random()*(fish.max-fish.min);
  const key=fish.id,isNew=!state.caught[key];
+ emitSplash(state.boatX*width+54,state.boatY*height-58,2.2);
  const sizeBonus=Math.max(0,Math.round(size*2));
  const reward=Math.round(fish.value*(1+(state.rodLevel-1)*.075))+sizeBonus+(isNew?Math.round(fish.value*.65):0);
  state.coins+=reward;state.caught[key]=(state.caught[key]||0)+1;
  state.largest[key]=Math.max(state.largest[key]||0,size);state.totalCaught++;
  addFishMastery(fish);progressTasks(fish,isNew);
- castState='idle';autoBiteAt=0;addXP(fish.rarity==='legendary'?42:fish.rarity==='epic'?30:fish.rarity==='rare'?20:14);
+ castState='idle';autoBiteAt=0;currentCatch=null;castTarget=null;addXP(fish.rarity==='legendary'?42:fish.rarity==='epic'?30:fish.rarity==='rare'?20:14);
  checkCreatureUnlocks(true);
  showCatch(fish,size,reward,isNew);
  if(isNew)showToast('First '+fish.name+'! A new page in your fish book.');
@@ -300,36 +308,112 @@ function loadGame(){
   }
  }catch(e){state=defaultState()}
 }
-function playTone(freq,duration,volume,type){
- if(!musicContext||!musicMaster)return;
+function persistAudioSettings(){try{localStorage.setItem(AUDIO_KEY,JSON.stringify(audioSettings))}catch(e){}}
+function ensureAudio(){
+ const AudioCtx=window.AudioContext||window.webkitAudioContext;if(!AudioCtx)return false;
+ if(!musicContext){
+  musicContext=new AudioCtx();musicMaster=musicContext.createGain();effectsMaster=musicContext.createGain();
+  musicMaster.connect(musicContext.destination);effectsMaster.connect(musicContext.destination);
+ }
+ if(musicContext.state==='suspended')musicContext.resume();
+ applyAudioVolumes();return true;
+}
+function applyAudioVolumes(){
+ if(!musicContext)return;
+ musicMaster.gain.setTargetAtTime(audioOn?audioSettings.music:0,musicContext.currentTime,.08);
+ effectsMaster.gain.setTargetAtTime(audioSettings.soundOn?audioSettings.effects:0,musicContext.currentTime,.04);
+}
+function playTone(freq,duration,volume,type,bus='music'){
+ if(!musicContext)return;
  const osc=musicContext.createOscillator(),gain=musicContext.createGain();
  osc.type=type||'sine';osc.frequency.value=freq;gain.gain.setValueAtTime(.0001,musicContext.currentTime);
- gain.gain.exponentialRampToValueAtTime(volume,musicContext.currentTime+.04);
+ gain.gain.exponentialRampToValueAtTime(volume,musicContext.currentTime+.018);
  gain.gain.exponentialRampToValueAtTime(.0001,musicContext.currentTime+duration);
- osc.connect(gain);gain.connect(musicMaster);osc.start();osc.stop(musicContext.currentTime+duration+.05);
+ osc.connect(gain);gain.connect(bus==='effects'?effectsMaster:musicMaster);osc.start();osc.stop(musicContext.currentTime+duration+.04);
 }
 function playChord(){
  if(!musicContext||!audioOn)return;
- // A sunny major-key progression with short, plucky notes instead of the old low, sustained minor pads.
- const chords=[[261.63,329.63,392],[196,246.94,293.66],[174.61,220,261.63],[196,246.94,293.66]];
- const melodies=[[523.25,659.25,783.99,659.25,587.33,659.25],[493.88,587.33,659.25,783.99,659.25,587.33],[523.25,659.25,698.46,783.99,698.46,659.25],[587.33,659.25,783.99,880,783.99,659.25]];
- const index=chordIndex++%chords.length,chord=chords[index];
- playTone(chord[0]/2,1.7,.018,'sine');
- chord.forEach(n=>playTone(n,1.15,.009,'triangle'));
- melodies[index].forEach((note,i)=>setTimeout(()=>{if(audioOn)playTone(note,.42,.014,'triangle')},i*390));
+ // Bouncy, sunny C-major / G-major / F-major patterns with a light syncopated melody.
+ const chords=[[261.63,329.63,392],[196,246.94,293.66],[174.61,220,261.63],[220,277.18,329.63]];
+ const bass=[130.81,98,87.31,110];
+ const melodies=[
+  [784,659,523,659,784,880,784,659,587,659,784,988,880,784,659,587],
+  [880,784,659,784,880,988,1046,988,880,784,659,784,880,784,659,587],
+  [784,698,587,698,784,880,784,698,659,587,659,784,880,784,698,659],
+  [880,784,659,784,880,988,1175,1046,988,880,784,880,988,880,784,659]
+ ];
+ const index=chordIndex++%chords.length;
+ // A brighter little game-loop groove: bouncing bass, offbeat chord chops, and a busy bell-like melody.
+ for(let beat=0;beat<8;beat++){
+  const at=beat*245;
+  setTimeout(()=>{if(audioOn)playTone(bass[index],.22,.052,'triangle')},at);
+  if(beat%2===1)setTimeout(()=>{if(audioOn)chords[index].forEach(n=>playTone(n,.18,.015,'triangle'))},at+105);
+  setTimeout(()=>{if(audioOn)playTone(105+beat%2*25,.075,.018,'sine')},at+12);
+ }
+ melodies[index].forEach((note,i)=>setTimeout(()=>{if(audioOn)playTone(note,.19,i%4===0?.04:.032,'triangle')},i*122));
 }
 function startMusic(){
- const AudioCtx=window.AudioContext||window.webkitAudioContext;if(!AudioCtx)return;
- if(!musicContext){musicContext=new AudioCtx();musicMaster=musicContext.createGain();musicMaster.gain.value=.68;musicMaster.connect(musicContext.destination)}
- musicContext.resume();musicMaster.gain.setTargetAtTime(.52,musicContext.currentTime,.4);audioOn=true;playChord();musicInterval=setInterval(playChord,3300);updateStats();
+ if(!ensureAudio())return;
+ if(musicInterval)clearInterval(musicInterval);
+ audioOn=true;applyAudioVolumes();playChord();musicInterval=setInterval(playChord,1900);updateStats();
 }
 function stopMusic(){
  audioOn=false;if(musicInterval){clearInterval(musicInterval);musicInterval=null}
- if(musicMaster)musicMaster.gain.setTargetAtTime(.0001,musicContext.currentTime,.6);
- updateStats();
+ applyAudioVolumes();updateStats();
 }
-function playChime(){if(!audioOn)return;playTone(660,.42,.035,'sine');setTimeout(()=>playTone(880,.65,.026,'sine'),100)}
-function playCatchSound(rarity){if(!audioOn)return;playTone(rarity==='legendary'?880:rarity==='epic'?740:540,.5,.04,'triangle')}
+function playChime(){
+ if(!audioSettings.soundOn)return;if(!ensureAudio())return;
+ playTone(740,.22,.055,'triangle','effects');
+ setTimeout(()=>playTone(988,.28,.045,'sine','effects'),90);
+}
+function playCatchSound(rarity){
+ if(!audioSettings.soundOn||!ensureAudio())return;
+ const base=rarity==='legendary'?1046.5:rarity==='epic'?880:rarity==='rare'?784:659.25;
+ [1,1.25,1.5].forEach((ratio,i)=>setTimeout(()=>playTone(base*ratio,.28,.06-i*.01,'triangle','effects'),i*95));
+}
+function openSoundSettings(){
+ ensureAudio();
+ const html='<h2>🔊 Sound & music</h2><p>Make the lagoon sound just right. Your settings are saved on this device.</p>'+
+ '<div class="sound-setting"><div class="sound-setting-top"><b>🎵 Music volume</b><strong id="musicVolumeText">'+Math.round(audioSettings.music*100)+'%</strong></div><input id="musicVolume" type="range" min="0" max="100" value="'+Math.round(audioSettings.music*100)+'"></div>'+
+ '<div class="sound-setting"><div class="sound-setting-top"><b>💦 Sound effects</b><strong id="effectsVolumeText">'+Math.round(audioSettings.effects*100)+'%</strong></div><input id="effectsVolume" type="range" min="0" max="100" value="'+Math.round(audioSettings.effects*100)+'"></div>'+
+ '<label class="sound-toggle"><input id="effectsEnabled" type="checkbox" '+(audioSettings.soundOn?'checked':'')+'> Enable splashes, bites and catch sounds</label>'+
+ '<div class="sound-actions"><button class="game-button" id="musicPreview">'+(audioOn?'Pause music':'Play upbeat music')+'</button><button class="game-button alt" id="soundDone">Done</button></div>'+
+ '<p class="modal-footer">Tip: browser audio starts after you press Play. Music and effects have separate volume controls.</p>';
+ openModal(html);
+ $('musicVolume').addEventListener('input',e=>{audioSettings.music=Number(e.target.value)/100;$('musicVolumeText').textContent=e.target.value+'%';persistAudioSettings();if(audioOn)applyAudioVolumes()});
+ $('effectsVolume').addEventListener('input',e=>{audioSettings.effects=Number(e.target.value)/100;$('effectsVolumeText').textContent=e.target.value+'%';persistAudioSettings();if(musicContext)applyAudioVolumes()});
+ $('effectsEnabled').addEventListener('change',e=>{audioSettings.soundOn=e.target.checked;persistAudioSettings();if(musicContext)applyAudioVolumes()});
+ $('musicPreview').addEventListener('click',()=>{if(audioOn){stopMusic();$('musicPreview').textContent='Play upbeat music'}else{startMusic();$('musicPreview').textContent='Pause music'}});
+ $('soundDone').addEventListener('click',closeModal);
+}
+function emitSplash(x,y,power=1){
+ const count=Math.round(12*power);
+ waterEffects.push({x,y,age:0,life:.72+power*.18,ring:true,power});
+ for(let i=0;i<count;i++){
+  const angle=Math.random()*Math.PI*2,speed=(35+Math.random()*105)*power;
+  waterEffects.push({x,y,vx:Math.cos(angle)*speed,vy:Math.sin(angle)*speed-18*power,age:0,life:.35+Math.random()*.42,size:1.5+Math.random()*3.2,drop:true});
+ }
+ if(waterEffects.length>180)waterEffects.splice(0,waterEffects.length-180);
+}
+function emitWake(x,y){
+ waterEffects.push({x,y,age:0,life:.8,ring:true,power:.55,wake:true});
+}
+function drawWaterEffects(dt){
+ waterEffects=waterEffects.filter(p=>p.age<p.life);
+ waterEffects.forEach(p=>{
+  p.age+=dt;const t=Math.min(1,p.age/p.life),fade=1-t;
+  if(p.drop){
+   p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=105*dt;
+   ctx.globalAlpha=fade;ctx.fillStyle='#f3ffff';ctx.beginPath();ctx.ellipse(p.x,p.y,p.size*.72,p.size*1.25,0,0,Math.PI*2);ctx.fill();ctx.globalAlpha=1;
+  }else{
+   const radius=(p.wake?8:5)+t*(p.wake?30:43)*p.power;
+   ctx.globalAlpha=fade*.72;ctx.strokeStyle=p.wake?'#d8fbff':'#f5ffff';ctx.lineWidth=p.wake?2:2.5;
+   ctx.beginPath();ctx.ellipse(p.x,p.y,radius*1.35,radius*.62,0,0,Math.PI*2);ctx.stroke();
+   if(!p.wake){ctx.lineWidth=1.2;ctx.beginPath();ctx.ellipse(p.x,p.y,radius*.8,radius*.38,0,0,Math.PI*2);ctx.stroke()}
+   ctx.globalAlpha=1;
+  }
+ });
+}
 function resize(){
  dpr=Math.min(window.devicePixelRatio||1,2);width=window.innerWidth;height=window.innerHeight;
  canvas.width=Math.round(width*dpr);canvas.height=Math.round(height*dpr);canvas.style.width=width+'px';canvas.style.height=height+'px';
@@ -488,15 +572,29 @@ function drawWorld(now,dt){
  const boatY=state.boatY*h+Math.sin(now*.00125)*3;
  const boatScale=Math.min(1.08,w/720);
  drawBoat(boatX,boatY,boatScale,boatHeading||Math.sin(now*.00055)*.045,'#ef9c70','#f5cf78','You',state.level,true);
- // Rod line and float from the player's boat.
- const lineX=boatX+Math.sin(now*.0007)*w*.025+boatScale*42;
- const lineY=boatY-boatScale*62;
- ctx.strokeStyle='#f2ffffdd';ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(boatX+Math.min(1.08,w/720)*24,boatY-Math.min(1.08,w/720)*46);ctx.quadraticCurveTo(lineX-12,lineY-24,lineX,lineY);ctx.stroke();
- ctx.fillStyle='#f6f1d8';ctx.beginPath();ctx.arc(lineX,lineY,5,0,Math.PI*2);ctx.fill();
- ctx.fillStyle='#f28c72';ctx.beginPath();ctx.arc(lineX,lineY-3,4,Math.PI,Math.PI*2);ctx.fill();
- if(castState==='bite'){
-  ctx.strokeStyle='#fff4b5';ctx.lineWidth=3;ctx.beginPath();ctx.arc(lineX,lineY+5,12+Math.sin(now*.02)*4,0,Math.PI*2);ctx.stroke();
-  for(let i=0;i<7;i++){const a=i*Math.PI*2/7+now*.003;ctx.fillStyle='#fff2ad';ctx.beginPath();ctx.arc(lineX+Math.cos(a)*21,lineY+Math.sin(a)*21,2.5,0,Math.PI*2);ctx.fill()}
+ // The fishing sequence is staged: rod cast, line splash, float bite, fish struggle, then reel-in.
+ const rodX=boatX+boatScale*24,rodY=boatY-boatScale*46;
+ const target=castTarget||{x:boatX+boatScale*104,y:boatY-boatScale*112};
+ const castProgress=castState==='casting'?Math.min(1,(Date.now()-castStartedAt)/520):1;
+ const showLine=['casting','waiting','bite','reeling'].includes(castState);
+ if(showLine){
+  const lineX=castState==='casting'?rodX+(target.x-rodX)*castProgress:target.x+Math.sin(now*.004)*2;
+  const lineY=castState==='casting'?rodY+(target.y-rodY)*castProgress:target.y+(castState==='bite'?Math.sin(now*.025)*5:Math.sin(now*.003)*2);
+  ctx.strokeStyle='#f2ffffdd';ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(rodX,rodY);ctx.quadraticCurveTo((rodX+lineX)/2-8,(rodY+lineY)/2-14,lineX,lineY);ctx.stroke();
+  if(castState!=='casting'){
+   const dip=castState==='bite'?Math.abs(Math.sin(now*.018))*13:0;
+   ctx.fillStyle='#f6f1d8';ctx.beginPath();ctx.arc(lineX,lineY+dip,5,0,Math.PI*2);ctx.fill();
+   ctx.fillStyle='#f28c72';ctx.beginPath();ctx.arc(lineX,lineY+dip-3,4,Math.PI,Math.PI*2);ctx.fill();
+  }
+  if(castState==='bite'){
+   const pulse=1+Math.sin(now*.02)*.18;ctx.strokeStyle='#fff4b5';ctx.lineWidth=3;ctx.beginPath();ctx.ellipse(target.x,target.y+9,17*pulse,8*pulse,0,0,Math.PI*2);ctx.stroke();
+   if(currentCatch){const fishY=target.y+22+Math.sin(now*.022)*4;ctx.save();ctx.translate(target.x,fishY);ctx.rotate(Math.sin(now*.035)*.7);drawFish(0,0,27,currentCatch.color||'#f4b86b',Math.sin(now*.03)>0,1);ctx.restore();ctx.fillStyle='#f4ffff';ctx.globalAlpha=.9;ctx.beginPath();ctx.arc(target.x-14,fishY-11,3,0,Math.PI*2);ctx.arc(target.x+13,fishY-8,2,0,Math.PI*2);ctx.fill();ctx.globalAlpha=1;}
+  }else if(castState==='reeling'&&currentCatch){
+   const progress=Math.min(1,(Date.now()-reelStartedAt)/1050),ease=progress*progress*(3-2*progress);
+   const fishX=target.x+(rodX-target.x)*ease,fishY=target.y+(rodY-target.y)*ease-16*Math.sin(progress*Math.PI);
+   ctx.save();ctx.translate(fishX,fishY);ctx.rotate(Math.sin(now*.045)*.65);drawFish(0,0,29,currentCatch.color||'#f4b86b',Math.sin(now*.035)>0,1);ctx.restore();
+   for(let i=0;i<3;i++){ctx.globalAlpha=1-progress;ctx.strokeStyle='#f5ffff';ctx.beginPath();ctx.ellipse(fishX+(i-1)*9,fishY+12,8+i*4,3+i,0,0,Math.PI*2);ctx.stroke()}ctx.globalAlpha=1;
+  }
  }
 }
 function updateBoat(dt){
@@ -505,12 +603,13 @@ function updateBoat(dt){
  const up=movementKeys.has('ArrowUp')||movementKeys.has('w');
  const down=movementKeys.has('ArrowDown')||movementKeys.has('s');
  let dx=(right?1:0)-(left?1:0),dy=(down?1:0)-(up?1:0);
- if(!dx&&!dy)return false;
+ if(!dx&&!dy){wakeTimer=0;return false;}
  const length=Math.hypot(dx,dy);dx/=length;dy/=length;
  const speed=260;
  state.boatX=Math.max(.16,Math.min(.84,state.boatX+dx*speed*dt/Math.max(width,1)));
  state.boatY=Math.max(.25,Math.min(.79,state.boatY+dy*speed*dt/Math.max(height,1)));
  boatHeading=Math.atan2(dy,dx)+Math.PI/2;
+ wakeTimer-=dt;if(wakeTimer<=0){emitWake(state.boatX*width-dx*28,state.boatY*height-dy*28);wakeTimer=.12;}
  if(castState!=='idle'){castState='idle';autoBiteAt=0;setStatus('Cruising the lagoon. Stop anywhere to fish. 🛶')}
  return true;
 }
@@ -518,14 +617,16 @@ function animate(now){
  const dt=Math.min(.06,(now-lastFrame)/1000);lastFrame=now;
  const moving=updateBoat(dt);
  if(!moving&&state.autoMode&&castState==='idle'&&nextAutoAt===0)nextAutoAt=Date.now()+700;
+ if(castState==='casting'&&Date.now()-castStartedAt>=520){castState='waiting';emitSplash(castTarget.x,castTarget.y,1.15);setStatus('Plop! Your line landed. Watch the little float.')}
  if(castState==='waiting'&&Date.now()>=biteAt)triggerBite();
  if(castState==='bite'){
-  if(Date.now()>=autoBiteAt)catchFish();
+  if(Date.now()>=autoBiteAt){castState='reeling';reelStartedAt=Date.now();emitSplash(castTarget.x,castTarget.y,1.25);setStatus('A fish! Look at it wriggle! Reeling it in... 🐠',true)}
   else if(Date.now()>biteDeadline)missBite();
  }
+ if(castState==='reeling'&&Date.now()-reelStartedAt>=1050)catchFish();
  if(!moving&&state.autoMode&&castState==='idle'&&Date.now()>=nextAutoAt)beginCast(true);
  if(moving&&state.autoMode)nextAutoAt=Date.now()+700;
- drawWorld(now,dt);requestAnimationFrame(animate);
+ drawWorld(now,dt);drawWaterEffects(dt);requestAnimationFrame(animate);
 }
 function wire(){
  $('autoBtn').addEventListener('click',()=>buyUpgrade('auto'));
@@ -534,6 +635,7 @@ function wire(){
  $('tasksBtn').addEventListener('click',openTasks);
  $('mapBtn').addEventListener('click',openMap);
  $('musicBtn').addEventListener('click',()=>{if(audioOn)stopMusic();else startMusic()});
+ $('settingsBtn').addEventListener('click',openSoundSettings);
  const movementButtons=document.querySelectorAll('[data-move]');
  movementButtons.forEach(button=>{
   const key=button.dataset.move;
@@ -563,9 +665,10 @@ function boot(){
 }
 if(new URLSearchParams(location.search).get('qa')==='1'){
  window.__STILLWATER_QA__={
-  state:()=>({coins:state.coins,level:state.level,xp:state.xp,rodLevel:state.rodLevel,lureLevel:state.lureLevel,autoUnlocked:state.autoUnlocked,autoMode:state.autoMode,spot:state.spot,boatX:state.boatX,boatY:state.boatY,totalCaught:state.totalCaught,caught:{...state.caught},fishMastery:{...state.fishMastery},tasks:JSON.parse(JSON.stringify(state.tasks)),creaturesUnlocked:[...state.creaturesUnlocked],castState,audioOn}),
-  forceBite:()=>{castState='bite';biteDeadline=Date.now()+5000;autoBiteAt=Date.now()+950;updateStats()},
+  state:()=>({coins:state.coins,level:state.level,xp:state.xp,rodLevel:state.rodLevel,lureLevel:state.lureLevel,autoUnlocked:state.autoUnlocked,autoMode:state.autoMode,spot:state.spot,boatX:state.boatX,boatY:state.boatY,totalCaught:state.totalCaught,caught:{...state.caught},fishMastery:{...state.fishMastery},tasks:JSON.parse(JSON.stringify(state.tasks)),creaturesUnlocked:[...state.creaturesUnlocked],castState,audioOn,audioSettings:{...audioSettings},waterEffects:waterEffects.length}),
+  forceBite:()=>{castState='bite';currentCatch=chooseFish();castTarget={x:state.boatX*width+104,y:state.boatY*height-112};biteDeadline=Date.now()+5000;autoBiteAt=Date.now()+1650;updateStats()},
   catchFish,
+  setCatchStage:stage=>{castState=stage;if(stage==='reeling')reelStartedAt=Date.now();if(stage==='bite'&&!currentCatch)currentCatch=chooseFish();},
   setIdle:()=>{castState='idle';autoBiteAt=0;updateStats()},
   setCoins:n=>{state.coins=n;updateStats()},
   setLevel:n=>{state.level=n;updateStats()},
@@ -579,6 +682,8 @@ if(new URLSearchParams(location.search).get('qa')==='1'){
   openBook,
   openTasks,
   openMap,
+  openSoundSettings,
+  emitSplash,
   save:()=>saveGame(false),
   chooseSpot:id=>{state.spot=id;updateStats()},
  moveKey:(key,down)=>{if(down)movementKeys.add(key);else movementKeys.delete(key)},

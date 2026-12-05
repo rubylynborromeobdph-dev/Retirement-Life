@@ -14,13 +14,14 @@ A quiet, browser-based 2D fishing getaway. The player visits gentle lakes and co
 A handcrafted 2D illustration style, with pastel skies, calm water, layered shoreline shapes, a small wooden jetty, drifting fish, slow bubbles, plants, clouds, and tiny human silhouettes. Use Canvas 2D drawing rather than procedural 3D meshes. Interface surfaces should feel like warm paper and soft glass, with generous spacing and clear touch targets.
 
 ## Audio direction
-Original, low-volume, cheerful major-key melodies with plucked, bell-like notes generated locally with Web Audio. Music is opt-in and can be paused at any time. No third-party music or copyrighted soundtrack is bundled.
+Original, upbeat and playful major-key melodies with bouncy plucked notes generated locally with Web Audio. Music and water/catch effects have separate volume sliders, effects can be muted independently, and preferences persist locally. Music is opt-in. No third-party music or copyrighted soundtrack is bundled.
 
 ## Main loop
-1. Cast the line.
-2. Wait for a subtle float movement and bite cue.
-3. Reel in while the bite window is open.
-4. Add the fish to the collection, train that species, complete tasks, and earn coins and experience.
+1. Watch the angler swing and cast the line out into the water.
+2. See the landing splash and watch the float until a bite.
+3. Watch the hooked fish wriggle and splash at the surface.
+4. See the fish squirm as it is reeled toward the boat, then reveal its name and rarity.
+5. Add the fish to the collection, train that species, complete tasks, and earn coins and experience.
 5. Improve the rod and lure to improve bite time and odds of rare catches.
 6. Unlock other waterways and discover their local fish.
 7. Unlock optional hands-free fishing for a calmer idle play style.
@@ -48,7 +49,8 @@ The first build stores progress in browser local storage. Visible background ang
 
 ## First playable feature set
 - Responsive 2D scene
-- Free boat steering across the water with keyboard and touch controls; boat position is saved
+- Free boat steering across the water with keyboard and touch controls; animated wake follows the moving boat and boat position is saved
+- Animated casting, landing splash, bobbing float, visible fish struggle at the surface, squirming reel-in, and only then the fish reveal
 - Fishing cast/bite/reel loop
 - Fish rarity, sizes, species mastery, and collection book
 - Task board with bonus coin and XP rewards
@@ -56,7 +58,7 @@ The first build stores progress in browser local storage. Visible background ang
 - Rod and lure upgrades
 - Three unlockable fishing locations
 - Optional auto fishing and capped offline earnings
-- Music toggle and generated ambient soundtrack
+- Upbeat generated soundtrack, independent music/effects volume controls, and persistent sound preferences
 - Local save/load and reset
 - Mobile-friendly controls
 - Automated browser smoke tests
