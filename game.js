@@ -464,19 +464,24 @@ function drawWorld(now,dt){
  const gradient=(x0,y0,x1,y1,stops)=>{const g=ctx.createLinearGradient(x0,y0,x1,y1);stops.forEach(([at,color])=>g.addColorStop(at,color));return g};
  // Warm sky and distant rolling hills establish a real horizon and depth.
  ctx.fillStyle=gradient(0,0,0,h*.58,[[0,p.sky],[1,'#e7e8c7']]);ctx.fillRect(0,0,w,h);
- drawCloud(w*.18+Math.sin(now*.00012)*12,h*.105,Math.max(28,w*.045),.72);
- drawCloud(w*.76+Math.sin(now*.0001+2)*16,h*.16,Math.max(24,w*.036),.56);
+ drawCloud(w*.18+Math.sin(now*.00012)*18,h*.105,Math.max(28,w*.045),.72);
+ drawCloud(w*.76+Math.sin(now*.0001+2)*23,h*.16,Math.max(24,w*.036),.56);
+ // Distant ridgelines move more slowly than the foreground, giving the scene parallax.
+ ctx.save();ctx.translate(Math.sin(now*.00009)*w*.008,0);
  oval(w*.5,h*.265,w*.63,h*.22,p.far);
  oval(w*.08,h*.28,w*.32,h*.25,p.mid);
  oval(w*.92,h*.29,w*.34,h*.24,p.mid);
+ ctx.restore();
  // Layered grass banks, softly shaded like a painted miniature diorama.
  ctx.fillStyle=gradient(0,h*.28,0,h,[[0,p.lightGrass],[.48,p.grass],[1,'#397b60']]);ctx.fillRect(0,h*.28,w,h*.72);
  oval(w*.5,h*.60,w*.64,h*.48,'#00000014');
  oval(w*.5,h*.585,w*.63,h*.47,p.shore);
  oval(w*.5,h*.575,w*.615,h*.455,gradient(0,h*.13,0,h,[[0,'#f4e2b7'],[.55,p.grass],[1,'#477f60']]));
- // Rounded lake rim with a dark bank edge and bright sunlit lip.
- oval(lake.x,lake.y+9,lake.rx*.995,lake.ry*1.01,'#286a6048');
- oval(lake.x,lake.y,lake.rx,lake.ry,gradient(0,h*.2,0,h,[[0,'#a7e3dc'],[.35,p.water],[1,p.deep]]));
+ // Rounded lake rim with stacked bank terraces, a dark contact edge and a sunlit lip.
+ oval(lake.x,lake.y+15,lake.rx*1.025,lake.ry*1.045,'#245c5148');
+ oval(lake.x,lake.y+7,lake.rx*1.008,lake.ry*1.025,'#c4ad7d');
+ oval(lake.x,lake.y+2,lake.rx*.998,lake.ry*1.005,'#f4e0b2');
+ oval(lake.x,lake.y,lake.rx,lake.ry,gradient(0,h*.2,0,h,[[0,'#a7e3dc'],[.22,'#82d5d2'],[.62,p.water],[1,p.deep]]));
  ctx.strokeStyle='#f8edc8';ctx.lineWidth=Math.max(7,w*.009);ctx.beginPath();ctx.ellipse(lake.x,lake.y,lake.rx*.99,lake.ry*.99,0,0,Math.PI*2);ctx.stroke();
  ctx.strokeStyle='#ffffff80';ctx.lineWidth=2;ctx.beginPath();ctx.ellipse(lake.x,lake.y-3,lake.rx*.985,lake.ry*.975,0,Math.PI*1.08,Math.PI*1.92);ctx.stroke();
  // Distant tree clusters: smaller, softer silhouettes behind the lake.
@@ -695,10 +700,14 @@ function drawWorld(now,dt){
   ctx.strokeStyle='#f4d39a';ctx.lineWidth=1.4;
   ctx.beginPath();ctx.moveTo(-16,31);ctx.quadraticCurveTo(0,42,16,31);ctx.stroke();
 
-  // Tiny wood-plank glints and side highlights.
+  // Layered bevels, plank seams and a bright upper rim make the hull read as a small 3D object.
+  ctx.strokeStyle='#4f342d';ctx.lineWidth=2.4;ctx.beginPath();ctx.moveTo(-29,16);ctx.quadraticCurveTo(-24,43,0,53);ctx.quadraticCurveTo(24,43,29,16);ctx.stroke();
+  ctx.strokeStyle='#dba873';ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(-27,8);ctx.quadraticCurveTo(-24,31,0,43);ctx.quadraticCurveTo(24,31,27,8);ctx.stroke();
   ctx.strokeStyle='#f8d7a0aa';ctx.lineWidth=1;
   ctx.beginPath();ctx.moveTo(-25,3);ctx.quadraticCurveTo(-28,18,-20,29);
   ctx.moveTo(25,3);ctx.quadraticCurveTo(28,18,20,29);ctx.stroke();
+  // Specular glints and a dark underside give the boat a rounded, raised profile.
+  oval(-20,18,3,9,'#ffe5b080');oval(20,18,3,9,'#ffe5b080');
   ctx.restore();
 
   if(label){
@@ -745,6 +754,15 @@ function drawWorld(now,dt){
    for(let i=0;i<3;i++){ctx.globalAlpha=1-progress;ctx.strokeStyle='#f5ffff';ctx.beginPath();ctx.ellipse(fishX+(i-1)*9,fishY+12,8+i*4,3+i,0,0,Math.PI*2);ctx.stroke()}ctx.globalAlpha=1;
   }
  }
+ // A raised foreground bank overlaps the lower lake edge. This occlusion is a key 2.5D depth cue.
+ ctx.save();
+ ctx.beginPath();ctx.moveTo(0,h*.885);ctx.bezierCurveTo(w*.18,h*.83,w*.31,h*.91,w*.49,h*.875);ctx.bezierCurveTo(w*.69,h*.84,w*.82,h*.91,w,h*.86);ctx.lineTo(w,h);ctx.lineTo(0,h);ctx.closePath();
+ ctx.fillStyle=gradient(0,h*.84,0,h,[[0,'#a8c985'],[.22,p.grass],[1,'#356d55']]);ctx.fill();
+ ctx.strokeStyle='#e8d39e';ctx.lineWidth=Math.max(8,w*.012);ctx.beginPath();ctx.moveTo(0,h*.885);ctx.bezierCurveTo(w*.18,h*.83,w*.31,h*.91,w*.49,h*.875);ctx.bezierCurveTo(w*.69,h*.84,w*.82,h*.91,w,h*.86);ctx.stroke();
+ ctx.strokeStyle='#ffffff55';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(0,h*.877);ctx.bezierCurveTo(w*.18,h*.822,w*.31,h*.902,w*.49,h*.867);ctx.bezierCurveTo(w*.69,h*.832,w*.82,h*.902,w,h*.852);ctx.stroke();
+ // Foreground grass blades sit above the bank surface.
+ for(let i=0;i<38;i++){const x=w*i/37,y=h*(.91+(i%5)*.014);ctx.strokeStyle=i%2?'#397e59':'#75a96a';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(x,y+9);ctx.quadraticCurveTo(x-5,y-2,x+Math.sin(now*.001+i)*5,y-15-(i%3)*3);ctx.stroke();}
+ ctx.restore();
  // Foreground foliage frames the lake and gives the scene a clear near/far composition.
  tree(w*.06,h*.94,1.08,now*.0002,true);tree(w*.94,h*.95,1.15,now*.0002+2,true);
  for(let i=0;i<16;i++){
