@@ -10,7 +10,8 @@ Take a quiet seat by the water, cast a line, and see what swims by. The game foc
 
 - An illustrated 2D lake scene drawn with the browser's Canvas API.
 - Moving water, clouds, drifting fish, bubbles, shoreline plants, a little jetty, and nearby NPC anglers.
-- Simple fishing: cast, wait for a bite, and reel in before the fish slips away.
+- Fully automatic fishing: the fisher casts, waits for a bite, reels in, and casts again without any tapping.
+- One simple pause/resume control for the automatic fishing loop. A fish already on the line is always reeled in automatically.
 - A fish book that records every species discovered and the largest specimen caught.
 - Fish rarity levels: common, rare, epic, and legendary.
 - Rod and lure upgrades that improve bite times and discovery odds.
@@ -24,15 +25,15 @@ Take a quiet seat by the water, cast a line, and see what swims by. The game foc
 
 | Action | Control |
 |---|---|
-| Cast | Select **Cast line** |
-| Reel in | Tap **Reel in!** when the float bobs |
-| Fish hands-free | Unlock and enable **Auto fishing** |
+| Fishing | Starts automatically when the game opens |
+| Pause / resume | **Pause fishing** or **Resume fishing** |
+| Reeling | Automatic whenever a fish bites |
 | View discoveries | **Fish book** |
 | Change location | **Places** |
 | Improve gear | **Improve gear** |
 | Music | Toggle **Music on/off** |
 
-The game can be played at the pace you choose. There are no energy bars, forced ads, or real-money purchases.
+The game handles casting and reeling for you. There are no energy bars, forced ads, or real-money purchases.
 
 ## Browser technology
 
