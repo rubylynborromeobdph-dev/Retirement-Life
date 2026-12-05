@@ -1,7 +1,7 @@
 # Stillwater: Game Design
 
 ## High concept
-A quiet, browser-based 2D fishing getaway. The player visits gentle lakes and coves, catches small and mysterious fish, improves their gear, and slowly fills a personal fish book.
+A quiet, browser-based semi-realistic 3D fishing getaway viewed from a third-person camera. The player visits gentle lakes and coves, catches small and mysterious fish, improves their gear, and slowly fills a personal fish book.
 
 ## Design pillars
 - **Relax:** soft colours, gentle movement, bright major-key plucked melodies, no pressured timers or energy gates.
@@ -11,7 +11,7 @@ A quiet, browser-based 2D fishing getaway. The player visits gentle lakes and co
 - **Belong:** small background anglers and environmental life make each place feel inhabited without demanding social interaction.
 
 ## Visual direction
-A handcrafted 2D illustration style, with pastel skies, calm water, layered shoreline shapes, a small wooden jetty, drifting fish, slow bubbles, plants, clouds, and tiny human silhouettes. Use Canvas 2D drawing rather than procedural 3D meshes. Interface surfaces should feel like warm paper and soft glass, with generous spacing and clear touch targets.
+A semi-realistic, gently stylized 3D world viewed from behind the player boat. Use a local Three.js build, physically based water and wood materials, soft sunlight, shoreline sand and grass, trees, rocks, reeds, underwater fish schools, NPC anglers, and a softly following camera. Drag to orbit the view and scroll to zoom. The interface remains warm paper and soft glass, with generous spacing and clear touch targets.
 
 ## Audio direction
 Original, upbeat and playful major-key melodies with bouncy plucked notes generated locally with Web Audio. Music and water/catch effects have separate volume sliders, effects can be muted independently, and preferences persist locally. Music is opt-in. No third-party music or copyrighted soundtrack is bundled.
@@ -43,12 +43,12 @@ Rarity levels: Common, Rare, Epic, and Legendary.
 Each species gains 30 mastery XP per catch and levels independently. Tasks include species-specific catches, catch totals, new discoveries, and rare catches. Completing a task grants bonus coins and player XP. Individual sea creatures unlock at level and catch-count milestones between island unlocks.
 
 ## Platform and technical scope
-The game is a static web page built with HTML, CSS, JavaScript, Canvas 2D, and Web Audio. It is intended to run on desktop and mobile browsers and deploy through GitHub Pages. No native app installation is required.
+The game is a static web page built with HTML, CSS, JavaScript, locally bundled Three.js, a Canvas 2D gameplay simulation/fallback, and Web Audio. It is intended to run on desktop and mobile browsers and deploy through GitHub Pages. No native app installation is required.
 
 The first build stores progress in browser local storage. Visible background anglers are NPCs, not live players. Actual multiplayer presence, chat, player accounts, and cross-device cloud saves require a future backend and must not be implied by the offline prototype.
 
 ## First playable feature set
-- Responsive 2D scene
+- Responsive semi-realistic 3D scene with a third-person follow camera, local Three.js runtime, shoreline environment, water animation, underwater fish, NPC boats, and touch-friendly camera orbit
 - Free boat steering across the water with keyboard and touch controls; animated wake follows the moving boat and boat position is saved
 - Animated casting, landing splash, bobbing float, visible fish struggle at the surface, squirming reel-in, and only then the fish reveal
 - Fishing cast/bite/reel loop
