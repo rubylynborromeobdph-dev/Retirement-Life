@@ -16,7 +16,7 @@ Take a quiet seat by the water, cast a line, and see what swims by. The game foc
 - Fish rarity levels: common, rare, epic, and legendary.
 - Rod and lure upgrades that improve bite times and discovery odds.
 - Three fishing places with their own fish: Willowbend Pond, Seaglass Cove, and Moonpetal Lake.
-- Optional auto fishing, unlocked with better gear, plus capped offline catch rewards.
+- Automatic fishing from the first visit, with capped offline catch rewards.
 - Original ambient music generated in the browser with Web Audio. It starts only when the player turns it on.
 - Local save/load in the current browser, including upgrades, location, and discoveries.
 - Responsive layout and touch-friendly controls for phones and tablets.
@@ -56,9 +56,9 @@ The anglers visible in the first build are ambient NPC characters. Real-time mul
 The Playwright smoke suite checks:
 
 - 2D canvas startup
-- Casting, bite timing, and reeling in
+- Automatic casting, bite timing, and reeling without manual input
 - Fish book discoveries
-- Rod upgrades and auto fishing unlock
+- Rod upgrades and automatic fishing pause/resume
 - Fishing location unlock and travel
 - Save/load persistence
 - Music toggle
