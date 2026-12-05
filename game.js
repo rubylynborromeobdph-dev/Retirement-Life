@@ -451,148 +451,187 @@ function drawWaterPlant(x,y,s,phase){
 }
 function drawWorld(now,dt){
  const w=width,h=height,spot=currentSpot();
- // Isometric-style 2D projection: a tilted, illustrated world, not a 3D scene.
- ctx.save();ctx.translate(w*.5,h*.5);ctx.transform(.92,.38,-.92,.38,0,0);ctx.scale(1.18,1.18);ctx.translate(-w*.5,-h*.5);
- const waterTop=h*.055,waterBottom=h*.94;
  const palettes={
-  willow:{water:'#35b9e8',deep:'#168dc5',shore:'#f0d7a0',land:'#8fcf85',rock:'#a8b8b6',leaf:'#4caa78'},
-  coral:{water:'#36c9cf',deep:'#1599a9',shore:'#f4d6a0',land:'#8bd4a0',rock:'#9bbec0',leaf:'#38a987'},
-  moon:{water:'#568bd2',deep:'#355da7',shore:'#c5c5db',land:'#789ab4',rock:'#9daec6',leaf:'#698eaa'}
+  willow:{sky:'#b8e2df',far:'#83b99b',mid:'#559b78',grass:'#72b77d',lightGrass:'#a4d48b',shore:'#e8d19b',water:'#65c9d4',deep:'#278fae',leaf:'#398b65',rock:'#9ba9a0'},
+  coral:{sky:'#b8e8e1',far:'#82c7ad',mid:'#4ba58b',grass:'#77c99a',lightGrass:'#b2df9c',shore:'#f1d6a3',water:'#65d9d0',deep:'#249fa9',leaf:'#31977d',rock:'#a8bdb5'},
+  moon:{sky:'#b7c9e8',far:'#718db3',mid:'#526f9d',grass:'#8ba7ba',lightGrass:'#b5c6c9',shore:'#c9c6d5',water:'#719bd0',deep:'#3d609f',leaf:'#547a83',rock:'#9daec6'}
  };
  const p=palettes[spot.id]||palettes.willow;
- // Bright, clear water with a soft depth gradient.
- const sea=ctx.createLinearGradient(0,0,w,h);sea.addColorStop(0,p.water);sea.addColorStop(.56,p.deep);sea.addColorStop(1,p.water);
- ctx.fillStyle=sea;ctx.fillRect(0,0,w,h);
- // Soft underwater light patches.
- for(let i=0;i<10;i++){
-  const x=(i*179+now*.008)%(w+180)-90,y=h*(.12+(i%5)*.17)+Math.sin(now*.0005+i)*18;
-  ctx.fillStyle='#d9fbff12';ctx.beginPath();ctx.ellipse(x,y,50+(i%3)*20,22+(i%2)*12,-.35,0,Math.PI*2);ctx.fill();
+ const lake={x:w*.5,y:h*.59,rx:w*.49,ry:h*.40};
+ const lakePoint=(nx,ny)=>({x:w*(.13+nx*.74),y:h*(.29+ny*.57)});
+ const oval=(x,y,rx,ry,fill)=>{ctx.fillStyle=fill;ctx.beginPath();ctx.ellipse(x,y,rx,ry,0,0,Math.PI*2);ctx.fill()};
+ const path=(points,fill,stroke,lineWidth=1)=>{ctx.beginPath();points(ctx);if(fill){ctx.fillStyle=fill;ctx.fill()}if(stroke){ctx.strokeStyle=stroke;ctx.lineWidth=lineWidth;ctx.stroke()}};
+ const gradient=(x0,y0,x1,y1,stops)=>{const g=ctx.createLinearGradient(x0,y0,x1,y1);stops.forEach(([at,color])=>g.addColorStop(at,color));return g};
+ // Warm sky and distant rolling hills establish a real horizon and depth.
+ ctx.fillStyle=gradient(0,0,0,h*.58,[[0,p.sky],[1,'#e7e8c7']]);ctx.fillRect(0,0,w,h);
+ drawCloud(w*.18+Math.sin(now*.00012)*12,h*.105,Math.max(28,w*.045),.72);
+ drawCloud(w*.76+Math.sin(now*.0001+2)*16,h*.16,Math.max(24,w*.036),.56);
+ oval(w*.5,h*.265,w*.63,h*.22,p.far);
+ oval(w*.08,h*.28,w*.32,h*.25,p.mid);
+ oval(w*.92,h*.29,w*.34,h*.24,p.mid);
+ // Layered grass banks, softly shaded like a painted miniature diorama.
+ ctx.fillStyle=gradient(0,h*.28,0,h,[[0,p.lightGrass],[.48,p.grass],[1,'#397b60']]);ctx.fillRect(0,h*.28,w,h*.72);
+ oval(w*.5,h*.60,w*.64,h*.48,'#00000014');
+ oval(w*.5,h*.585,w*.63,h*.47,p.shore);
+ oval(w*.5,h*.575,w*.615,h*.455,gradient(0,h*.13,0,h,[[0,'#f4e2b7'],[.55,p.grass],[1,'#477f60']]));
+ // Rounded lake rim with a dark bank edge and bright sunlit lip.
+ oval(lake.x,lake.y+9,lake.rx*.995,lake.ry*1.01,'#286a6048');
+ oval(lake.x,lake.y,lake.rx,lake.ry,gradient(0,h*.2,0,h,[[0,'#a7e3dc'],[.35,p.water],[1,p.deep]]));
+ ctx.strokeStyle='#f8edc8';ctx.lineWidth=Math.max(7,w*.009);ctx.beginPath();ctx.ellipse(lake.x,lake.y,lake.rx*.99,lake.ry*.99,0,0,Math.PI*2);ctx.stroke();
+ ctx.strokeStyle='#ffffff80';ctx.lineWidth=2;ctx.beginPath();ctx.ellipse(lake.x,lake.y-3,lake.rx*.985,lake.ry*.975,0,Math.PI*1.08,Math.PI*1.92);ctx.stroke();
+ // Distant tree clusters: smaller, softer silhouettes behind the lake.
+ function tree(x,y,s,phase,front=false){
+  ctx.save();ctx.translate(x,y);ctx.scale(s,s);
+  oval(4,7,32,12,'#244f4330');
+  ctx.fillStyle=front?'#765b45':'#8b7457';ctx.beginPath();ctx.moveTo(-5,3);ctx.quadraticCurveTo(-1,-20,2,-42);ctx.lineTo(10,-42);ctx.quadraticCurveTo(8,-16,13,3);ctx.fill();
+  const shades=front?['#287b58','#3c9563','#67b879']:['#477f69','#609b78','#83b68a'];
+  for(let i=0;i<7;i++){
+   const a=i*2.399+phase*.08,rad=11+(i%3)*7,cx=Math.cos(a)*rad,cy=-48+Math.sin(a)*rad*.62;
+   const r=17+(i%3)*4;
+   const g=ctx.createRadialGradient(cx-r*.35,cy-r*.55,2,cx,cy,r*1.3);
+   g.addColorStop(0,shades[i%3]);g.addColorStop(1,front?'#286b50':'#3d765f');
+   oval(cx,cy,r*1.12,r*.92,g);
+   oval(cx-r*.25,cy-r*.28,r*.43,r*.25,'#ffffff26');
+  }
+  ctx.restore();
  }
- // Curved sandy islands and rocky banks around the fishing lagoon.
- ctx.fillStyle=p.shore;
- ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(w*.26,0);ctx.quadraticCurveTo(w*.18,h*.12,w*.09,h*.24);ctx.quadraticCurveTo(-w*.04,h*.37,0,h*.47);ctx.lineTo(0,0);ctx.fill();
- ctx.beginPath();ctx.moveTo(w,0);ctx.lineTo(w*.79,0);ctx.quadraticCurveTo(w*.88,h*.13,w*.94,h*.25);ctx.quadraticCurveTo(w*1.04,h*.4,w,h*.53);ctx.lineTo(w,0);ctx.fill();
- ctx.beginPath();ctx.moveTo(0,h);ctx.lineTo(w*.25,h);ctx.quadraticCurveTo(w*.16,h*.91,w*.08,h*.81);ctx.quadraticCurveTo(-w*.03,h*.69,0,h*.58);ctx.lineTo(0,h);ctx.fill();
- ctx.beginPath();ctx.moveTo(w,h);ctx.lineTo(w*.77,h);ctx.quadraticCurveTo(w*.87,h*.9,w*.94,h*.79);ctx.quadraticCurveTo(w*1.03,h*.67,w,h*.57);ctx.lineTo(w,h);ctx.fill();
- // Grassy island tops.
- ctx.fillStyle=p.land;
- const landShapes=[
-  [w*.05,h*.12,w*.16,h*.16],[w*.95,h*.12,w*.15,h*.17],
-  [w*.035,h*.86,w*.14,h*.15],[w*.96,h*.86,w*.15,h*.16]
- ];
- landShapes.forEach(([x,y,rx,ry])=>{ctx.beginPath();ctx.ellipse(x,y,rx,ry,0,0,Math.PI*2);ctx.fill()});
- // Rocks scattered along the shore.
- for(let i=0;i<26;i++){
-  const side=i%4, t=(Math.floor(i/4)+.4)/7;
-  let x,y;
-  if(side===0){x=w*(.02+t*.2);y=h*(.03+Math.sin(t*4)*.12)}
-  else if(side===1){x=w*(.98-t*.2);y=h*(.04+Math.sin(t*4)*.12)}
-  else if(side===2){x=w*(.02+t*.2);y=h*(.96-Math.sin(t*4)*.12)}
-  else{x=w*(.98-t*.2);y=h*(.96-Math.sin(t*4)*.12)}
-  const r=7+(i%4)*3;
-  ctx.fillStyle=p.rock;ctx.beginPath();ctx.ellipse(x,y,r*1.25,r*.82,(i%3)*.3,0,Math.PI*2);ctx.fill();
-  ctx.fillStyle='#ffffff40';ctx.beginPath();ctx.ellipse(x-r*.2,y-r*.18,r*.55,r*.22,-.2,0,Math.PI*2);ctx.fill();
+ for(let i=0;i<12;i++){
+  const side=i%2===0?-1:1,depth=Math.floor(i/2),x=w*(side<0?.04:.96)+Math.sin(i*3)*w*.035,y=h*(.29+depth*.055),s=.48+depth*.08;
+  tree(x,y,s,i,false);
  }
- // Little trees and bushes on the islands.
- function bush(x,y,r){
-  ctx.fillStyle='#00000020';ctx.beginPath();ctx.ellipse(x+3,y+r*.55,r*1.1,r*.35,0,0,Math.PI*2);ctx.fill();
-  [[-.5,0,.72], [0,-.32,1], [.52,.05,.75],[-.12,.4,.72]].forEach(([dx,dy,k],i)=>{
-   ctx.fillStyle=i%2?'#63b77b':p.leaf;ctx.beginPath();ctx.arc(x+dx*r,y+dy*r,r*k,0,Math.PI*2);ctx.fill();
-   ctx.fillStyle='#ffffff26';ctx.beginPath();ctx.arc(x+dx*r-r*.18,y+dy*r-r*.22,r*k*.34,0,Math.PI*2);ctx.fill();
-  });
+ // Decorative footpaths and a tiny timber pier add recognizable place-making.
+ ctx.save();ctx.translate(w*.12,h*.48);ctx.rotate(-.35);
+ ctx.fillStyle='#d7bb83';ctx.beginPath();ctx.roundRect(-w*.055,-h*.018,w*.14,h*.038,12);ctx.fill();
+ ctx.strokeStyle='#f7e7c0';ctx.lineWidth=3;ctx.stroke();ctx.restore();
+ ctx.save();ctx.translate(w*.84,h*.39);ctx.rotate(.08);
+ oval(0,13,w*.095,13,'#315b4a35');
+ ctx.fillStyle='#936b49';ctx.beginPath();ctx.roundRect(-w*.085,-12,w*.17,25,5);ctx.fill();
+ ctx.fillStyle='#c99562';ctx.beginPath();ctx.roundRect(-w*.082,-16,w*.164,18,4);ctx.fill();
+ for(let i=0;i<6;i++){ctx.strokeStyle='#8b6245';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(-w*.075+i*w*.027,-14);ctx.lineTo(-w*.075+i*w*.027,0);ctx.stroke()}
+ for(const x of [-w*.07,w*.07]){oval(x,7,5,8,'#75553e');oval(x,5,3,4,'#b8895a')}
+ ctx.restore();
+ // Rocks, flowering clumps and fern-like plants on the near bank.
+ function rock(x,y,s){
+  oval(x+4,y+s*.42,s*1.2,s*.42,'#244d4430');
+  ctx.fillStyle=gradient(x,y-s,x,y+s,[[0,'#e0e0cf'],[.55,p.rock],[1,'#788b83']]);
+  ctx.beginPath();ctx.moveTo(x-s,y+s*.22);ctx.quadraticCurveTo(x-s*.8,y-s*.55,x-s*.12,y-s*.72);ctx.quadraticCurveTo(x+s*.9,y-s*.8,x+s,y+s*.15);ctx.quadraticCurveTo(x+s*.4,y+s*.6,x-s,y+s*.22);ctx.fill();
+  oval(x-s*.22,y-s*.37,s*.38,s*.13,'#ffffff65');
  }
- [[.06,.08,26],[.14,.2,18],[.92,.09,27],[.88,.25,18],[.06,.77,25],[.14,.91,19],[.93,.78,24],[.86,.92,20]].forEach(([x,y,r])=>bush(w*x,h*y,r));
- // Reeds, flowers and tiny shore details.
+ for(let i=0;i<17;i++){
+  const side=i%2===0?-1:1,t=Math.floor(i/2)/8;
+  const x=w*(side<0?.04+.10*t:.96-.10*t),y=h*(.43+t*.48);
+  rock(x,y,6+(i%4)*2.5);
+ }
+ function flower(x,y,s,color){
+  ctx.strokeStyle='#43875f';ctx.lineWidth=Math.max(1,s*.16);ctx.beginPath();ctx.moveTo(x,y+s*2);ctx.quadraticCurveTo(x-s*.4,y,x,y-s);ctx.stroke();
+  oval(x,y-s,s*.26,s*.26,'#e8b84e');
+  for(let j=0;j<5;j++){const a=j*Math.PI*2/5;oval(x+Math.cos(a)*s*.52,y-s+Math.sin(a)*s*.52,s*.4,s*.34,color)}
+ }
+ for(let i=0;i<48;i++){
+  const side=i%2===0?-1:1,t=(Math.floor(i/2)%12)/12;
+  const x=w*(side<0?.035+t*.16:.965-t*.16),y=h*(.39+t*.55);
+  if(i%3===0)flower(x,y,4+(i%4),i%2?'#fff0cf':'#f5a5a3');
+  else{
+   ctx.strokeStyle=i%2?'#3e966c':'#5ca879';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(x,y+8);ctx.quadraticCurveTo(x-8,y-4,x-4,y-16);ctx.stroke();
+   oval(x-4,y-16,2,3,'#f4e7b8');
+  }
+ }
+ // Water is clipped to the lake so every highlight sits naturally on its surface.
+ ctx.save();ctx.beginPath();ctx.ellipse(lake.x,lake.y,lake.rx*.99,lake.ry*.99,0,0,Math.PI*2);ctx.clip();
  for(let i=0;i<18;i++){
-  const x=(i%2?w*.91:w*.09)+(Math.sin(i*4)*w*.035),y=h*(.12+(i%7)*.12);
-  if((i%2===0&&x>w*.5)||(i%2===1&&x<w*.5))continue;
-  ctx.strokeStyle='#4d9b76';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(x,y+9);ctx.quadraticCurveTo(x-8,y-5,x-3,y-19);ctx.stroke();
-  ctx.fillStyle='#f8f1d3';ctx.beginPath();ctx.arc(x-3,y-20,3,0,Math.PI*2);ctx.fill();
+  const x=w*(.14+(i*37%72)/100),y=h*(.32+(i*23%50)/100),wave=Math.sin(now*.001+i)*3;
+  ctx.strokeStyle=i%3===0?'#eaffff72':'#d9ffff36';ctx.lineWidth=i%3===0?2:1;
+  ctx.beginPath();ctx.ellipse(x,y+wave,13+(i%5)*5,3+(i%3),-.12,0,Math.PI*2);ctx.stroke();
  }
- // Fish schools are visible below the surface.
+ // Broad soft reflections and underwater light beams.
+ for(let i=0;i<9;i++){
+  const x=w*(.18+(i*17%65)/100),y=h*(.35+(i*13%45)/100)+Math.sin(now*.0007+i)*5;
+  ctx.fillStyle='#e9ffff0b';oval(x,y,25+(i%3)*17,8+(i%2)*5,'#eaffff18');
+ }
+ // Fish schools swim at different apparent depths.
  swimmers.forEach((f,i)=>{
   f.x+=f.speed*(1+state.rodLevel*.015)*dt*.55;
   if(f.x<-.1)f.x=1.1;if(f.x>1.1)f.x=-.1;
-  const xx=f.x*w,yy=f.y*h+Math.sin(now*.001+f.phase)*7;
-  drawFish(xx,yy,f.scale*23,f.color,f.speed<0,.68);
-  if(i%4===0){ctx.strokeStyle='#e8ffff70';ctx.lineWidth=1;ctx.beginPath();ctx.arc(xx,yy+10,5+Math.sin(now*.004+i)*2,0,Math.PI*2);ctx.stroke()}
+  const xx=w*(.15+f.x*.70),yy=h*(.34+f.y*.49)+Math.sin(now*.001+f.phase)*5;
+  const depth=.62+f.y*.48;
+  drawFish(xx,yy,f.scale*22*depth,f.color,f.speed<0,.28+f.y*.34);
+  if(i%4===0){ctx.strokeStyle='#f2ffff70';ctx.lineWidth=1;ctx.beginPath();ctx.ellipse(xx,yy+7,5+Math.sin(now*.004+i)*2,2,0,0,Math.PI*2);ctx.stroke()}
  });
- // Newly unlocked sea creatures become visible visitors in the lagoon.
+ // A few lily pads and reeds break up the water plane.
+ for(let i=0;i<9;i++){
+  const x=w*(.19+(i*29%63)/100),y=h*(.37+(i*17%43)/100),s=7+(i%4)*2;
+  ctx.fillStyle='#287e67';ctx.beginPath();ctx.ellipse(x,y,s*1.3,s*.8,-.2,0,Math.PI*2);ctx.fill();
+  ctx.strokeStyle='#a7d99a';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x+s*.8,y-s*.5);ctx.stroke();
+  ctx.fillStyle='#f7f0d0';ctx.beginPath();ctx.arc(x+s*.9,y-s*.5,2,0,Math.PI*2);ctx.fill();
+ }
+ // Glowing fishing hotspots shimmer beneath the surface.
+ for(let i=0;i<3;i++){
+  const x=w*(.28+i*.22),y=h*(.46+(i%2)*.22),r=Math.min(33,w*.045),pulse=1+Math.sin(now*.003+i)*.08;
+  ctx.fillStyle='#efffff18';oval(x,y,r*1.35*pulse,r*.75*pulse,'#eaffff16');
+  ctx.strokeStyle='#d9ffff85';ctx.lineWidth=2;ctx.beginPath();ctx.ellipse(x,y,r*pulse,r*.42*pulse,0,0,Math.PI*2);ctx.stroke();
+  drawFish(x-r*.25,y,12,i===1?'#8bcbd8':'#9bd7d0',i%2===0,.62);
+ }
+ // Newly unlocked sea creatures are visitors in the lake, not flat stickers on top.
  const visibleCreatures=creatureCatalog.filter(creature=>state.creaturesUnlocked.includes(creature.id)).slice(0,3);
  visibleCreatures.forEach((creature,i)=>{
-  const cx=w*(.22+i*.25),cy=h*(.22+(i%2)*.12)+Math.sin(now*.001+i)*5;
-  ctx.save();ctx.globalAlpha=.88;ctx.font='25px serif';ctx.textAlign='center';ctx.fillText(creature.emoji,cx,cy);ctx.restore();
+  const x=w*(.30+i*.19),y=h*(.48+(i%2)*.12)+Math.sin(now*.001+i)*4;
+  ctx.save();ctx.globalAlpha=.78;ctx.font='23px serif';ctx.textAlign='center';ctx.shadowColor='#174f5a';ctx.shadowBlur=8;ctx.fillText(creature.emoji,x,y);ctx.restore();
  });
- // Glowing fishing spots with little fish shadows and bubbles.
- for(let i=0;i<3;i++){
-  const x=w*(.23+i*.27),y=h*(.31+(i%2)*.25),r=Math.min(43,w*.065);
-  const pulse=1+Math.sin(now*.003+i)*.07;
-  ctx.fillStyle='#e8fbff18';ctx.beginPath();ctx.arc(x,y,r*1.35*pulse,0,Math.PI*2);ctx.fill();
-  ctx.strokeStyle=i===1?'#b8f4ff99':'#e5ffff88';ctx.lineWidth=3;ctx.beginPath();ctx.arc(x,y,r*pulse,0,Math.PI*2);ctx.stroke();
-  ctx.strokeStyle='#ffffff50';ctx.lineWidth=1.5;ctx.beginPath();ctx.arc(x,y,r*.78,0,Math.PI*2);ctx.stroke();
-  for(let b=0;b<5;b++){
-   const a=b*Math.PI*2/5+now*.0005;ctx.fillStyle='#f2ffffa8';ctx.beginPath();ctx.arc(x+Math.cos(a)*r*.55,y+Math.sin(a)*r*.55,2.2,0,Math.PI*2);ctx.fill();
-  }
-  drawFish(x-r*.22,y+2,13,i===1?'#8bcbd8':'#9bd7d0',i%2===0,.58);
- }
- // Drifting bubbles and ripples.
- for(let i=0;i<18;i++){
-  const x=(i*113+now*.012)%(w+20)-10,y=(i*79+now*.018)%(h*.85)+h*.08;
-  ctx.strokeStyle='#e4ffff66';ctx.lineWidth=1.3;ctx.beginPath();ctx.arc(x,y,2+(i%3),0,Math.PI*2);ctx.stroke();
- }
- // Cute chibi anglers in tiny wooden skiffs, drawn entirely in 2D.
+ // Friendly chibi anglers in tiny boats. Shadows and hull highlights create volume.
  function drawBoat(x,y,scale,angle,shirt,hat,label,level,player=false){
   ctx.save();ctx.translate(x,y);ctx.rotate(angle);ctx.scale(scale,scale);
-  // Soft boat shadow and shimmering wake.
-  ctx.fillStyle='#174e5b24';ctx.beginPath();ctx.ellipse(2,31,31,48,0,0,Math.PI*2);ctx.fill();
-  ctx.fillStyle='#e8ffff48';ctx.beginPath();ctx.ellipse(0,37,24,43,0,0,Math.PI*2);ctx.fill();
-  // Rounded wooden hull with a warm golden rim.
-  ctx.fillStyle='#76503b';ctx.beginPath();ctx.moveTo(0,-47);ctx.bezierCurveTo(29,-36,34,10,22,39);ctx.quadraticCurveTo(0,57,-22,39);ctx.bezierCurveTo(-34,10,-29,-36,0,-47);ctx.fill();
-  ctx.fillStyle=player?'#e9bd69':'#d5a16d';ctx.beginPath();ctx.moveTo(0,-41);ctx.bezierCurveTo(24,-32,27,9,17,34);ctx.quadraticCurveTo(0,48,-17,34);ctx.bezierCurveTo(-27,9,-24,-32,0,-41);ctx.fill();
-  ctx.strokeStyle='#fff0c2';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(-18,-22);ctx.quadraticCurveTo(-25,10,-14,31);ctx.moveTo(18,-22);ctx.quadraticCurveTo(25,10,14,31);ctx.stroke();
-  // Seat and little body.
-  ctx.fillStyle='#8c5e42';ctx.beginPath();ctx.roundRect(-14,12,28,7,4);ctx.fill();
-  ctx.fillStyle=shirt;ctx.beginPath();ctx.ellipse(0,9,14,16,0,0,Math.PI*2);ctx.fill();
-  ctx.fillStyle='#fff4df';ctx.beginPath();ctx.moveTo(-9,0);ctx.lineTo(0,8);ctx.lineTo(9,0);ctx.lineTo(5,15);ctx.lineTo(-5,15);ctx.closePath();ctx.fill();
-  ctx.fillStyle=hat;ctx.beginPath();ctx.arc(0,-15,19,Math.PI,Math.PI*2);ctx.quadraticCurveTo(20,-5,0,-1);ctx.quadraticCurveTo(-20,-5,-19,-15);ctx.fill();
-  // Hair peeks around a round face.
-  ctx.fillStyle='#704a3e';ctx.beginPath();ctx.ellipse(0,-13,18,20,0,0,Math.PI*2);ctx.fill();
-  ctx.fillStyle='#f7c9a9';ctx.beginPath();ctx.ellipse(0,-12,15,16,0,0,Math.PI*2);ctx.fill();
-  ctx.fillStyle='#704a3e';ctx.beginPath();ctx.arc(-13,-15,6,0,Math.PI*2);ctx.arc(13,-15,6,0,Math.PI*2);ctx.fill();
-  // Huge glossy eyes, long lashes, rosy cheeks and a tiny smile.
-  for(const ex of [-6,6]){
-   ctx.strokeStyle='#513a38';ctx.lineWidth=1.8;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(ex-2,-17);ctx.quadraticCurveTo(ex,-22,ex+2,-18);ctx.stroke();
-   ctx.fillStyle='#fffdf7';ctx.beginPath();ctx.ellipse(ex,-13,3.4,4.4,0,0,Math.PI*2);ctx.fill();
-   ctx.fillStyle='#68463b';ctx.beginPath();ctx.arc(ex,-12.5,2.6,0,Math.PI*2);ctx.fill();
-   ctx.fillStyle='#211d26';ctx.beginPath();ctx.arc(ex,-12,1.8,0,Math.PI*2);ctx.fill();
-   ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(ex-1,-14,1.1,0,Math.PI*2);ctx.fill();
-   ctx.strokeStyle='#513a38';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(ex-2,-17);ctx.lineTo(ex-4,-20);ctx.moveTo(ex+1,-17);ctx.lineTo(ex+3,-20);ctx.stroke();
+  oval(3,36,36,15,'#164e5c38');
+  oval(0,32,27,12,'#dfffff38');
+  // Outer hull, inner wood, and rim highlight.
+  const hull=ctx.createLinearGradient(-25,-35,25,42);hull.addColorStop(0,'#f1cb83');hull.addColorStop(.48,player?'#bd8150':'#b77e53');hull.addColorStop(1,'#754b3b');
+  ctx.fillStyle='#704936';ctx.beginPath();ctx.moveTo(0,-48);ctx.bezierCurveTo(30,-38,37,9,23,39);ctx.quadraticCurveTo(0,58,-23,39);ctx.bezierCurveTo(-37,9,-30,-38,0,-48);ctx.fill();
+  ctx.fillStyle=hull;ctx.beginPath();ctx.moveTo(0,-43);ctx.bezierCurveTo(25,-34,30,9,18,33);ctx.quadraticCurveTo(0,48,-18,33);ctx.bezierCurveTo(-30,9,-25,-34,0,-43);ctx.fill();
+  ctx.strokeStyle='#fff0c6';ctx.lineWidth=2.5;ctx.beginPath();ctx.moveTo(-20,-22);ctx.quadraticCurveTo(-27,10,-14,30);ctx.moveTo(20,-22);ctx.quadraticCurveTo(27,10,14,30);ctx.stroke();
+  ctx.fillStyle='#704b37';ctx.beginPath();ctx.roundRect(-15,10,30,9,4);ctx.fill();
+  // Outfit with tiny sleeves, collar and a bright scarf.
+  ctx.fillStyle=shirt;ctx.beginPath();ctx.ellipse(0,8,15,17,0,0,Math.PI*2);ctx.fill();
+  ctx.fillStyle='#fff4df';ctx.beginPath();ctx.moveTo(-9,-2);ctx.lineTo(0,8);ctx.lineTo(9,-2);ctx.lineTo(5,15);ctx.lineTo(-5,15);ctx.closePath();ctx.fill();
+  ctx.fillStyle='#f2c56f';ctx.beginPath();ctx.moveTo(-2,7);ctx.lineTo(3,7);ctx.lineTo(1,19);ctx.closePath();ctx.fill();
+  // Hair silhouette and round face.
+  ctx.fillStyle='#684637';ctx.beginPath();ctx.ellipse(0,-15,21,22,0,0,Math.PI*2);ctx.fill();
+  ctx.fillStyle=hat;ctx.beginPath();ctx.ellipse(0,-13,19,19,0,0,Math.PI*2);ctx.fill();
+  ctx.fillStyle='#f8cba9';ctx.beginPath();ctx.ellipse(0,-13,15.5,16.5,0,0,Math.PI*2);ctx.fill();
+  ctx.fillStyle='#684637';ctx.beginPath();ctx.arc(-14,-18,7,0,Math.PI*2);ctx.arc(14,-18,7,0,Math.PI*2);ctx.fill();
+  // Big glossy eyes with lashes and blush.
+  for(const ex of [-6.3,6.3]){
+   ctx.strokeStyle='#533832';ctx.lineWidth=2;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(ex-3,-18);ctx.quadraticCurveTo(ex,-23,ex+3,-19);ctx.stroke();
+   ctx.fillStyle='#fff';ctx.beginPath();ctx.ellipse(ex,-13,3.7,4.8,0,0,Math.PI*2);ctx.fill();
+   ctx.fillStyle='#80553f';ctx.beginPath();ctx.arc(ex,-12.5,2.9,0,Math.PI*2);ctx.fill();
+   ctx.fillStyle='#201c25';ctx.beginPath();ctx.arc(ex,-12,2,0,Math.PI*2);ctx.fill();
+   ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(ex-1.2,-14,1.25,0,Math.PI*2);ctx.fill();
+   ctx.strokeStyle='#533832';ctx.lineWidth=1.2;ctx.beginPath();ctx.moveTo(ex-2,-18);ctx.lineTo(ex-4,-21);ctx.moveTo(ex+1,-18);ctx.lineTo(ex+3,-21);ctx.stroke();
   }
-  ctx.fillStyle='#ef9997';ctx.beginPath();ctx.ellipse(-10,-6,3.4,1.8,0,0,Math.PI*2);ctx.ellipse(10,-6,3.4,1.8,0,0,Math.PI*2);ctx.fill();
-  ctx.strokeStyle='#a75f60';ctx.lineWidth=1.2;ctx.beginPath();ctx.arc(0,-7,3,0.25,Math.PI-.25);ctx.stroke();
-  // Little cap, flower pin and fishing rod.
-  ctx.fillStyle=hat;ctx.beginPath();ctx.ellipse(0,-28,17,6,0,Math.PI,Math.PI*2);ctx.fill();
-  ctx.fillStyle='#fff0d6';ctx.beginPath();ctx.arc(0,-31,3,0,Math.PI*2);ctx.fill();
-  for(let j=0;j<5;j++){ctx.fillStyle='#fff0df';ctx.beginPath();ctx.arc(Math.cos(j*1.256)*2.5,-31+Math.sin(j*1.256)*2.5,1.8,0,Math.PI*2);ctx.fill();}
-  ctx.strokeStyle='#694b38';ctx.lineWidth=2.6;ctx.beginPath();ctx.moveTo(12,3);ctx.quadraticCurveTo(25,-15,31,-55);ctx.stroke();
-  ctx.strokeStyle='#efffffcc';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(31,-55);ctx.lineTo(45,-68);ctx.stroke();
+  oval(-10,-6,3.8,2.1,'#ef9298');oval(10,-6,3.8,2.1,'#ef9298');
+  ctx.strokeStyle='#a75f60';ctx.lineWidth=1.2;ctx.beginPath();ctx.arc(0,-7,3.2,.25,Math.PI-.25);ctx.stroke();
+  // Cap, flower pin, tiny brim and fishing rod.
+  ctx.fillStyle=hat;ctx.beginPath();ctx.ellipse(0,-29,18,7,0,Math.PI,Math.PI*2);ctx.fill();
+  oval(0,-32,3.2,3.2,'#fff0d6');
+  for(let j=0;j<5;j++)oval(Math.cos(j*1.256)*2.5,-32+Math.sin(j*1.256)*2.5,1.7,1.7,'#fff0df');
+  ctx.strokeStyle='#684b39';ctx.lineWidth=2.8;ctx.beginPath();ctx.moveTo(12,4);ctx.quadraticCurveTo(26,-16,32,-56);ctx.stroke();
+  ctx.strokeStyle='#fff7dc';ctx.lineWidth=1.2;ctx.beginPath();ctx.moveTo(32,-56);ctx.lineTo(45,-69);ctx.stroke();
   ctx.restore();
   if(label){
-   ctx.textAlign='center';ctx.font='bold 12px Trebuchet MS';ctx.lineWidth=3;ctx.strokeStyle='#164e6a99';ctx.strokeText(label,x,y+scale*65);
-   ctx.fillStyle='#ffffff';ctx.fillText(label,x,y+scale*65);
-   if(player){ctx.font='bold 10px Trebuchet MS';ctx.fillStyle='#f5dc70';ctx.fillText('LEVEL '+level,x,y+scale*78)}
+   ctx.save();ctx.textAlign='center';ctx.font='bold 12px Trebuchet MS';ctx.lineWidth=3;ctx.strokeStyle='#245b60aa';ctx.strokeText(label,x,y+scale*65);ctx.fillStyle='#fff9e9';ctx.fillText(label,x,y+scale*65);
+   if(player){ctx.font='bold 10px Trebuchet MS';ctx.fillStyle='#ffed9a';ctx.fillText('LEVEL '+level,x,y+scale*78)}ctx.restore();
   }
  }
- // Other anglers have their own boats, like a small friendly fishing world.
- drawBoat(w*.22,h*.36,.78,-.28,'#e78c75','#f0d18b','Milo',3,false);
- drawBoat(w*.79,h*.43,.7,.34,'#8daed0','#f3dfb1','Pip',5,false);
- drawBoat(w*.75,h*.72,.62,-.18,'#bd9acb','#e6c58b','Sunny',2,false);
- // The player can steer freely around the open water in every unlocked area.
- const boatX=state.boatX*w+Math.sin(now*.00028)*w*.004;
- const boatY=state.boatY*h+Math.sin(now*.00125)*3;
- const boatScale=Math.min(1.18,w/620);
+ // Draw NPCs first, then the player. Their scale changes with their distance from the viewer.
+ const npcBoats=[
+  {...lakePoint(.15,.18),s:.62,a:-.28,shirt:'#e78c75',hat:'#f0d18b',name:'Milo',level:3},
+  {...lakePoint(.82,.30),s:.58,a:.34,shirt:'#8daed0',hat:'#f3dfb1',name:'Pip',level:5},
+  {...lakePoint(.76,.79),s:.82,a:-.18,shirt:'#bd9acb',hat:'#e6c58b',name:'Sunny',level:2}
+ ];
+ npcBoats.sort((a,b)=>a.y-b.y).forEach(b=>drawBoat(b.x,b.y,b.s,b.a,b.shirt,b.hat,b.name,b.level,false));
+ const boat=lakePoint(state.boatX,state.boatY);
+ const boatX=boat.x+Math.sin(now*.00028)*w*.003,boatY=boat.y+Math.sin(now*.00125)*2;
+ const boatScale=(.72+state.boatY*.28)*Math.min(1.12,w/680);
  drawBoat(boatX,boatY,boatScale,boatHeading||Math.sin(now*.00055)*.045,'#ef9c70','#f5cf78','You',state.level,true);
- // The fishing sequence is staged: rod cast, line splash, float bite, fish struggle, then reel-in.
+ // Fishing line, bobber, splash, struggle and reel-in remain tied to the original gameplay states.
  const rodX=boatX+boatScale*24,rodY=boatY-boatScale*46;
  const target=castTarget||{x:boatX+boatScale*104,y:boatY-boatScale*112};
  const castProgress=castState==='casting'?Math.min(1,(Date.now()-castStartedAt)/520):1;
@@ -603,12 +642,13 @@ function drawWorld(now,dt){
   ctx.strokeStyle='#f2ffffdd';ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(rodX,rodY);ctx.quadraticCurveTo((rodX+lineX)/2-8,(rodY+lineY)/2-14,lineX,lineY);ctx.stroke();
   if(castState!=='casting'){
    const dip=castState==='bite'?Math.abs(Math.sin(now*.018))*13:0;
+   oval(lineX,lineY+dip+4,8,3,'#145d6c36');
    ctx.fillStyle='#f6f1d8';ctx.beginPath();ctx.arc(lineX,lineY+dip,5,0,Math.PI*2);ctx.fill();
    ctx.fillStyle='#f28c72';ctx.beginPath();ctx.arc(lineX,lineY+dip-3,4,Math.PI,Math.PI*2);ctx.fill();
   }
   if(castState==='bite'){
    const pulse=1+Math.sin(now*.02)*.18;ctx.strokeStyle='#fff4b5';ctx.lineWidth=3;ctx.beginPath();ctx.ellipse(target.x,target.y+9,17*pulse,8*pulse,0,0,Math.PI*2);ctx.stroke();
-   if(currentCatch){const fishY=target.y+22+Math.sin(now*.022)*4;ctx.save();ctx.translate(target.x,fishY);ctx.rotate(Math.sin(now*.035)*.7);drawFish(0,0,27,currentCatch.color||'#f4b86b',Math.sin(now*.03)>0,1);ctx.restore();ctx.fillStyle='#f4ffff';ctx.globalAlpha=.9;ctx.beginPath();ctx.arc(target.x-14,fishY-11,3,0,Math.PI*2);ctx.arc(target.x+13,fishY-8,2,0,Math.PI*2);ctx.fill();ctx.globalAlpha=1;}
+   if(currentCatch){const fishY=target.y+22+Math.sin(now*.022)*4;ctx.save();ctx.translate(target.x,fishY);ctx.rotate(Math.sin(now*.035)*.7);drawFish(0,0,27,currentCatch.color||'#f4b86b',Math.sin(now*.03)>0,1);ctx.restore();ctx.fillStyle='#f4ffff';ctx.globalAlpha=.9;oval(target.x-14,fishY-11,3,3,'#f4ffff');oval(target.x+13,fishY-8,2,2,'#f4ffff');ctx.globalAlpha=1;}
   }else if(castState==='reeling'&&currentCatch){
    const progress=Math.min(1,(Date.now()-reelStartedAt)/1050),ease=progress*progress*(3-2*progress);
    const fishX=target.x+(rodX-target.x)*ease,fishY=target.y+(rodY-target.y)*ease-16*Math.sin(progress*Math.PI);
@@ -616,7 +656,15 @@ function drawWorld(now,dt){
    for(let i=0;i<3;i++){ctx.globalAlpha=1-progress;ctx.strokeStyle='#f5ffff';ctx.beginPath();ctx.ellipse(fishX+(i-1)*9,fishY+12,8+i*4,3+i,0,0,Math.PI*2);ctx.stroke()}ctx.globalAlpha=1;
   }
  }
- ctx.restore();
+ // Foreground foliage frames the lake and gives the scene a clear near/far composition.
+ tree(w*.06,h*.94,1.08,now*.0002,true);tree(w*.94,h*.95,1.15,now*.0002+2,true);
+ for(let i=0;i<16;i++){
+  const side=i%2===0?-1:1,x=w*(side<0?.02+.12*(i/16):.98-.12*(i/16)),y=h*(.76+(i%7)*.032);
+  flower(x,y,5+(i%3),i%2?'#fff1d0':'#f3a2a0');
+ }
+ // A soft vignette and sunlight make the illustration feel like a polished game scene.
+ const vignette=ctx.createRadialGradient(w*.5,h*.48,h*.18,w*.5,h*.5,h*.78);
+ vignette.addColorStop(0,'#ffffff00');vignette.addColorStop(1,'#214d3c26');ctx.fillStyle=vignette;ctx.fillRect(0,0,w,h);
 }
 function updateBoat(dt){
  const left=movementKeys.has('ArrowLeft')||movementKeys.has('a');
@@ -649,8 +697,7 @@ function animate(now){
  if(!moving&&state.autoMode&&castState==='idle'&&Date.now()>=nextAutoAt)beginCast(true);
  if(moving&&state.autoMode)nextAutoAt=Date.now()+700;
  drawWorld(now,dt);
- ctx.save();ctx.translate(width*.5,height*.5);ctx.transform(.92,.38,-.92,.38,0,0);ctx.scale(1.18,1.18);ctx.translate(-width*.5,-height*.5);
- drawWaterEffects(dt);ctx.restore();requestAnimationFrame(animate);
+ drawWaterEffects(dt);requestAnimationFrame(animate);
 }
 function wire(){
  $('autoBtn').addEventListener('click',()=>buyUpgrade('auto'));
