@@ -4,13 +4,14 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#a9d9d4">
-  <meta name="description" content="A quiet little fishing getaway. Settle into your boat, collect curious fish, and drift through peaceful places.">
+  <meta name="description" content="A peaceful 3D fishing getaway. Explore the lagoon from your boat, collect curious fish, and discover quiet places.">
   <title>Stillwater | A Cozy Fishing Getaway</title>
   <link rel="stylesheet" href="./style.css">
 </head>
 <body>
   <main id="gameShell">
-    <canvas id="world" aria-label="A peaceful 2D fishing world"></canvas>
+    <canvas id="world3d" aria-label="Stillwater three-dimensional fishing lagoon"></canvas>
+    <canvas id="world" aria-hidden="true"></canvas>
     <header class="topbar">
       <div class="brand"><span class="brand-mark">✿</span><span><b>STILLWATER</b><small>A LITTLE FISHING GETAWAY</small></span></div>
       <div class="stats">
@@ -50,5 +51,6 @@
     <div id="toast" role="status"></div>
   </main>
   <script src="./game.js" defer></script>
+  <script type="module" src="./world3d.js"></script>
 </body>
 </html>
