@@ -28,9 +28,32 @@ const spots = [
  {id:'coral',name:'Seaglass Cove',desc:'Warm tides and bright little fish',unlock:5,price:260,sky:['#f5c8b3','#b9dce0'],water:'#55aeb8',fish:6},
  {id:'moon',name:'Moonpetal Lake',desc:'Quiet waters beneath the stars',unlock:10,price:880,sky:['#a9b6d0','#b9c7cf'],water:'#526f8f',fish:5}
 ];
+
+const creatureCatalog = [
+ {id:'crab',name:'Little Shore Crab',emoji:'🦀',level:2,catches:3,desc:'A tiny visitor scuttling along the shallows.'},
+ {id:'turtle',name:'Green Sea Turtle',emoji:'🐢',level:3,catches:8,desc:'A gentle swimmer who loves sunny water.'},
+ {id:'jelly',name:'Moon Jelly',emoji:'🪼',level:5,catches:14,desc:'A glowing drifter from deeper water.'},
+ {id:'seahorse',name:'Golden Seahorse',emoji:'🐉',level:7,catches:22,desc:'A rare little guardian of the seagrass.'},
+ {id:'dolphin',name:'Playful Dolphin',emoji:'🐬',level:10,catches:35,desc:'A friendly visitor from the open sea.'},
+ {id:'ray',name:'Spotted Eagle Ray',emoji:'🪽',level:12,catches:48,desc:'A graceful shadow gliding over the sand.'},
+ {id:'octopus',name:'Curious Octopus',emoji:'🐙',level:15,catches:65,desc:'A clever explorer with a talent for hiding.'},
+ {id:'whale',name:'Blue Whale',emoji:'🐋',level:20,catches:100,desc:'A magnificent giant of the deep.'}
+];
+const taskCatalog = [
+ {id:'task_bluegill',title:'A Bluegill Break',desc:'Catch 2 Bluegill',metric:'fish',fish:'bluegill',target:2,reward:55,xp:35},
+ {id:'task_catches5',title:'Getting the Hang of It',desc:'Catch 5 fish of any kind',metric:'total',target:5,reward:70,xp:45},
+ {id:'task_discover2',title:'Curious Collector',desc:'Discover 2 different fish species',metric:'discoveries',target:2,reward:85,xp:55},
+ {id:'task_rare',title:'Something Special',desc:'Catch 1 Rare or better fish',metric:'rare',target:1,reward:95,xp:60},
+ {id:'task_carp',title:'Golden Pond',desc:'Catch 2 Reed Carp',metric:'fish',fish:'reed_carp',target:2,reward:65,xp:40},
+ {id:'task_catches10',title:'A Lovely Haul',desc:'Catch 10 fish',metric:'total',target:10,reward:120,xp:75},
+ {id:'task_new3',title:'New Faces',desc:'Discover 3 fish species',metric:'discoveries',target:3,reward:110,xp:70},
+ {id:'task_epic',title:'Shimmering Surprise',desc:'Catch 1 Epic or Legendary fish',metric:'epic',target:1,reward:150,xp:95},
+ {id:'task_minnow',title:'Little Minnows',desc:'Catch 3 Pond Minnows',metric:'fish',fish:'pond_minnow',target:3,reward:75,xp:50}
+];
 const defaultState = () => ({
  version:1,coins:120,level:1,xp:0,rodLevel:1,lureLevel:1,autoUnlocked:true,autoMode:true,
- spot:'willow',boatX:.5,boatY:.62,caught:{},largest:{},totalCaught:0,lastSaved:Date.now()
+ spot:'willow',boatX:.5,boatY:.62,caught:{},largest:{},totalCaught:0,
+ fishMastery:{},tasks:[],taskCycle:0,creaturesUnlocked:[],lastSaved:Date.now()
 });
 let state = defaultState();
 let width = 0,height = 0,dpr = 1,lastFrame = performance.now(),toastTimer=0,alertTimer=0;
@@ -48,7 +71,56 @@ const anglers = [
  {x:.9,y:.61,shirt:'#879fb7',hat:'#e5d7a9',phase:4.1}
 ];
 function currentSpot(){return spots.find(s=>s.id===state.spot)||spots[0]}
-function levelNeed(){return 100+(state.level-1)*35}
+function levelNeed(){return Math.max(65,85+(state.level-1)*24)}
+function fishLevelNeed(level){return 45+(level-1)*30}
+function initProgression(){
+ if(!state.fishMastery)state.fishMastery={};
+ if(!state.creaturesUnlocked)state.creaturesUnlocked=[];
+ if(!Array.isArray(state.tasks)||!state.tasks.length){
+  state.tasks=taskCatalog.slice(0,3).map(t=>({id:t.id,progress:0,done:false}));state.taskCycle=3;
+ }
+ checkCreatureUnlocks(false);
+}
+function checkCreatureUnlocks(notify=true){
+ creatureCatalog.forEach(creature=>{
+  if(!state.creaturesUnlocked.includes(creature.id)&&state.level>=creature.level&&state.totalCaught>=creature.catches){
+   state.creaturesUnlocked.push(creature.id);
+   if(notify)showToast(creature.emoji+' '+creature.name+' joined your discoveries!');
+  }
+ });
+}
+function progressTasks(fish,isNew){
+ state.tasks.forEach(task=>{
+  if(task.done)return;
+  const def=taskCatalog.find(t=>t.id===task.id);if(!def)return;
+  let match=false;
+  if(def.metric==='fish')match=fish.id===def.fish;
+  if(def.metric==='total')match=true;
+  if(def.metric==='discoveries')match=isNew;
+  if(def.metric==='rare')match=['rare','epic','legendary'].includes(fish.rarity);
+  if(def.metric==='epic')match=['epic','legendary'].includes(fish.rarity);
+  if(match)task.progress=Math.min(def.target,task.progress+1);
+  if(task.progress>=def.target){
+   task.done=true;state.coins+=def.reward;
+   showToast('Task complete: '+def.title+'! +'+def.reward+' coins and '+def.xp+' XP ✨');
+   addXP(def.xp);
+  }
+ });
+ state.tasks=state.tasks.map(task=>{
+  if(!task.done||state.taskCycle>=taskCatalog.length)return task;
+  const next=taskCatalog[state.taskCycle++];return {id:next.id,progress:0,done:false};
+ });
+}
+function addFishMastery(fish){
+ const record=state.fishMastery[fish.id]||(state.fishMastery[fish.id]={level:1,xp:0});
+ record.catches=(record.catches||0)+1;record.xp+=30;
+ while(record.xp>=fishLevelNeed(record.level)){
+  record.xp-=fishLevelNeed(record.level);record.level++;
+  state.coins+=12+record.level*3;
+  showToast(fish.emoji+' '+fish.name+' reached Fish Lv. '+record.level+'! Bonus coins earned.');
+  addXP(12);
+ }
+}
 function setStatus(message,biting=false){
  const card=$('statusCard');if(lastStatus===message&&card.classList.contains('biting')===biting)return;
  lastStatus=message;$('statusText').textContent=message;card.classList.toggle('biting',biting);
