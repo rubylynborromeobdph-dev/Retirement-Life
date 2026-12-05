@@ -648,7 +648,9 @@ function animate(now){
  if(castState==='reeling'&&Date.now()-reelStartedAt>=1050)catchFish();
  if(!moving&&state.autoMode&&castState==='idle'&&Date.now()>=nextAutoAt)beginCast(true);
  if(moving&&state.autoMode)nextAutoAt=Date.now()+700;
- drawWorld(now,dt);drawWaterEffects(dt);requestAnimationFrame(animate);
+ drawWorld(now,dt);
+ ctx.save();ctx.translate(width*.5,height*.5);ctx.transform(.92,.38,-.92,.38,0,0);ctx.scale(1.18,1.18);ctx.translate(-width*.5,-height*.5);
+ drawWaterEffects(dt);ctx.restore();requestAnimationFrame(animate);
 }
 function wire(){
  $('autoBtn').addEventListener('click',()=>buyUpgrade('auto'));
