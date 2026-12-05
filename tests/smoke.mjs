@@ -31,7 +31,7 @@ try {
     for(let i=0;i<d.length;i+=4000)colors.add(d[i]+','+d[i+1]+','+d[i+2]);
     return colors.size;
   });
-  assert.ok(scenePixels>30,'the top-down fishing world renders a colorful animated scene');
+  assert.ok(scenePixels>30,'the layered illustrated lake diorama renders a colorful animated scene');
   const startBoat=await page.evaluate(()=>window.__STILLWATER_QA__.state());
   await page.evaluate(()=>window.__STILLWATER_QA__.moveKey('ArrowRight',true));
   await page.waitForTimeout(350);
@@ -141,7 +141,7 @@ try {
 
   assert.ok(requests.every(url=>url.startsWith('http://127.0.0.1:4173/')),'the game has no external runtime asset requests');
   assert.deepEqual(errors,[],'there are no browser page or console errors');
-  console.log('PASS: cute 2D illustrated world, isometric scene, chibi fisher, boat wake, staged cast/splash/fish struggle/reel-in reveal, separate music/effects volume settings, bouncy upbeat soundtrack, free boat movement, saved boat position, automatic fishing, fish collection and mastery levels, task rewards, sea creature unlocks, rod upgrades, location unlock, save/load, mobile layout, reset, no external runtime dependencies, no console errors.');
+  console.log('PASS: layered illustrated 2.5D lake diorama, depth-scaled chibi anglers,, boat wake, staged cast/splash/fish struggle/reel-in reveal, separate music/effects volume settings, bouncy upbeat soundtrack, free boat movement, saved boat position, automatic fishing, fish collection and mastery levels, task rewards, sea creature unlocks, rod upgrades, location unlock, save/load, mobile layout, reset, no external runtime dependencies, no console errors.');
 } finally {
   await browser.close();
 }

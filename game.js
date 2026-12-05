@@ -678,7 +678,7 @@ function updateBoat(dt){
  state.boatX=Math.max(.16,Math.min(.84,state.boatX+dx*speed*dt/Math.max(width,1)));
  state.boatY=Math.max(.25,Math.min(.79,state.boatY+dy*speed*dt/Math.max(height,1)));
  boatHeading=Math.atan2(dy,dx)+Math.PI/2;
- wakeTimer-=dt;if(wakeTimer<=0){emitWake(state.boatX*width-dx*28,state.boatY*height-dy*28);wakeTimer=.12;}
+ wakeTimer-=dt;if(wakeTimer<=0){emitWake(width*(.13+state.boatX*.74)-dx*28,height*(.29+state.boatY*.57)-dy*28);wakeTimer=.12;}
  if(castState!=='idle'){castState='idle';autoBiteAt=0;setStatus('Cruising the lagoon. Stop anywhere to fish. 🛶')}
  return true;
 }
