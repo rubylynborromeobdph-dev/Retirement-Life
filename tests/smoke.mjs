@@ -15,10 +15,9 @@ try {
   await page.waitForFunction(()=>!!window.__STILLWATER_QA__,{timeout:10000});
   assert.equal(await page.title(),'Stillwater | A Cozy Fishing Getaway');
   assert.equal(await page.locator('#world').evaluate(c=>c.getContext('2d')!==null),true,'the gameplay simulation retains its native 2D canvas');
-  assert.equal(await page.locator('#world3d').count(),1,'the third-person 3D scene canvas is present');
-  await page.waitForFunction(()=>window.__STILLWATER_3D__?.active===true,{timeout:10000});
-  assert.equal(await page.evaluate(()=>window.__STILLWATER_3D__.camera),'third-person','the world uses a third-person camera');
-  assert.equal(await page.evaluate(()=>window.__STILLWATER_3D__.engine),'Three.js','the local Three.js engine initializes');
+  assert.equal(await page.locator('#world3d').count(),0,'the 3D scene has been fully removed');
+  assert.equal(await page.locator('script[type=module]').count(),0,'the game does not load a 3D engine');
+  assert.equal(await page.locator('#world').evaluate(c=>getComputedStyle(c).opacity),'1','the illustrated 2D world is visible');
   let state=await page.evaluate(()=>window.__STILLWATER_QA__.state());
   assert.equal(state.coins,120,'new game starts with 120 coins');
   assert.equal(state.totalCaught,0,'new game starts with an empty fish book');
@@ -142,7 +141,7 @@ try {
 
   assert.ok(requests.every(url=>url.startsWith('http://127.0.0.1:4173/')),'the game has no external runtime asset requests');
   assert.deepEqual(errors,[],'there are no browser page or console errors');
-  console.log('PASS: 2D canvas, boat wake, staged cast/splash/fish struggle/reel-in reveal, separate music/effects volume settings, bouncy upbeat soundtrack, free boat movement, saved boat position, automatic fishing, fish collection and mastery levels, task rewards, sea creature unlocks, rod upgrades, location unlock, save/load, mobile layout, reset, no external runtime dependencies, no console errors.');
+  console.log('PASS: cute 2D illustrated world, isometric scene, chibi fisher, boat wake, staged cast/splash/fish struggle/reel-in reveal, separate music/effects volume settings, bouncy upbeat soundtrack, free boat movement, saved boat position, automatic fishing, fish collection and mastery levels, task rewards, sea creature unlocks, rod upgrades, location unlock, save/load, mobile layout, reset, no external runtime dependencies, no console errors.');
 } finally {
   await browser.close();
 }
