@@ -366,6 +366,7 @@ function playCatchSound(rarity){
  [1,1.25,1.5].forEach((ratio,i)=>setTimeout(()=>playTone(base*ratio,.28,.06-i*.01,'triangle','effects'),i*95));
 }
 function openSoundSettings(){
+ ensureAudio();
  const html='<h2>🔊 Sound & music</h2><p>Make the lagoon sound just right. Your settings are saved on this device.</p>'+
  '<div class="sound-setting"><div class="sound-setting-top"><b>🎵 Music volume</b><strong id="musicVolumeText">'+Math.round(audioSettings.music*100)+'%</strong></div><input id="musicVolume" type="range" min="0" max="100" value="'+Math.round(audioSettings.music*100)+'"></div>'+
  '<div class="sound-setting"><div class="sound-setting-top"><b>💦 Sound effects</b><strong id="effectsVolumeText">'+Math.round(audioSettings.effects*100)+'%</strong></div><input id="effectsVolume" type="range" min="0" max="100" value="'+Math.round(audioSettings.effects*100)+'"></div>'+
@@ -575,7 +576,6 @@ function drawWorld(now,dt){
   ctx.strokeStyle='#fff4b5';ctx.lineWidth=3;ctx.beginPath();ctx.arc(lineX,lineY+5,12+Math.sin(now*.02)*4,0,Math.PI*2);ctx.stroke();
   for(let i=0;i<7;i++){const a=i*Math.PI*2/7+now*.003;ctx.fillStyle='#fff2ad';ctx.beginPath();ctx.arc(lineX+Math.cos(a)*21,lineY+Math.sin(a)*21,2.5,0,Math.PI*2);ctx.fill()}
  }
- drawWaterEffects(0);
 }
 function updateBoat(dt){
  const left=movementKeys.has('ArrowLeft')||movementKeys.has('a');
