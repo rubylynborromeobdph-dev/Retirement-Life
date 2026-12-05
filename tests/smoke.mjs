@@ -103,6 +103,15 @@ try {
   assert.equal(state.tasks.length,3,'task progress survives refresh');
   assert.ok(state.creaturesUnlocked.includes('crab'),'creature discoveries survive refresh');
 
+  await page.locator('#settingsBtn').click();
+  assert.match(await page.locator('#modalContent').innerText(),/Music volume/);
+  assert.match(await page.locator('#modalContent').innerText(),/Sound effects/);
+  await page.locator('#musicVolume').fill('92');
+  await page.locator('#effectsVolume').fill('78');
+  await page.locator('#soundDone').click();
+  state=await page.evaluate(()=>window.__STILLWATER_QA__.state());
+  assert.equal(state.audioSettings.music,.92,'music volume can be adjusted');
+  assert.equal(state.audioSettings.effects,.78,'sound effects volume can be adjusted');
   await page.locator('#musicBtn').click();
   state=await page.evaluate(()=>window.__STILLWATER_QA__.state());
   assert.equal(state.audioOn,true,'relaxing music can be enabled by the player');
@@ -125,7 +134,7 @@ try {
 
   assert.ok(requests.every(url=>url.startsWith('http://127.0.0.1:4173/')),'the game has no external runtime asset requests');
   assert.deepEqual(errors,[],'there are no browser page or console errors');
-  console.log('PASS: 2D canvas, free boat movement, saved boat position, automatic fishing, fish collection and mastery levels, task rewards, sea creature unlocks, rod upgrades, location unlock, save/load, music toggle, mobile layout, reset, no external runtime dependencies, no console errors.');
+  console.log('PASS: 2D canvas, boat wake and fishing splashes, separate music/effects volume settings, upbeat music toggle, free boat movement, saved boat position, automatic fishing, fish collection and mastery levels, task rewards, sea creature unlocks, rod upgrades, location unlock, save/load, mobile layout, reset, no external runtime dependencies, no console errors.');
 } finally {
   await browser.close();
 }
