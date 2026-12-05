@@ -1,7 +1,6 @@
-@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Quicksand:wght@500;600;700&display=swap');
 :root{--ink:#345b58;--muted:#6e9188;--cream:#fff9e9;--glass:#fffdf0d9;--mint:#a8d6c4;--teal:#5caaa2;--coral:#e88f78;--gold:#e9c579}
 *{box-sizing:border-box}
-html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#a9d9d4;color:var(--ink);font-family:'DM Sans','Trebuchet MS',sans-serif}
+html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#a9d9d4;color:var(--ink);font-family:'Avenir Next',ui-rounded,'Trebuchet MS',sans-serif}
 button{font:inherit;border:0;cursor:pointer;color:inherit}
 button:focus-visible{outline:3px solid #d88e71;outline-offset:3px}
 #gameShell{position:fixed;inset:0;overflow:hidden;isolation:isolate}
@@ -10,7 +9,7 @@ button:focus-visible{outline:3px solid #d88e71;outline-offset:3px}
 .brand,.stats{pointer-events:auto}
 .brand{display:flex;gap:11px;align-items:center;background:#fff9e9d9;border:1px solid #ffffffd9;border-radius:18px;padding:10px 15px;box-shadow:0 8px 24px #3d71631c;backdrop-filter:blur(8px)}
 .brand-mark{display:grid;place-items:center;width:36px;height:36px;border-radius:13px;background:#d9ecda;font-size:23px;color:#639b86}
-.brand b{display:block;font:800 14px 'Quicksand',sans-serif;letter-spacing:2px;color:#355e59}
+.brand b{display:block;font:800 14px 'Avenir Next',ui-rounded,'Trebuchet MS',sans-serif;letter-spacing:2px;color:#355e59}
 .brand small{display:block;margin-top:2px;font-size:9px;letter-spacing:1.6px;color:#78978b;font-weight:700}
 .stats{display:flex;align-items:center;gap:8px}
 .stat{height:42px;min-width:78px;display:flex;align-items:center;justify-content:center;gap:7px;padding:0 13px;background:#fff9e9e8;border:1px solid #fff;border-radius:14px;box-shadow:0 6px 18px #3d71631a;font-weight:800}
