@@ -52,6 +52,9 @@ try {
   await page.waitForFunction(()=>window.__STILLWATER_QA__.state().totalCaught===1,{timeout:4000});
   state=await page.evaluate(()=>window.__STILLWATER_QA__.state());
   assert.ok(state.coins>120,'a successful catch earns coins');
+  await page.locator('#autoBtn').click();
+  state=await page.evaluate(()=>window.__STILLWATER_QA__.state());
+  assert.equal(state.autoMode,false,'automatic fishing can be paused after the first catch');
   assert.equal(Object.values(state.caught).reduce((a,b)=>a+b,0),1,'a catch is added to the fish book');
   assert.equal(Object.keys(state.fishMastery).length,1,'caught species gain individual mastery progress');
   assert.ok(Object.values(state.fishMastery)[0].xp>0,'caught species earn fish experience');
@@ -61,10 +64,6 @@ try {
   await page.locator('.close-button').click();
   assert.equal(await page.locator('.catch-alert .catch-rarity').count(),1,'a catch displays its rarity reveal');
   assert.equal(await page.locator('.catch-alert .new-discovery').count(),1,'a first catch celebrates the new collection discovery');
-  await page.locator('#autoBtn').click();
-  state=await page.evaluate(()=>window.__STILLWATER_QA__.state());
-  assert.equal(state.autoMode,false,'automatic fishing can be paused after the first catch');
-
   await page.locator('#bookBtn').click();
   assert.match(await page.locator('#modalContent').innerText(),/Fish & creature book/);
   assert.match(await page.locator('#modalContent').innerText(),/discovered/);
