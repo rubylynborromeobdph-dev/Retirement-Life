@@ -579,45 +579,130 @@ function drawWorld(now,dt){
  });
  // Friendly chibi anglers in tiny boats. Shadows and hull highlights create volume.
  function drawBoat(x,y,scale,angle,shirt,hat,label,level,player=false){
-  ctx.save();ctx.translate(x,y);ctx.rotate(angle);ctx.scale(scale,scale);
-  oval(3,36,36,15,'#164e5c38');
-  oval(0,32,27,12,'#dfffff38');
-  // Outer hull, inner wood, and rim highlight.
-  const hull=ctx.createLinearGradient(-25,-35,25,42);hull.addColorStop(0,'#f1cb83');hull.addColorStop(.48,player?'#bd8150':'#b77e53');hull.addColorStop(1,'#754b3b');
-  ctx.fillStyle='#704936';ctx.beginPath();ctx.moveTo(0,-48);ctx.bezierCurveTo(30,-38,37,9,23,39);ctx.quadraticCurveTo(0,58,-23,39);ctx.bezierCurveTo(-37,9,-30,-38,0,-48);ctx.fill();
-  ctx.fillStyle=hull;ctx.beginPath();ctx.moveTo(0,-43);ctx.bezierCurveTo(25,-34,30,9,18,33);ctx.quadraticCurveTo(0,48,-18,33);ctx.bezierCurveTo(-30,9,-25,-34,0,-43);ctx.fill();
-  ctx.strokeStyle='#fff0c6';ctx.lineWidth=2.5;ctx.beginPath();ctx.moveTo(-20,-22);ctx.quadraticCurveTo(-27,10,-14,30);ctx.moveTo(20,-22);ctx.quadraticCurveTo(27,10,14,30);ctx.stroke();
-  ctx.fillStyle='#704b37';ctx.beginPath();ctx.roundRect(-15,10,30,9,4);ctx.fill();
-  // Outfit with tiny sleeves, collar and a bright scarf.
-  ctx.fillStyle=shirt;ctx.beginPath();ctx.ellipse(0,8,15,17,0,0,Math.PI*2);ctx.fill();
-  ctx.fillStyle='#fff4df';ctx.beginPath();ctx.moveTo(-9,-2);ctx.lineTo(0,8);ctx.lineTo(9,-2);ctx.lineTo(5,15);ctx.lineTo(-5,15);ctx.closePath();ctx.fill();
-  ctx.fillStyle='#f2c56f';ctx.beginPath();ctx.moveTo(-2,7);ctx.lineTo(3,7);ctx.lineTo(1,19);ctx.closePath();ctx.fill();
-  // Hair silhouette and round face.
-  ctx.fillStyle='#684637';ctx.beginPath();ctx.ellipse(0,-15,21,22,0,0,Math.PI*2);ctx.fill();
-  ctx.fillStyle=hat;ctx.beginPath();ctx.ellipse(0,-13,19,19,0,0,Math.PI*2);ctx.fill();
-  ctx.fillStyle='#f8cba9';ctx.beginPath();ctx.ellipse(0,-13,15.5,16.5,0,0,Math.PI*2);ctx.fill();
-  ctx.fillStyle='#684637';ctx.beginPath();ctx.arc(-14,-18,7,0,Math.PI*2);ctx.arc(14,-18,7,0,Math.PI*2);ctx.fill();
-  // Big glossy eyes with lashes and blush.
-  for(const ex of [-6.3,6.3]){
-   ctx.strokeStyle='#533832';ctx.lineWidth=2;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(ex-3,-18);ctx.quadraticCurveTo(ex,-23,ex+3,-19);ctx.stroke();
-   ctx.fillStyle='#fff';ctx.beginPath();ctx.ellipse(ex,-13,3.7,4.8,0,0,Math.PI*2);ctx.fill();
-   ctx.fillStyle='#80553f';ctx.beginPath();ctx.arc(ex,-12.5,2.9,0,Math.PI*2);ctx.fill();
-   ctx.fillStyle='#201c25';ctx.beginPath();ctx.arc(ex,-12,2,0,Math.PI*2);ctx.fill();
-   ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(ex-1.2,-14,1.25,0,Math.PI*2);ctx.fill();
-   ctx.strokeStyle='#533832';ctx.lineWidth=1.2;ctx.beginPath();ctx.moveTo(ex-2,-18);ctx.lineTo(ex-4,-21);ctx.moveTo(ex+1,-18);ctx.lineTo(ex+3,-21);ctx.stroke();
+  ctx.save();
+  ctx.translate(x,y);ctx.rotate(angle);ctx.scale(scale,scale);
+
+  // Soft contact shadow and a little water cushion keep the boat separate from the lake.
+  oval(3,43,42,13,'#164e5c42');
+  oval(0,38,34,10,'#e7ffff55');
+
+  // Deep, tapered wooden hull. The broad sides and dark underside make it read as a boat,
+  // not a flat drawing sitting on the water.
+  const hull=ctx.createLinearGradient(-34,-30,34,54);
+  hull.addColorStop(0,'#f3d69b');
+  hull.addColorStop(.38,player?'#c98b59':'#b77e53');
+  hull.addColorStop(1,'#684333');
+  ctx.fillStyle='#563b31';
+  ctx.beginPath();
+  ctx.moveTo(0,-58);
+  ctx.bezierCurveTo(29,-51,39,-7,34,25);
+  ctx.quadraticCurveTo(29,55,0,61);
+  ctx.quadraticCurveTo(-29,55,-34,25);
+  ctx.bezierCurveTo(-39,-7,-29,-51,0,-58);
+  ctx.closePath();ctx.fill();
+
+  ctx.fillStyle=hull;
+  ctx.beginPath();
+  ctx.moveTo(0,-52);
+  ctx.bezierCurveTo(24,-45,32,-7,28,23);
+  ctx.quadraticCurveTo(23,48,0,54);
+  ctx.quadraticCurveTo(-23,48,-28,23);
+  ctx.bezierCurveTo(-32,-7,-24,-45,0,-52);
+  ctx.closePath();ctx.fill();
+
+  // Open inner well with visible floor and seat.
+  ctx.fillStyle='#704936';
+  ctx.beginPath();
+  ctx.moveTo(0,-42);ctx.bezierCurveTo(19,-35,24,-4,20,20);
+  ctx.quadraticCurveTo(17,37,0,42);
+  ctx.quadraticCurveTo(-17,37,-20,20);
+  ctx.bezierCurveTo(-24,-4,-19,-35,0,-42);
+  ctx.closePath();ctx.fill();
+  const floor=ctx.createLinearGradient(0,-36,0,40);
+  floor.addColorStop(0,'#b98758');floor.addColorStop(1,'#80513b');
+  ctx.fillStyle=floor;ctx.beginPath();
+  ctx.moveTo(0,-37);ctx.bezierCurveTo(16,-31,19,-3,16,18);
+  ctx.quadraticCurveTo(13,32,0,37);
+  ctx.quadraticCurveTo(-13,32,-16,18);
+  ctx.bezierCurveTo(-19,-3,-16,-31,0,-37);
+  ctx.closePath();ctx.fill();
+
+  // Rear gunwale and interior trim.
+  ctx.strokeStyle='#ffe5b0';ctx.lineWidth=4;ctx.lineCap='round';
+  ctx.beginPath();ctx.moveTo(-20,-29);ctx.quadraticCurveTo(-25,-4,-17,18);ctx.stroke();
+  ctx.beginPath();ctx.moveTo(20,-29);ctx.quadraticCurveTo(25,-4,17,18);ctx.stroke();
+  ctx.strokeStyle='#8c5a3d';ctx.lineWidth=2;
+  ctx.beginPath();ctx.moveTo(-13,-22);ctx.quadraticCurveTo(0,-27,13,-22);ctx.stroke();
+
+  // Seat and legs are placed low in the well; the torso and face sit clearly above the rim.
+  ctx.fillStyle='#573b30';ctx.beginPath();ctx.roundRect(-15,5,30,9,4);ctx.fill();
+  ctx.fillStyle='#e7ad86';
+  ctx.beginPath();ctx.ellipse(-7,15,6,8,-.12,0,Math.PI*2);ctx.ellipse(7,15,6,8,.12,0,Math.PI*2);ctx.fill();
+  ctx.fillStyle='#6d5147';
+  ctx.beginPath();ctx.ellipse(-7,21,6,3,0,0,Math.PI*2);ctx.ellipse(7,21,6,3,0,0,Math.PI*2);ctx.fill();
+
+  // Cute chibi angler: large head, clear neck/shoulders, bright outfit and visible arms.
+  ctx.fillStyle=shirt;ctx.beginPath();ctx.ellipse(0,-12,16,18,0,0,Math.PI*2);ctx.fill();
+  ctx.fillStyle='#fff2dc';ctx.beginPath();
+  ctx.moveTo(-8,-23);ctx.lineTo(0,-12);ctx.lineTo(8,-23);ctx.lineTo(5,-7);ctx.lineTo(-5,-7);
+  ctx.closePath();ctx.fill();
+  ctx.fillStyle='#f2c56f';ctx.beginPath();ctx.moveTo(-2,-13);ctx.lineTo(3,-13);ctx.lineTo(1,-2);ctx.closePath();ctx.fill();
+  ctx.fillStyle='#eeb995';
+  ctx.beginPath();ctx.ellipse(-15,-8,5,8,-.4,0,Math.PI*2);ctx.ellipse(15,-8,5,8,.4,0,Math.PI*2);ctx.fill();
+
+  // Hair behind the face, then the face itself.
+  ctx.fillStyle='#684637';ctx.beginPath();ctx.ellipse(0,-42,22,23,0,0,Math.PI*2);ctx.fill();
+  ctx.fillStyle='#f8cba9';ctx.beginPath();ctx.ellipse(0,-42,17,18,0,0,Math.PI*2);ctx.fill();
+  ctx.fillStyle='#684637';
+  ctx.beginPath();ctx.arc(-15,-49,7,0,Math.PI*2);ctx.arc(15,-49,7,0,Math.PI*2);ctx.fill();
+
+  // Oversized glossy eyes, long lashes, blush and a tiny smile.
+  for(const ex of [-7,7]){
+    ctx.strokeStyle='#533832';ctx.lineWidth=2.2;ctx.lineCap='round';
+    ctx.beginPath();ctx.moveTo(ex-4,-49);ctx.quadraticCurveTo(ex,-55,ex+4,-50);ctx.stroke();
+    ctx.fillStyle='#fff';ctx.beginPath();ctx.ellipse(ex,-42,4.3,5.6,0,0,Math.PI*2);ctx.fill();
+    ctx.fillStyle='#80553f';ctx.beginPath();ctx.arc(ex,-41.5,3.3,0,Math.PI*2);ctx.fill();
+    ctx.fillStyle='#201c25';ctx.beginPath();ctx.arc(ex,-41,2.25,0,Math.PI*2);ctx.fill();
+    ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(ex-1.3,-43.5,1.4,0,Math.PI*2);ctx.fill();
+    ctx.strokeStyle='#533832';ctx.lineWidth=1.4;ctx.beginPath();
+    ctx.moveTo(ex-2,-49);ctx.lineTo(ex-5,-53);ctx.moveTo(ex+1,-49);ctx.lineTo(ex+4,-52);ctx.stroke();
   }
-  oval(-10,-6,3.8,2.1,'#ef9298');oval(10,-6,3.8,2.1,'#ef9298');
-  ctx.strokeStyle='#a75f60';ctx.lineWidth=1.2;ctx.beginPath();ctx.arc(0,-7,3.2,.25,Math.PI-.25);ctx.stroke();
-  // Cap, flower pin, tiny brim and fishing rod.
-  ctx.fillStyle=hat;ctx.beginPath();ctx.ellipse(0,-29,18,7,0,Math.PI,Math.PI*2);ctx.fill();
-  oval(0,-32,3.2,3.2,'#fff0d6');
-  for(let j=0;j<5;j++)oval(Math.cos(j*1.256)*2.5,-32+Math.sin(j*1.256)*2.5,1.7,1.7,'#fff0df');
-  ctx.strokeStyle='#684b39';ctx.lineWidth=2.8;ctx.beginPath();ctx.moveTo(12,4);ctx.quadraticCurveTo(26,-16,32,-56);ctx.stroke();
-  ctx.strokeStyle='#fff7dc';ctx.lineWidth=1.2;ctx.beginPath();ctx.moveTo(32,-56);ctx.lineTo(45,-69);ctx.stroke();
+  oval(-11,-34,4,2.3,'#ef9298');oval(11,-34,4,2.3,'#ef9298');
+  ctx.strokeStyle='#a75f60';ctx.lineWidth=1.3;ctx.beginPath();ctx.arc(0,-34,3.2,.25,Math.PI-.25);ctx.stroke();
+
+  // A small cap sits above the face instead of swallowing it.
+  ctx.fillStyle=hat;ctx.beginPath();ctx.ellipse(0,-57,19,7,0,Math.PI,Math.PI*2);ctx.fill();
+  ctx.fillStyle=hat;ctx.beginPath();ctx.ellipse(0,-55,17,5,0,Math.PI,Math.PI*2);ctx.fill();
+  oval(0,-60,3,3,'#fff0d6');
+  for(let j=0;j<5;j++)oval(Math.cos(j*1.256)*2.4,-60+Math.sin(j*1.256)*2.4,1.5,1.5,'#fff0df');
+
+  // Fishing rod starts at the angler's raised hand, above the boat rim.
+  ctx.strokeStyle='#684b39';ctx.lineWidth=3;ctx.lineCap='round';
+  ctx.beginPath();ctx.moveTo(13,-14);ctx.quadraticCurveTo(27,-37,33,-69);ctx.stroke();
+  ctx.strokeStyle='#fff7dc';ctx.lineWidth=1.3;
+  ctx.beginPath();ctx.moveTo(33,-69);ctx.lineTo(46,-81);ctx.stroke();
+
+  // Foreground bow and front gunwale overlap the lower well, creating real depth.
+  ctx.fillStyle='#81543a';ctx.beginPath();
+  ctx.moveTo(-24,20);ctx.quadraticCurveTo(0,37,24,20);
+  ctx.lineTo(20,34);ctx.quadraticCurveTo(0,49,-20,34);ctx.closePath();ctx.fill();
+  ctx.strokeStyle='#ffe5b0';ctx.lineWidth=3;
+  ctx.beginPath();ctx.moveTo(-24,20);ctx.quadraticCurveTo(0,37,24,20);ctx.stroke();
+  ctx.strokeStyle='#f4d39a';ctx.lineWidth=1.4;
+  ctx.beginPath();ctx.moveTo(-16,31);ctx.quadraticCurveTo(0,42,16,31);ctx.stroke();
+
+  // Tiny wood-plank glints and side highlights.
+  ctx.strokeStyle='#f8d7a0aa';ctx.lineWidth=1;
+  ctx.beginPath();ctx.moveTo(-25,3);ctx.quadraticCurveTo(-28,18,-20,29);
+  ctx.moveTo(25,3);ctx.quadraticCurveTo(28,18,20,29);ctx.stroke();
   ctx.restore();
+
   if(label){
-   ctx.save();ctx.textAlign='center';ctx.font='bold 12px Trebuchet MS';ctx.lineWidth=3;ctx.strokeStyle='#245b60aa';ctx.strokeText(label,x,y+scale*65);ctx.fillStyle='#fff9e9';ctx.fillText(label,x,y+scale*65);
-   if(player){ctx.font='bold 10px Trebuchet MS';ctx.fillStyle='#ffed9a';ctx.fillText('LEVEL '+level,x,y+scale*78)}ctx.restore();
+    ctx.save();ctx.textAlign='center';ctx.font='bold 12px Trebuchet MS';
+    ctx.lineWidth=3;ctx.strokeStyle='#245b60aa';ctx.strokeText(label,x,y+scale*70);
+    ctx.fillStyle='#fff9e9';ctx.fillText(label,x,y+scale*70);
+    if(player){ctx.font='bold 10px Trebuchet MS';ctx.fillStyle='#ffed9a';ctx.fillText('LEVEL '+level,x,y+scale*83);}
+    ctx.restore();
   }
  }
  // Draw NPCs first, then the player. Their scale changes with their distance from the viewer.
@@ -632,7 +717,7 @@ function drawWorld(now,dt){
  const boatScale=(.72+state.boatY*.28)*Math.min(1.12,w/680);
  drawBoat(boatX,boatY,boatScale,boatHeading||Math.sin(now*.00055)*.045,'#ef9c70','#f5cf78','You',state.level,true);
  // Fishing line, bobber, splash, struggle and reel-in remain tied to the original gameplay states.
- const rodX=boatX+boatScale*24,rodY=boatY-boatScale*46;
+ const rodX=boatX+boatScale*24,rodY=boatY-boatScale*72;
  const target=castTarget||{x:boatX+boatScale*104,y:boatY-boatScale*112};
  const castProgress=castState==='casting'?Math.min(1,(Date.now()-castStartedAt)/520):1;
  const showLine=['casting','waiting','bite','reeling'].includes(castState);
