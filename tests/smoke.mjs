@@ -19,10 +19,8 @@ try {
   assert.equal(state.coins,120,'new game starts with 120 coins');
   assert.equal(state.totalCaught,0,'new game starts with an empty fish book');
 
-  await page.locator('#castBtn').click();
-  await page.waitForFunction(()=>window.__STILLWATER_QA__.state().castState==='waiting');
+  assert.equal(state.autoMode,true,'new game starts automatic fishing immediately');
   await page.evaluate(()=>window.__STILLWATER_QA__.forceBite());
-  await page.locator('#reelBtn').click();
   await page.waitForFunction(()=>window.__STILLWATER_QA__.state().totalCaught===1,{timeout:5000});
   state=await page.evaluate(()=>window.__STILLWATER_QA__.state());
   assert.ok(state.coins>120,'a successful catch earns coins');
@@ -41,10 +39,13 @@ try {
   assert.equal(state.rodLevel,3,'rod upgrades increase the rod level');
   await page.evaluate(()=>window.__STILLWATER_QA__.buyAuto());
   state=await page.evaluate(()=>window.__STILLWATER_QA__.state());
-  assert.equal(state.autoUnlocked,true,'auto fishing can be unlocked');
-  await page.evaluate(()=>window.__STILLWATER_QA__.buyAuto());
+  assert.equal(state.autoUnlocked,true,'automatic fishing is available from the start');
+  await page.locator('#autoBtn').click();
   state=await page.evaluate(()=>window.__STILLWATER_QA__.state());
-  assert.equal(state.autoMode,false,'auto fishing can be paused');
+  assert.equal(state.autoMode,false,'automatic casting can be paused');
+  await page.locator('#autoBtn').click();
+  state=await page.evaluate(()=>window.__STILLWATER_QA__.state());
+  assert.equal(state.autoMode,true,'automatic casting can be resumed');
 
   await page.evaluate(()=>window.__STILLWATER_QA__.setLevel(6));
   await page.locator('#mapBtn').click();
@@ -75,7 +76,7 @@ try {
   await page.waitForTimeout(250);
   const controls=await page.locator('.dock-controls').boundingBox();
   assert.ok(controls&&controls.x>=0&&controls.x+controls.width<=390,'mobile fishing controls fit the viewport');
-  assert.equal(await page.locator('#castBtn').isVisible(),true,'mobile players can cast');
+  assert.equal(await page.locator('#autoBtn').isVisible(),true,'mobile players can pause or resume automatic fishing');
 
   await page.evaluate(()=>window.__STILLWATER_QA__.reset());
   state=await page.evaluate(()=>window.__STILLWATER_QA__.state());
@@ -84,7 +85,7 @@ try {
 
   assert.ok(requests.every(url=>url.startsWith('http://127.0.0.1:4173/')),'the game has no external runtime asset requests');
   assert.deepEqual(errors,[],'there are no browser page or console errors');
-  console.log('PASS: 2D canvas, cast and reel, fish collection, rod upgrades, auto fishing, location unlock, save/load, music toggle, mobile layout, reset, no external runtime dependencies, no console errors.');
+  console.log('PASS: 2D canvas, automatic casting and reeling without tapping, fish collection, rod upgrades, auto fishing, location unlock, save/load, music toggle, mobile layout, reset, no external runtime dependencies, no console errors.');
 } finally {
   await browser.close();
 }
