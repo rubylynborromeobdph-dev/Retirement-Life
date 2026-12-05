@@ -20,11 +20,20 @@ try {
   assert.equal(state.totalCaught,0,'new game starts with an empty fish book');
 
   assert.equal(state.autoMode,true,'new game starts automatic fishing immediately');
+  await page.waitForTimeout(180);
+  const scenePixels=await page.locator('#world').evaluate(c=>{
+    const g=c.getContext('2d'),d=g.getImageData(0,0,c.width,c.height).data,colors=new Set();
+    for(let i=0;i<d.length;i+=4000)colors.add(d[i]+','+d[i+1]+','+d[i+2]);
+    return colors.size;
+  });
+  assert.ok(scenePixels>30,'the top-down fishing world renders a colorful animated scene');
   await page.evaluate(()=>window.__STILLWATER_QA__.forceBite());
   await page.waitForFunction(()=>window.__STILLWATER_QA__.state().totalCaught===1,{timeout:5000});
   state=await page.evaluate(()=>window.__STILLWATER_QA__.state());
   assert.ok(state.coins>120,'a successful catch earns coins');
   assert.equal(Object.values(state.caught).reduce((a,b)=>a+b,0),1,'a catch is added to the fish book');
+  assert.equal(await page.locator('.catch-alert .catch-rarity').count(),1,'a catch displays its rarity reveal');
+  assert.equal(await page.locator('.catch-alert .new-discovery').count(),1,'a first catch celebrates the new collection discovery');
 
   await page.locator('#bookBtn').click();
   assert.match(await page.locator('#modalContent').innerText(),/Little fish book/);
