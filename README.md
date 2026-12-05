@@ -13,6 +13,7 @@ The latest visual pass adds organic island scenery, a friendly farmer avatar, ex
 - A five-scene animated story introduction with skip and replay controls.
 - A tropical 3D island with beaches, palm trees, cottages, stepping stones, meadow details, a farm, an animal paddock, and a restaurant that unlocks at Level 5.
 - A cute farmer avatar, expressive island residents, and role-specific staff characters.
+- Island residents who stroll around their home areas with gentle walking and idle animations.
 - Keyboard movement, mobile touch movement controls, a draggable orbit camera, and zoom.
 - Twelve garden plots that unlock progressively as the player levels up.
 - Fourteen crops with individual growth times, three visible growth stages, watering, harvesting, seed stock, seed purchases, inventory, coins, and XP.
