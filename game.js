@@ -457,8 +457,9 @@ function drawWorld(now,dt){
   moon:{sky:'#b7c9e8',far:'#718db3',mid:'#526f9d',grass:'#8ba7ba',lightGrass:'#b5c6c9',shore:'#c9c6d5',water:'#719bd0',deep:'#3d609f',leaf:'#547a83',rock:'#9daec6'}
  };
  const p=palettes[spot.id]||palettes.willow;
- const lake={x:w*.5,y:h*.59,rx:w*.49,ry:h*.40};
- const lakePoint=(nx,ny)=>({x:w*(.13+nx*.74),y:h*(.29+ny*.57)});
+ const lake={x:w*.5,y:h*.59,rx:w*.46,ry:h*.31};
+ const lakePath=(inset=1,drop=0)=>{const cx=lake.x,cy=lake.y+drop,rx=lake.rx*inset,ry=lake.ry*inset;ctx.beginPath();ctx.moveTo(cx,cy-ry);ctx.lineTo(cx+rx,cy);ctx.lineTo(cx,cy+ry);ctx.lineTo(cx-rx,cy);ctx.closePath()};
+ const lakePoint=(nx,ny)=>{const u=nx*2-1,v=ny*2-1;return{x:lake.x+(u+v)*lake.rx*.48,y:lake.y+(v-u)*lake.ry*.48}};
  const oval=(x,y,rx,ry,fill)=>{ctx.fillStyle=fill;ctx.beginPath();ctx.ellipse(x,y,rx,ry,0,0,Math.PI*2);ctx.fill()};
  const path=(points,fill,stroke,lineWidth=1)=>{ctx.beginPath();points(ctx);if(fill){ctx.fillStyle=fill;ctx.fill()}if(stroke){ctx.strokeStyle=stroke;ctx.lineWidth=lineWidth;ctx.stroke()}};
  const gradient=(x0,y0,x1,y1,stops)=>{const g=ctx.createLinearGradient(x0,y0,x1,y1);stops.forEach(([at,color])=>g.addColorStop(at,color));return g};
@@ -474,16 +475,14 @@ function drawWorld(now,dt){
  ctx.restore();
  // Layered grass banks, softly shaded like a painted miniature diorama.
  ctx.fillStyle=gradient(0,h*.28,0,h,[[0,p.lightGrass],[.48,p.grass],[1,'#397b60']]);ctx.fillRect(0,h*.28,w,h*.72);
- oval(w*.5,h*.60,w*.64,h*.48,'#00000014');
- oval(w*.5,h*.585,w*.63,h*.47,p.shore);
- oval(w*.5,h*.575,w*.615,h*.455,gradient(0,h*.13,0,h,[[0,'#f4e2b7'],[.55,p.grass],[1,'#477f60']]));
- // Rounded lake rim with stacked bank terraces, a dark contact edge and a sunlit lip.
- oval(lake.x,lake.y+15,lake.rx*1.025,lake.ry*1.045,'#245c5148');
- oval(lake.x,lake.y+7,lake.rx*1.008,lake.ry*1.025,'#c4ad7d');
- oval(lake.x,lake.y+2,lake.rx*.998,lake.ry*1.005,'#f4e0b2');
- oval(lake.x,lake.y,lake.rx,lake.ry,gradient(0,h*.2,0,h,[[0,'#a7e3dc'],[.22,'#82d5d2'],[.62,p.water],[1,p.deep]]));
- ctx.strokeStyle='#f8edc8';ctx.lineWidth=Math.max(7,w*.009);ctx.beginPath();ctx.ellipse(lake.x,lake.y,lake.rx*.99,lake.ry*.99,0,0,Math.PI*2);ctx.stroke();
- ctx.strokeStyle='#ffffff80';ctx.lineWidth=2;ctx.beginPath();ctx.ellipse(lake.x,lake.y-3,lake.rx*.985,lake.ry*.975,0,Math.PI*1.08,Math.PI*1.92);ctx.stroke();
+ // Diamond-shaped bank tiers make the water read as an angled isometric plane.
+ ctx.save();ctx.globalAlpha=.16;lakePath(1.16,25);ctx.fillStyle='#244f4330';ctx.fill();ctx.restore();
+ lakePath(1.13,13);ctx.fillStyle='#a98c64';ctx.fill();
+ lakePath(1.075,7);ctx.fillStyle='#d8c08f';ctx.fill();
+ lakePath(1.025,2);ctx.fillStyle='#f4e0b2';ctx.fill();
+ lakePath(1,0);ctx.fillStyle=gradient(0,h*.2,0,h,[[0,'#a7e3dc'],[.22,'#82d5d2'],[.62,p.water],[1,p.deep]]);ctx.fill();
+ lakePath(.99,0);ctx.strokeStyle='#f8edc8';ctx.lineWidth=Math.max(7,w*.009);ctx.stroke();
+ lakePath(.975,-3);ctx.strokeStyle='#ffffff80';ctx.lineWidth=2;ctx.stroke();
  // Distant tree clusters: smaller, softer silhouettes behind the lake.
  function tree(x,y,s,phase,front=false){
   ctx.save();ctx.translate(x,y);ctx.scale(s,s);
@@ -542,7 +541,7 @@ function drawWorld(now,dt){
   }
  }
  // Water is clipped to the lake so every highlight sits naturally on its surface.
- ctx.save();ctx.beginPath();ctx.ellipse(lake.x,lake.y,lake.rx*.99,lake.ry*.99,0,0,Math.PI*2);ctx.clip();
+ ctx.save();lakePath(.99,0);ctx.clip();
  for(let i=0;i<18;i++){
   const x=w*(.14+(i*37%72)/100),y=h*(.32+(i*23%50)/100),wave=Math.sin(now*.001+i)*3;
   ctx.strokeStyle=i%3===0?'#eaffff72':'#d9ffff36';ctx.lineWidth=i%3===0?2:1;
@@ -724,11 +723,11 @@ function drawWorld(now,dt){
   {...lakePoint(.82,.30),s:.58,a:.34,shirt:'#8daed0',hat:'#f3dfb1',name:'Pip',level:5},
   {...lakePoint(.76,.79),s:.82,a:-.18,shirt:'#bd9acb',hat:'#e6c58b',name:'Sunny',level:2}
  ];
- npcBoats.sort((a,b)=>a.y-b.y).forEach(b=>drawBoat(b.x,b.y,b.s,b.a,b.shirt,b.hat,b.name,b.level,false,now));
+ npcBoats.sort((a,b)=>a.y-b.y).forEach(b=>drawBoat(b.x,b.y,b.s,b.a-.52,b.shirt,b.hat,b.name,b.level,false,now));
  const boat=lakePoint(state.boatX,state.boatY);
  const boatX=boat.x+Math.sin(now*.00028)*w*.003,boatY=boat.y+Math.sin(now*.00125)*2;
  const boatScale=(.72+state.boatY*.28)*Math.min(1.12,w/680);
- drawBoat(boatX,boatY,boatScale,boatHeading||Math.sin(now*.00055)*.045,'#ef9c70','#f5cf78','You',state.level,true,now);
+ drawBoat(boatX,boatY,boatScale,(boatHeading||0)-.52+Math.sin(now*.00055)*.025,'#ef9c70','#f5cf78','You',state.level,true,now);
  // Fishing line, bobber, splash, struggle and reel-in remain tied to the original gameplay states.
  const rodX=boatX+boatScale*24,rodY=boatY-boatScale*72;
  const target=castTarget||{x:boatX+boatScale*104,y:boatY-boatScale*112};
