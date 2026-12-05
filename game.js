@@ -141,6 +141,7 @@ function updateStats(){
  $('xpText').textContent=state.xp+' / '+levelNeed();
  $('xpFill').style.width=Math.min(100,state.xp/levelNeed()*100)+'%';
  $('spotName').textContent=currentSpot().name;
+ if($('taskBadge'))$('taskBadge').textContent=state.tasks.filter(t=>!t.done).length;
  $('spotDesc').textContent=currentSpot().desc;
  $('autoCaption').textContent=state.autoMode?'Casting and reeling automatically':'Fishing paused';
  $('autoBtn').querySelector('b').textContent=state.autoMode?'Pause fishing':'Resume fishing';
@@ -196,7 +197,9 @@ function catchFish(){
  const reward=Math.round(fish.value*(1+(state.rodLevel-1)*.075))+sizeBonus+(isNew?Math.round(fish.value*.65):0);
  state.coins+=reward;state.caught[key]=(state.caught[key]||0)+1;
  state.largest[key]=Math.max(state.largest[key]||0,size);state.totalCaught++;
- castState='idle';autoBiteAt=0;addXP(fish.rarity==='legendary'?28:fish.rarity==='epic'?18:fish.rarity==='rare'?12:8);
+ addFishMastery(fish);progressTasks(fish,isNew);
+ castState='idle';autoBiteAt=0;addXP(fish.rarity==='legendary'?42:fish.rarity==='epic'?30:fish.rarity==='rare'?20:14);
+ checkCreatureUnlocks(true);
  showCatch(fish,size,reward,isNew);
  if(isNew)showToast('First '+fish.name+'! A new page in your fish book.');
  else showToast(fish.name+' caught. Lovely one!');
@@ -225,12 +228,27 @@ function openModal(html){
 function closeModal(){ $('modal').classList.remove('show');$('modal').setAttribute('aria-hidden','true') }
 function openBook(){
  const found=Object.keys(state.caught).length;
- let html='<h2>🐟 Little fish book</h2><p>Every fish you meet gets a page here. Some are shy, some are curious, and a few are almost a myth.</p><div class="collection-summary"><span class="summary-pill">'+found+' / '+fishCatalog.length+' discovered</span><span class="summary-pill">'+state.totalCaught+' total catches</span></div><div class="progress-line"><i style="width:'+(found/fishCatalog.length*100)+'%"></i></div><div class="modal-grid">';
+ let html='<h2>🐟 Fish & creature book</h2><p>Every catch adds to your fish collection. Each species grows stronger as you catch it, too.</p><div class="collection-summary"><span class="summary-pill">'+found+' / '+fishCatalog.length+' fish discovered</span><span class="summary-pill">'+state.totalCaught+' total catches</span><span class="summary-pill">'+state.creaturesUnlocked.length+' / '+creatureCatalog.length+' creatures</span></div><div class="progress-line"><i style="width:'+(found/fishCatalog.length*100)+'%"></i></div><div class="modal-grid">';
  fishCatalog.forEach(f=>{
-  const count=state.caught[f.id]||0,largest=state.largest[f.id]||0;
-  html+='<article class="fish-card"><span class="emoji">'+(count?f.emoji:'❔')+'</span><b>'+(count?f.name:'Unknown fish')+'</b><small>'+(count?count+' caught · Biggest '+largest.toFixed(1)+' kg':'Not discovered yet')+'</small><span class="rarity '+f.rarity+'">'+f.rarity+'</span></article>';
+  const count=state.caught[f.id]||0,largest=state.largest[f.id]||0,mastery=state.fishMastery[f.id]||{level:1,xp:0};
+  html+='<article class="fish-card"><span class="emoji">'+(count?f.emoji:'❔')+'</span><b>'+(count?f.name:'Unknown fish')+'</b><small>'+(count?count+' caught · Biggest '+largest.toFixed(1)+' kg':'Not discovered yet')+'</small>'+(count?'<span class="fish-level">FISH LV. '+mastery.level+' · '+mastery.xp+'/'+fishLevelNeed(mastery.level)+' XP</span>':'')+'<span class="rarity '+f.rarity+'">'+f.rarity+'</span></article>';
  });
- html+='</div><p class="modal-footer">There are no deadlines here. Discover them at your own pace.</p>';
+ html+='</div><h3 class="collection-heading">🌊 Sea creature discoveries</h3><div class="modal-grid">';
+ creatureCatalog.forEach(creature=>{
+  const unlocked=state.creaturesUnlocked.includes(creature.id);
+  html+='<article class="fish-card creature-card"><span class="emoji">'+(unlocked?creature.emoji:'❔')+'</span><b>'+(unlocked?creature.name:'Mystery creature')+'</b><small>'+(unlocked?creature.desc:'Unlock at Level '+creature.level+' and '+creature.catches+' total catches')+'</small><span class="rarity '+(unlocked?'rare':'')+'">'+(unlocked?'Discovered':'Locked')+'</span></article>';
+ });
+ html+='</div><p class="modal-footer">Fish species gain experience individually. Keep catching a favorite to level it up!</p>';
+ openModal(html);
+}
+function openTasks(){
+ let html='<h2>📋 Tasks & little goals</h2><p>Small adventures for your next fishing trip. Every completed task gives you coins and experience.</p><div class="task-list">';
+ state.tasks.forEach(task=>{
+  const def=taskCatalog.find(t=>t.id===task.id);if(!def)return;
+  const pct=Math.min(100,task.progress/def.target*100);
+  html+='<article class="task-card '+(task.done?'task-done':'')+'"><div class="task-top"><b>'+(task.done?'✓ ':'')+def.title+'</b><span>+'+def.reward+' 🪙 · +'+def.xp+' XP</span></div><small>'+def.desc+'</small><div class="task-progress"><i style="width:'+pct+'%"></i></div><small class="task-count">'+(task.done?'Completed':task.progress+' / '+def.target)+'</small></article>';
+ });
+ html+='</div><p class="modal-footer">Complete a goal to earn bonus rewards. More tasks appear as you finish them.</p>';
  openModal(html);
 }
 function openUpgrades(){
@@ -268,6 +286,7 @@ function loadGame(){
   state.boatX=Math.max(.16,Math.min(.84,Number(state.boatX)||.5));
   state.boatY=Math.max(.25,Math.min(.79,Number(state.boatY)||.62));
   state.autoUnlocked=true;state.autoMode=true;
+  initProgression();
   const away=Math.max(0,Math.min(8*60*60*1000,Date.now()-(saved.lastSaved||Date.now())));
   if(state.autoUnlocked&&state.autoMode&&away>45000){
    const catches=Math.min(180,Math.floor(away/65000));
@@ -506,6 +525,7 @@ function wire(){
  $('autoBtn').addEventListener('click',()=>buyUpgrade('auto'));
  $('upgradeBtn').addEventListener('click',openUpgrades);
  $('bookBtn').addEventListener('click',openBook);
+ $('tasksBtn').addEventListener('click',openTasks);
  $('mapBtn').addEventListener('click',openMap);
  $('musicBtn').addEventListener('click',()=>{if(audioOn)stopMusic();else startMusic()});
  const movementButtons=document.querySelectorAll('[data-move]');
@@ -529,7 +549,7 @@ function wire(){
  setInterval(()=>saveGame(false),20000);
 }
 function boot(){
- loadGame();resize();wire();updateStats();
+ loadGame();initProgression();resize();wire();updateStats();
  if(state.autoMode)nextAutoAt=Date.now()+1200;
  setStatus(state.totalCaught?'Welcome back. The water kept your place.':'A soft breeze, a quiet lake, and nowhere else to be.');
  if(state.totalCaught===0)showToast('Welcome to Stillwater. Your first cast is waiting. 🌿');
@@ -537,17 +557,20 @@ function boot(){
 }
 if(new URLSearchParams(location.search).get('qa')==='1'){
  window.__STILLWATER_QA__={
-  state:()=>({coins:state.coins,level:state.level,xp:state.xp,rodLevel:state.rodLevel,lureLevel:state.lureLevel,autoUnlocked:state.autoUnlocked,autoMode:state.autoMode,spot:state.spot,boatX:state.boatX,boatY:state.boatY,totalCaught:state.totalCaught,caught:{...state.caught},castState,audioOn}),
+  state:()=>({coins:state.coins,level:state.level,xp:state.xp,rodLevel:state.rodLevel,lureLevel:state.lureLevel,autoUnlocked:state.autoUnlocked,autoMode:state.autoMode,spot:state.spot,boatX:state.boatX,boatY:state.boatY,totalCaught:state.totalCaught,caught:{...state.caught},fishMastery:{...state.fishMastery},tasks:JSON.parse(JSON.stringify(state.tasks)),creaturesUnlocked:[...state.creaturesUnlocked],castState,audioOn}),
   forceBite:()=>{castState='bite';biteDeadline=Date.now()+5000;autoBiteAt=Date.now()+950;updateStats()},
   catchFish,
   setIdle:()=>{castState='idle';autoBiteAt=0;updateStats()},
   setCoins:n=>{state.coins=n;updateStats()},
   setLevel:n=>{state.level=n;updateStats()},
   addXP,
+  progressTasks,
+  checkCreatureUnlocks,
 
   buyRod:()=>buyUpgrade('rod'),
   buyAuto:()=>buyUpgrade('auto'),
   openBook,
+  openTasks,
   openMap,
   save:()=>saveGame(false),
   chooseSpot:id=>{state.spot=id;updateStats()},
