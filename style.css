@@ -134,3 +134,20 @@ button:focus-visible{outline:3px solid #d88e71;outline-offset:3px}
 .steer-middle{display:flex;align-items:center;gap:6px}.steer-middle span{font-size:18px;opacity:.8;width:23px;text-align:center}
 @media(max-width:740px){.boat-controls{left:10px;bottom:154px;padding:7px 8px;gap:4px;border-radius:16px}.boat-controls button{width:31px;height:28px;border-radius:9px}.boat-controls .steer-label{font-size:7px}}
 @media(max-width:380px){.boat-controls{bottom:151px;left:7px;transform:scale(.92);transform-origin:bottom left}}
+
+/* Tasks, fish mastery, and creature collection progression. */
+.task-list{display:grid;gap:10px;margin-top:15px}
+.task-card{padding:13px 15px;border-radius:16px;background:linear-gradient(145deg,#f8ffff,#eaf5ee);border:1px solid #d9efea;text-align:left}
+.task-card.task-done{background:#f3f7e9;border-color:#cde5c9}
+.task-top{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.task-top b{color:#286783;font:800 12px 'Quicksand',sans-serif}
+.task-top span{font-size:9px;color:#71917f;font-weight:800;white-space:nowrap}
+.task-card small{display:block;color:#71969a;font-size:10px;margin-top:6px}
+.task-progress{height:7px;background:#dcebe6;border-radius:99px;overflow:hidden;margin-top:10px}
+.task-progress i{display:block;height:100%;background:linear-gradient(90deg,#4dc9c4,#ffcf66);border-radius:99px}
+.task-count{text-align:right!important;font-weight:800}
+.fish-level{display:block;margin-top:5px;color:#258fa0;font-size:9px;font-weight:900;letter-spacing:.4px}
+.collection-heading{margin:23px 0 5px;color:#286783;font:800 15px 'Quicksand',sans-serif}
+.creature-card .emoji{font-size:34px}
+#tasksBtn i{display:inline-grid;place-items:center;min-width:16px;height:16px;margin-left:2px;padding:0 4px;border-radius:99px;background:#ffcf66;color:#6b6a45;font-size:9px;font-style:normal}
+@media(max-width:740px){.side-actions{max-width:calc(100vw - 16px);flex-wrap:wrap;justify-content:flex-end}.task-top{align-items:flex-start;flex-direction:column;gap:3px}}

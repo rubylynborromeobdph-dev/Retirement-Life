@@ -18,6 +18,8 @@ try {
   let state=await page.evaluate(()=>window.__STILLWATER_QA__.state());
   assert.equal(state.coins,120,'new game starts with 120 coins');
   assert.equal(state.totalCaught,0,'new game starts with an empty fish book');
+  assert.equal(state.tasks.length,3,'new game starts with three starter tasks');
+  assert.equal(state.creaturesUnlocked.length,0,'sea creatures unlock through progression');
 
   assert.equal(state.autoMode,true,'new game starts automatic fishing immediately');
   await page.waitForTimeout(180);
@@ -43,11 +45,17 @@ try {
   state=await page.evaluate(()=>window.__STILLWATER_QA__.state());
   assert.ok(state.coins>120,'a successful catch earns coins');
   assert.equal(Object.values(state.caught).reduce((a,b)=>a+b,0),1,'a catch is added to the fish book');
+  assert.equal(Object.keys(state.fishMastery).length,1,'caught species gain individual mastery progress');
+  assert.ok(Object.values(state.fishMastery)[0].xp>0,'caught species earn fish experience');
+  await page.locator('#tasksBtn').click();
+  assert.match(await page.locator('#modalContent').innerText(),/Tasks & little goals/);
+  assert.match(await page.locator('#modalContent').innerText(),/XP/);
+  await page.locator('.close-button').click();
   assert.equal(await page.locator('.catch-alert .catch-rarity').count(),1,'a catch displays its rarity reveal');
   assert.equal(await page.locator('.catch-alert .new-discovery').count(),1,'a first catch celebrates the new collection discovery');
 
   await page.locator('#bookBtn').click();
-  assert.match(await page.locator('#modalContent').innerText(),/Little fish book/);
+  assert.match(await page.locator('#modalContent').innerText(),/Fish & creature book/);
   assert.match(await page.locator('#modalContent').innerText(),/discovered/);
   await page.locator('.close-button').click();
 
@@ -71,12 +79,13 @@ try {
   assert.equal(state.autoMode,true,'automatic casting can be resumed');
 
   await page.locator('#autoBtn').click();
-  await page.evaluate(()=>{window.__STILLWATER_QA__.setIdle();window.__STILLWATER_QA__.setLevel(6)});
+  await page.evaluate(()=>{const q=window.__STILLWATER_QA__;q.setIdle();q.setLevel(6);q.setTotalCaught(20);q.checkCreatureUnlocks(false);q.setTotalCaught(2)});
   await page.locator('#mapBtn').click();
   assert.match(await page.locator('#modalContent').innerText(),/Seaglass Cove/);
   await page.locator('[data-spot="coral"]').click();
   state=await page.evaluate(()=>window.__STILLWATER_QA__.state());
   assert.equal(state.spot,'coral','unlocked fishing places can be visited');
+  assert.ok(state.creaturesUnlocked.includes('crab'),'sea creatures unlock after meeting level and catch milestones');
 
   await page.evaluate(()=>window.__STILLWATER_QA__.save());
   const saved=await page.evaluate(()=>JSON.parse(localStorage.getItem('stillwater-save-v1')));
@@ -90,6 +99,9 @@ try {
   assert.equal(state.totalCaught,2,'fish discoveries survive refresh');
   assert.equal(state.spot,'coral','the selected location survives refresh');
   assert.ok(state.boatX>.5&&state.boatY>.62,'the boat position survives refresh');
+  assert.ok(Object.keys(state.fishMastery).length>0,'fish mastery survives refresh');
+  assert.equal(state.tasks.length,3,'task progress survives refresh');
+  assert.ok(state.creaturesUnlocked.includes('crab'),'creature discoveries survive refresh');
 
   await page.locator('#musicBtn').click();
   state=await page.evaluate(()=>window.__STILLWATER_QA__.state());
@@ -107,11 +119,13 @@ try {
   await page.evaluate(()=>window.__STILLWATER_QA__.reset());
   state=await page.evaluate(()=>window.__STILLWATER_QA__.state());
   assert.equal(state.totalCaught,0,'reset clears fish discoveries');
+  assert.equal(state.tasks.length,3,'reset restores starter tasks');
+  assert.equal(state.creaturesUnlocked.length,0,'reset clears creature unlocks');
   assert.equal(state.coins,120,'reset restores the starter balance');
 
   assert.ok(requests.every(url=>url.startsWith('http://127.0.0.1:4173/')),'the game has no external runtime asset requests');
   assert.deepEqual(errors,[],'there are no browser page or console errors');
-  console.log('PASS: 2D canvas, free boat movement, saved boat position, automatic casting and reeling without tapping, fish collection, rod upgrades, auto fishing, location unlock, save/load, cheerful music toggle, mobile layout, reset, no external runtime dependencies, no console errors.');
+  console.log('PASS: 2D canvas, free boat movement, saved boat position, automatic fishing, fish collection and mastery levels, task rewards, sea creature unlocks, rod upgrades, location unlock, save/load, music toggle, mobile layout, reset, no external runtime dependencies, no console errors.');
 } finally {
   await browser.close();
 }

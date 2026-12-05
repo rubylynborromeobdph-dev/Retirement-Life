@@ -6,8 +6,8 @@ A quiet, browser-based 2D fishing getaway. The player visits gentle lakes and co
 ## Design pillars
 - **Relax:** soft colours, gentle movement, bright major-key plucked melodies, no pressured timers or energy gates.
 - **Discover:** every waterway holds a distinct set of fish, sizes, and rarity levels.
-- **Progress:** rods and lures become more capable; new fishing places open as the player grows.
-- **Collect:** the fish book tracks discoveries, catch counts, rarity, and personal size records.
+- **Progress:** rods and lures become more capable; fish species gain individual mastery levels; tasks reward bonus XP and coins; new fishing places open every five player levels.
+- **Collect:** the fish book tracks fish mastery, discoveries, catch counts, rarity, personal size records, and unlockable sea creatures.
 - **Belong:** small background anglers and environmental life make each place feel inhabited without demanding social interaction.
 
 ## Visual direction
@@ -20,7 +20,7 @@ Original, low-volume, cheerful major-key melodies with plucked, bell-like notes 
 1. Cast the line.
 2. Wait for a subtle float movement and bite cue.
 3. Reel in while the bite window is open.
-4. Add the fish to the collection and earn coins and experience.
+4. Add the fish to the collection, train that species, complete tasks, and earn coins and experience.
 5. Improve the rod and lure to improve bite time and odds of rare catches.
 6. Unlock other waterways and discover their local fish.
 7. Unlock optional hands-free fishing for a calmer idle play style.
@@ -39,6 +39,8 @@ Fish have a species, location, rarity, coin value, and size range. The fish book
 
 Rarity levels: Common, Rare, Epic, and Legendary.
 
+Each species gains 30 mastery XP per catch and levels independently. Tasks include species-specific catches, catch totals, new discoveries, and rare catches. Completing a task grants bonus coins and player XP. Individual sea creatures unlock at level and catch-count milestones between island unlocks.
+
 ## Platform and technical scope
 The game is a static web page built with HTML, CSS, JavaScript, Canvas 2D, and Web Audio. It is intended to run on desktop and mobile browsers and deploy through GitHub Pages. No native app installation is required.
 
@@ -48,7 +50,9 @@ The first build stores progress in browser local storage. Visible background ang
 - Responsive 2D scene
 - Free boat steering across the water with keyboard and touch controls; boat position is saved
 - Fishing cast/bite/reel loop
-- Fish rarity, sizes, and collection book
+- Fish rarity, sizes, species mastery, and collection book
+- Task board with bonus coin and XP rewards
+- Unlockable sea creature collection with level and catch milestones
 - Rod and lure upgrades
 - Three unlockable fishing locations
 - Optional auto fishing and capped offline earnings
