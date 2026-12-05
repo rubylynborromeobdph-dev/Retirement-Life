@@ -127,24 +127,52 @@ import * as THREE from './vendor/three.module.js';
 
   function buildBoat(shirt,hat,isPlayer){
     const g=new THREE.Group();scene.add(g);
-    const wood=mat(isPlayer?'#8a5839':'#805a43',.42),trim=mat('#c89a62',.5),inside=mat('#e9d4a5',.68);
+    const wood=mat(isPlayer?'#9b6748':'#805a43',.42),trim=mat('#f1c98a',.5),inside=mat('#f5e4c2',.68);
     const hullShape=new THREE.Shape();hullShape.moveTo(0,-2.2);hullShape.bezierCurveTo(1.2,-1.8,1.55,-.5,1.25,1.1);hullShape.quadraticCurveTo(.8,2.05,0,2.35);hullShape.quadraticCurveTo(-.8,2.05,-1.25,1.1);hullShape.bezierCurveTo(-1.55,-.5,-1.2,-1.8,0,-2.2);
-    const hullGeo=new THREE.ExtrudeGeometry(hullShape,{depth:.58,bevelEnabled:true,bevelSegments:3,steps:1,bevelSize:.12,bevelThickness:.1});
+    const hullGeo=new THREE.ExtrudeGeometry(hullShape,{depth:.58,bevelEnabled:true,bevelSegments:4,steps:1,bevelSize:.14,bevelThickness:.12});
     hullGeo.rotateX(-Math.PI/2);hullGeo.translate(0,.05,0);
-    const hull=makeMesh(hullGeo,wood,g);hull.position.y=-.05;
+    makeMesh(hullGeo,wood,g);
     const floor=makeMesh(new THREE.BoxGeometry(1.75,.12,2.8),inside,g);floor.position.set(0,.42,.05);
     for(let i=0;i<5;i++){const plank=makeMesh(new THREE.BoxGeometry(1.55,.025,.36),trim,g);plank.position.set(0,.49,-.8+i*.42);}
     const seat=makeMesh(new THREE.BoxGeometry(1.35,.18,.34),wood,g);seat.position.set(0,.7,.3);
-    const body=sphere(g,shirt,[.42,.58,.34],[0,1.12,-.02],.82);
-    const head=sphere(g,'#f0c4a3',[.31,.34,.3],[0,1.76,-.34],.86);
-    sphere(g,'#76523f',[.32,.17,.31],[0,1.98,-.34],.9);
-    sphere(g,'#fff8e9',[.055,.065,.035],[-.11,1.79,-.605],.45);sphere(g,'#fff8e9',[.055,.065,.035],[.11,1.79,-.605],.45);
-    sphere(g,'#4b5148',[.026,.035,.02],[-.11,1.79,-.636],.35);sphere(g,'#4b5148',[.026,.035,.02],[.11,1.79,-.636],.35);
-    const cap=sphere(g,hat,[.38,.13,.4],[0,2.02,-.38]);
-    const brim=makeMesh(new THREE.CylinderGeometry(.35,.35,.065,32),mat(hat),g);brim.position.set(0,1.9,-.42);
-    const rodStart=V(.32,1.55,-.05),rodEnd=V(.78,3.5,-1.35);
+    // Tiny body, oversized head and expressive eyes create a clear chibi silhouette.
+    sphere(g,shirt,[.34,.43,.3],[0,1.08,-.02],.82);
+    sphere(g,'#f4c9ad',[.49,.48,.43],[0,1.72,-.34],.86);
+    // Hair peeks out beneath the fisher cap, with soft side locks.
+    sphere(g,'#76503e',[.49,.22,.43],[0,2.02,-.32],.9);
+    sphere(g,'#76503e',[.14,.29,.18],[-.39,1.82,-.31],.9);
+    sphere(g,'#76503e',[.14,.29,.18],[.39,1.82,-.31],.9);
+    // Big glossy eyes with warm irises and bright catchlights.
+    for(const x of [-.18,.18]){
+      sphere(g,'#fffdf7',[.105,.145,.055],[x,1.76,-.735],.28);
+      sphere(g,'#594238',[.067,.105,.035],[x,1.755,-.781],.22);
+      sphere(g,'#211d26',[.043,.078,.024],[x,1.755,-.806],.18);
+      sphere(g,'#ffffff',[.027,.032,.018],[x-.018,1.80,-.829],.15);
+      sphere(g,'#ffffff',[.012,.014,.01],[x+.027,1.73,-.829],.15);
+      // Three fine upper lashes on each eye.
+      for(let k=0;k<3;k++){
+        const xx=x+(k-1)*.052;
+        rodBetween(g,V(xx,1.88,-.75),V(xx+(k-1)*.025,1.94-Math.abs(k-1)*.012,-.755),.012,'#49343a');
+      }
+      sphere(g,'#ef9d9b',[.09,.045,.018],[x*1.55,1.60,-.715],.7);
+    }
+    // Tiny nose and a soft curved smile.
+    sphere(g,'#d88d7c',[.025,.022,.018],[0,1.665,-.77],.6);
+    const smileCurve=new THREE.QuadraticBezierCurve3(V(-.065,1.61,-.765),V(0,1.575,-.79),V(.065,1.61,-.765));
+    makeMesh(new THREE.TubeGeometry(smileCurve,12,.009,6,false),mat('#a65d60'),g);
+    // Cute layered fishing outfit: collar, bib and little buttons.
+    sphere(g,'#fff1dc',[.13,.09,.035],[-.105,1.39,-.29],.7).rotation.z=-.35;
+    sphere(g,'#fff1dc',[.13,.09,.035],[.105,1.39,-.29],.7).rotation.z=.35;
+    sphere(g,hat,[.15,.13,.035],[0,1.38,-.34],.65);
+    sphere(g,'#f7e4bd',[.035,.035,.02],[0,1.18,-.33],.5);
+    sphere(g,'#f7e4bd',[.035,.035,.02],[0,1.08,-.32],.5);
+    // Rounded fisher cap with a little front badge.
+    sphere(g,hat,[.48,.17,.44],[0,2.055,-.35],.72);
+    const brim=makeMesh(new THREE.SphereGeometry(1,24,16),mat(hat),g);brim.scale.set(.42,.055,.22);brim.position.set(0,1.99,-.59);
+    sphere(g,'#fff1dc',[.075,.055,.025],[0,2.07,-.78],.5);
+    const rodStart=V(.3,1.42,-.05),rodEnd=V(.78,3.5,-1.35);
     rodBetween(g,rodStart,rodEnd,.045,'#5c4735');
-    const reel=cylinder(g,'#b8a17a',.11,.11,.12,[.27,1.45,-.05],12);reel.rotation.z=Math.PI/2;
+    const reel=cylinder(g,'#d9b878',.11,.11,.12,[.27,1.35,-.05],12);reel.rotation.z=Math.PI/2;
     g.userData={isPlayer,shirt,hat,rodEnd};
     return g;
   }
