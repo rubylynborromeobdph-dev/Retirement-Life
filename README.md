@@ -9,7 +9,7 @@
 Take a quiet seat by the water, cast a line, and see what swims by. The game focuses on gentle progression rather than timers or pressure.
 
 - An illustrated 2D lake scene drawn with the browser's Canvas API.
-- Moving water, clouds, drifting fish, bubbles, shoreline plants, a little jetty, and nearby NPC anglers.
+- Moving water, clouds, drifting fish, bubbles, shoreline plants, a wooden fishing boat with a seated angler, and nearby NPCs drifting in their own boats.
 - Fully automatic fishing: the fisher casts, waits for a bite, reels in, and casts again without any tapping.
 - One simple pause/resume control for the automatic fishing loop. A fish already on the line is always reeled in automatically.
 - A fish book that records every species discovered and the largest specimen caught.
@@ -33,7 +33,7 @@ Take a quiet seat by the water, cast a line, and see what swims by. The game foc
 | Improve gear | **Improve gear** |
 | Music | Toggle **Music on/off** |
 
-The game handles casting and reeling for you. There are no energy bars, forced ads, or real-money purchases.
+The fisher sits in a gently bobbing boat and handles casting and reeling for you. There are no energy bars, forced ads, or real-money purchases.
 
 ## Browser technology
 

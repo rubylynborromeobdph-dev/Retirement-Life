@@ -163,10 +163,9 @@ function openUpgrades(){
  const html='<h2>🪄 A little better gear</h2><p>Small upgrades make each cast feel a little more promising. Nothing needs rushing.</p><div class="modal-grid">'+
  '<article class="upgrade-card"><span class="emoji">🎣</span><b>Fishing rod · Lv. '+state.rodLevel+'</b><small>Shorter wait for a bite and a better chance at special fish.</small><button class="game-button" id="buyRod">Improve · '+rodCost+' 🪙</button></article>'+
  '<article class="upgrade-card"><span class="emoji">🪶</span><b>Lucky lure · Lv. '+state.lureLevel+'</b><small>Attract unusual fish and add a little sparkle to your line.</small><button class="game-button" id="buyLure">Improve · '+lureCost+' 🪙</button></article>'+
- '<article class="upgrade-card"><span class="emoji">🛶</span><b>Little fishing helper</b><small>'+(state.autoUnlocked?'Your helper is '+(state.autoMode?'fishing':'resting')+'.':'Unlock hands-free fishing after rod level 3. Your catches continue while you relax.')+'</small><button class="game-button alt" id="buyAuto">'+(state.autoUnlocked?(state.autoMode?'Pause auto fishing':'Start auto fishing'):'Unlock · 650 🪙')+'</button></article>'+
  '</div><p class="modal-footer">Current balance: '+state.coins.toLocaleString()+' coins. Upgrades are saved in this browser.</p>';
  openModal(html);
- $('buyRod').onclick=()=>buyUpgrade('rod');$('buyLure').onclick=()=>buyUpgrade('lure');$('buyAuto').onclick=()=>buyUpgrade('auto');
+ $('buyRod').onclick=()=>buyUpgrade('rod');$('buyLure').onclick=()=>buyUpgrade('lure');
 }
 function openMap(){
  let html='<h2>⌖ Quiet places to fish</h2><p>Every place has its own fish and its own kind of quiet. New places open as you grow.</p><div class="modal-grid">';
@@ -311,38 +310,45 @@ function drawWorld(now,dt){
   ctx.fillStyle='#6f9e7e';ctx.beginPath();ctx.ellipse(x,y,15,7,-.1,0,Math.PI*2);ctx.fill();
   if(i===1||i===4){ctx.fillStyle='#f6d6cf';for(let p=0;p<5;p++){const a=p*Math.PI*2/5;ctx.beginPath();ctx.arc(x+Math.cos(a)*5,y-4+Math.sin(a)*4,3,0,Math.PI*2);ctx.fill()}}
  }
- // The wooden jetty.
- const dockX=w*.5,dockTop=waterY+38,dockBottom=h*.86;
- ctx.fillStyle='#8c6f58';ctx.beginPath();ctx.moveTo(dockX-w*.09,dockTop);ctx.lineTo(dockX+w*.09,dockTop);ctx.lineTo(dockX+w*.19,dockBottom);ctx.lineTo(dockX-w*.2,dockBottom);ctx.closePath();ctx.fill();
- ctx.strokeStyle='#d1a982';ctx.lineWidth=4;
- for(let i=0;i<8;i++){const t=i/7,y=dockTop+(dockBottom-dockTop)*t,x1=dockX-w*.09-(w*.11*t),x2=dockX+w*.09+(w*.1*t);ctx.beginPath();ctx.moveTo(x1,y);ctx.lineTo(x2,y);ctx.stroke()}
- ctx.strokeStyle='#6d5748';ctx.lineWidth=4;ctx.beginPath();ctx.moveTo(dockX-w*.09,dockTop);ctx.lineTo(dockX-w*.2,dockBottom);ctx.moveTo(dockX+w*.09,dockTop);ctx.lineTo(dockX+w*.19,dockBottom);ctx.stroke();
- // Nearby anglers, quietly minding their own lines.
+ // Nearby anglers drift in little boats of their own.
  anglers.forEach((a,i)=>{
-  const x=a.x*w,y=waterY+4+Math.sin(now*.001+a.phase)*2;
-  ctx.fillStyle=a.shirt;roundedRect(x-8,y-24,16,23,6,a.shirt);
-  ctx.fillStyle='#d8a782';ctx.beginPath();ctx.arc(x,y-32,8,0,Math.PI*2);ctx.fill();
-  ctx.fillStyle=a.hat;ctx.beginPath();ctx.ellipse(x,y-38,12,4,0,0,Math.PI*2);ctx.fill();
-  ctx.strokeStyle='#795c4d';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(x+5,y-18);ctx.lineTo(x+24,y-48);ctx.stroke();
+  const x=a.x*w,y=waterY+92+i*30+Math.sin(now*.001+a.phase)*3,sw=58,sh=24;
+  ctx.fillStyle='#294f4b33';ctx.beginPath();ctx.ellipse(x,y+10,sw*.58,7,0,0,Math.PI*2);ctx.fill();
+  ctx.fillStyle=i?'#829f9b':'#c99b76';ctx.beginPath();ctx.moveTo(x-sw/2,y);ctx.quadraticCurveTo(x-sw*.42,y+sh,x,y+sh);ctx.quadraticCurveTo(x+sw*.42,y+sh,x+sw/2,y);ctx.quadraticCurveTo(x,y+5,x-sw/2,y);ctx.fill();
+  ctx.strokeStyle='#f3d9b3';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(x-sw*.4,y+3);ctx.quadraticCurveTo(x,y+sh+1,x+sw*.4,y+3);ctx.stroke();
+  ctx.fillStyle=a.shirt;roundedRect(x-6,y-22,12,20,5,a.shirt);
+  ctx.fillStyle='#d8a782';ctx.beginPath();ctx.arc(x,y-28,7,0,Math.PI*2);ctx.fill();
+  ctx.fillStyle=a.hat;ctx.beginPath();ctx.ellipse(x,y-34,11,3.5,0,0,Math.PI*2);ctx.fill();
+  ctx.strokeStyle='#795c4d';ctx.lineWidth=1.8;ctx.beginPath();ctx.moveTo(x+5,y-17);ctx.lineTo(x+23,y-42);ctx.stroke();
  });
- // Little fisher on the jetty.
- const px=dockX-w*.045,py=dockTop+27+Math.sin(now*.0014)*2;
- ctx.fillStyle='#d88e78';ctx.beginPath();ctx.arc(px,py-27,12,0,Math.PI*2);ctx.fill();
- ctx.fillStyle='#4b5a54';ctx.beginPath();ctx.arc(px,py-31,12,Math.PI,Math.PI*2);ctx.fill();
- ctx.fillStyle='#e8c98f';ctx.beginPath();ctx.ellipse(px,py-40,16,4,0,0,Math.PI*2);ctx.fill();
- ctx.fillStyle='#78a99c';roundedRect(px-13,py-14,26,30,8,'#78a99c');
- ctx.fillStyle='#f4e4c7';roundedRect(px-17,py+12,14,9,4,'#f4e4c7');roundedRect(px+3,py+12,14,9,4,'#f4e4c7');
- // Fishing rod, line and float.
- const rodX=px+12,rodY=py-4,floatX=dockX+w*.17,floatY=waterY+92+Math.sin(now*.003)*3;
- ctx.strokeStyle='#785c42';ctx.lineWidth=3;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(rodX,rodY);ctx.quadraticCurveTo(rodX+40,rodY-30,rodX+72,rodY-63);ctx.stroke();
- if(castState!=='idle'){
-  ctx.strokeStyle='#eaf6e3cc';ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(rodX+72,rodY-63);ctx.quadraticCurveTo(floatX-18,waterY+28,floatX,floatY);ctx.stroke();
-  ctx.fillStyle='#f1ece0';ctx.beginPath();ctx.ellipse(floatX,floatY,5,8,0,0,Math.PI*2);ctx.fill();
-  ctx.fillStyle='#e58f78';ctx.beginPath();ctx.ellipse(floatX,floatY-5,5,4,0,Math.PI,Math.PI*2);ctx.fill();
-  if(castState==='bite'){ctx.strokeStyle='#fff5d9';ctx.lineWidth=2;ctx.beginPath();ctx.ellipse(floatX,floatY+9,16+Math.sin(now*.02)*3,5,0,0,Math.PI*2);ctx.stroke()}
- }else{
-  ctx.strokeStyle='#eaf6e3aa';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(rodX+72,rodY-63);ctx.lineTo(rodX+80,waterY+15);ctx.stroke();
- }
+ // Your little fishing boat, gently bobbing on the lake.
+ const boatX=w*.5,boatY=waterY+h*.285+Math.sin(now*.00135)*3,boatW=Math.min(270,w*.66),boatH=boatW*.34;
+ const bob=Math.sin(now*.00135)*2;
+ ctx.fillStyle='#244d4a38';ctx.beginPath();ctx.ellipse(boatX,boatY+boatH*.65,boatW*.48,boatH*.16,0,0,Math.PI*2);ctx.fill();
+ ctx.fillStyle='#9c7657';ctx.beginPath();ctx.moveTo(boatX-boatW*.52,boatY-boatH*.08);ctx.quadraticCurveTo(boatX-boatW*.48,boatY+boatH*.55,boatX,boatY+boatH*.62);ctx.quadraticCurveTo(boatX+boatW*.48,boatY+boatH*.55,boatX+boatW*.52,boatY-boatH*.08);ctx.quadraticCurveTo(boatX,boatY+boatH*.08,boatX-boatW*.52,boatY-boatH*.08);ctx.closePath();ctx.fill();
+ ctx.strokeStyle='#e0bd91';ctx.lineWidth=4;ctx.beginPath();ctx.moveTo(boatX-boatW*.51,boatY-boatH*.07);ctx.quadraticCurveTo(boatX,boatY+boatH*.2,boatX+boatW*.51,boatY-boatH*.07);ctx.stroke();
+ ctx.strokeStyle='#795b46';ctx.lineWidth=2;
+ for(let i=-2;i<=2;i++){ctx.beginPath();ctx.moveTo(boatX+i*boatW*.15,boatY+boatH*.12);ctx.lineTo(boatX+i*boatW*.12,boatY+boatH*.48);ctx.stroke()}
+ ctx.fillStyle='#e8d5b4';roundedRect(boatX-boatW*.3,boatY-boatH*.1,boatW*.6,boatH*.2,7,'#e8d5b4');
+ ctx.fillStyle='#d48f79';roundedRect(boatX+boatW*.27,boatY+boatH*.02,boatW*.12,boatH*.23,6,'#d48f79');
+ // Seated fisher: bent legs, cozy sweater, face and straw hat.
+ const px=boatX-boatW*.075,py=boatY-boatH*.13+bob;
+ ctx.strokeStyle='#f0dfc7';ctx.lineWidth=Math.max(7,boatW*.045);ctx.lineCap='round';
+ ctx.beginPath();ctx.moveTo(px-boatW*.025,py+boatH*.24);ctx.quadraticCurveTo(px-boatW*.13,py+boatH*.3,px-boatW*.2,py+boatH*.25);ctx.stroke();
+ ctx.beginPath();ctx.moveTo(px+boatW*.025,py+boatH*.24);ctx.quadraticCurveTo(px+boatW*.13,py+boatH*.3,px+boatW*.2,py+boatH*.25);ctx.stroke();
+ ctx.fillStyle='#78a99c';roundedRect(px-boatW*.105,py-boatH*.12,boatW*.21,boatH*.34,boatW*.055,'#78a99c');
+ ctx.fillStyle='#d88e78';ctx.beginPath();ctx.arc(px,py-boatH*.28,boatW*.075,0,Math.PI*2);ctx.fill();
+ ctx.fillStyle='#4b5a54';ctx.beginPath();ctx.arc(px,py-boatH*.31,boatW*.076,Math.PI,Math.PI*2);ctx.fill();
+ ctx.fillStyle='#e8c98f';ctx.beginPath();ctx.ellipse(px,py-boatH*.38,boatW*.105,boatH*.045,0,0,Math.PI*2);ctx.fill();
+ ctx.fillStyle='#f7e8c9';ctx.beginPath();ctx.ellipse(px,py-boatH*.39,boatW*.055,boatH*.035,0,Math.PI,Math.PI*2);ctx.fill();
+ // Fishing rod, line and bobbing float.
+ const rodX=px+boatW*.085,rodY=py+boatH*.02,floatX=boatX+boatW*.88,floatY=waterY+h*.16+Math.sin(now*.003)*3;
+ ctx.strokeStyle='#785c42';ctx.lineWidth=3;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(rodX,rodY);ctx.quadraticCurveTo(rodX+boatW*.2,rodY-boatH*.6,rodX+boatW*.34,rodY-boatH*1.05);ctx.stroke();
+ const rodTipX=rodX+boatW*.34,rodTipY=rodY-boatH*1.05;
+ ctx.strokeStyle='#eaf6e3cc';ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(rodTipX,rodTipY);ctx.quadraticCurveTo(floatX-boatW*.18,waterY+h*.11,floatX,floatY);ctx.stroke();
+ ctx.fillStyle='#f1ece0';ctx.beginPath();ctx.ellipse(floatX,floatY,5,8,0,0,Math.PI*2);ctx.fill();
+ ctx.fillStyle='#e58f78';ctx.beginPath();ctx.ellipse(floatX,floatY-5,5,4,0,Math.PI,Math.PI*2);ctx.fill();
+ if(castState==='bite'){ctx.strokeStyle='#fff5d9';ctx.lineWidth=2;ctx.beginPath();ctx.ellipse(floatX,floatY+9,16+Math.sin(now*.02)*3,5,0,0,Math.PI*2);ctx.stroke()}
  // Soft foreground grasses frame the scene.
  ctx.fillStyle='#719d7c';for(let i=0;i<18;i++){const x=i*(w/17),base=h;ctx.beginPath();ctx.moveTo(x,base);ctx.quadraticCurveTo(x-9,base-24-(i%4)*9,x+Math.sin(now*.001+i)*4,base-34-(i%4)*9);ctx.quadraticCurveTo(x+9,base-20,x+8,base);ctx.fill()}
 }
@@ -350,7 +356,7 @@ function animate(now){
  const dt=Math.min(.06,(now-lastFrame)/1000);lastFrame=now;
  if(castState==='waiting'&&Date.now()>=biteAt)triggerBite();
  if(castState==='bite'){
-  if(state.autoMode&&Date.now()>=autoBiteAt)catchFish();
+  if(Date.now()>=autoBiteAt)catchFish();
   else if(Date.now()>biteDeadline)missBite();
  }
  if(state.autoMode&&castState==='idle'&&Date.now()>=nextAutoAt)beginCast(true);
@@ -363,7 +369,7 @@ function wire(){
  $('mapBtn').addEventListener('click',openMap);
  $('musicBtn').addEventListener('click',()=>{if(audioOn)stopMusic();else startMusic()});
  $('modal').addEventListener('click',e=>{if(e.target.dataset.close==='modal')closeModal()});
- document.addEventListener('keydown',e=>{if(e.key==='Escape')closeModal();if(e.code==='Space'&&castState==='bite'){e.preventDefault();catchFish()}});
+ document.addEventListener('keydown',e=>{if(e.key==='Escape')closeModal()});
  window.addEventListener('resize',resize);
  document.addEventListener('visibilitychange',()=>{if(document.hidden)saveGame(false)});
  window.addEventListener('beforeunload',()=>saveGame(false));

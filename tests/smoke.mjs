@@ -42,6 +42,10 @@ try {
   await page.locator('#autoBtn').click();
   state=await page.evaluate(()=>window.__STILLWATER_QA__.state());
   assert.equal(state.autoMode,false,'automatic casting can be paused');
+  await page.evaluate(()=>window.__STILLWATER_QA__.forceBite());
+  await page.waitForFunction(()=>window.__STILLWATER_QA__.state().totalCaught===2,{timeout:5000});
+  state=await page.evaluate(()=>window.__STILLWATER_QA__.state());
+  assert.equal(state.autoMode,false,'a hooked fish is reeled in even after pausing new casts');
   await page.locator('#autoBtn').click();
   state=await page.evaluate(()=>window.__STILLWATER_QA__.state());
   assert.equal(state.autoMode,true,'automatic casting can be resumed');
@@ -62,7 +66,7 @@ try {
   await page.waitForFunction(()=>!!window.__STILLWATER_QA__,{timeout:10000});
   state=await page.evaluate(()=>window.__STILLWATER_QA__.state());
   assert.equal(state.rodLevel,3,'rod upgrades survive refresh');
-  assert.equal(state.totalCaught,1,'fish discoveries survive refresh');
+  assert.equal(state.totalCaught,2,'fish discoveries survive refresh');
   assert.equal(state.spot,'coral','the selected location survives refresh');
 
   await page.locator('#musicBtn').click();
