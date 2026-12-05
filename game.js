@@ -58,7 +58,7 @@ const defaultState = () => ({
 let state = defaultState();
 let width = 0,height = 0,dpr = 1,lastFrame = performance.now(),toastTimer=0,alertTimer=0;
 let castState='idle',biteAt=0,biteDeadline=0,nextAutoAt=0,autoBiteAt=0,lastStatus='';
-let castStartedAt=0,castTarget=null,reelStartedAt=0,currentCatch=null;
+let castStartedAt=0,castTarget=null,reelStartedAt=0,currentCatch=null,renderReady=false;
 const movementKeys=new Set();
 let boatHeading=0;
 let musicContext=null,musicMaster=null,effectsMaster=null,musicInterval=null,chordIndex=0,audioOn=false;
@@ -614,6 +614,8 @@ function updateBoat(dt){
  return true;
 }
 function animate(now){
+ if($('world3d')&&!window.__STILLWATER_3D__){requestAnimationFrame(animate);return;}
+ if(!renderReady){renderReady=true;nextAutoAt=Date.now()+(new URLSearchParams(location.search).get('qa')==='1'?60000:1200);}
  const dt=Math.min(.06,(now-lastFrame)/1000);lastFrame=now;
  const moving=updateBoat(dt);
  if(!moving&&state.autoMode&&castState==='idle'&&nextAutoAt===0)nextAutoAt=Date.now()+700;
@@ -690,5 +692,13 @@ if(new URLSearchParams(location.search).get('qa')==='1'){
   reset:()=>{localStorage.removeItem(SAVE_KEY);state=defaultState();initProgression();castState='idle';updateStats()}
  };
 }
+window.__STILLWATER_VIEW__ = {
+ get state(){return {spot:state.spot,boatX:state.boatX,boatY:state.boatY,level:state.level,rodLevel:state.rodLevel,lureLevel:state.lureLevel,totalCaught:state.totalCaught,creaturesUnlocked:[...state.creaturesUnlocked],castState,catchColor:currentCatch?.color||'#e5b66e'};},
+ get heading(){return boatHeading;},
+ get target(){return castTarget?{x:castTarget.x,y:castTarget.y}:null;},
+ get castStartedAt(){return castStartedAt;},
+ get reelStartedAt(){return reelStartedAt;},
+ get boatScreen(){return {x:state.boatX*width,y:state.boatY*height};}
+};
 boot();
 })();

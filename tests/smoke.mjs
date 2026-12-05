@@ -14,7 +14,11 @@ try {
   await page.waitForSelector('#world',{timeout:10000});
   await page.waitForFunction(()=>!!window.__STILLWATER_QA__,{timeout:10000});
   assert.equal(await page.title(),'Stillwater | A Cozy Fishing Getaway');
-  assert.equal(await page.locator('#world').evaluate(c=>c.getContext('2d')!==null),true,'the game renders with a native 2D canvas');
+  assert.equal(await page.locator('#world').evaluate(c=>c.getContext('2d')!==null),true,'the gameplay simulation retains its native 2D canvas');
+  assert.equal(await page.locator('#world3d').count(),1,'the third-person 3D scene canvas is present');
+  await page.waitForFunction(()=>window.__STILLWATER_3D__?.active===true,{timeout:10000});
+  assert.equal(await page.evaluate(()=>window.__STILLWATER_3D__.camera),'third-person','the world uses a third-person camera');
+  assert.equal(await page.evaluate(()=>window.__STILLWATER_3D__.engine),'Three.js','the local Three.js engine initializes');
   let state=await page.evaluate(()=>window.__STILLWATER_QA__.state());
   assert.equal(state.coins,120,'new game starts with 120 coins');
   assert.equal(state.totalCaught,0,'new game starts with an empty fish book');
@@ -48,6 +52,9 @@ try {
   await page.waitForFunction(()=>window.__STILLWATER_QA__.state().totalCaught===1,{timeout:4000});
   state=await page.evaluate(()=>window.__STILLWATER_QA__.state());
   assert.ok(state.coins>120,'a successful catch earns coins');
+  await page.locator('#autoBtn').click();
+  state=await page.evaluate(()=>window.__STILLWATER_QA__.state());
+  assert.equal(state.autoMode,false,'automatic fishing can be paused after the first catch');
   assert.equal(Object.values(state.caught).reduce((a,b)=>a+b,0),1,'a catch is added to the fish book');
   assert.equal(Object.keys(state.fishMastery).length,1,'caught species gain individual mastery progress');
   assert.ok(Object.values(state.fishMastery)[0].xp>0,'caught species earn fish experience');
@@ -57,7 +64,6 @@ try {
   await page.locator('.close-button').click();
   assert.equal(await page.locator('.catch-alert .catch-rarity').count(),1,'a catch displays its rarity reveal');
   assert.equal(await page.locator('.catch-alert .new-discovery').count(),1,'a first catch celebrates the new collection discovery');
-
   await page.locator('#bookBtn').click();
   assert.match(await page.locator('#modalContent').innerText(),/Fish & creature book/);
   assert.match(await page.locator('#modalContent').innerText(),/discovered/);
@@ -71,9 +77,6 @@ try {
   assert.equal(state.rodLevel,3,'rod upgrades increase the rod level');
   assert.equal(state.autoUnlocked,true,'automatic fishing is available from the start');
   assert.equal(await page.locator('#reelBtn').count(),0,'there is no manual reel button');
-  await page.locator('#autoBtn').click();
-  state=await page.evaluate(()=>window.__STILLWATER_QA__.state());
-  assert.equal(state.autoMode,false,'automatic casting can be paused');
   await page.evaluate(()=>window.__STILLWATER_QA__.forceBite());
   await page.waitForFunction(()=>window.__STILLWATER_QA__.state().castState==='reeling',{timeout:3000});
   await page.waitForFunction(()=>window.__STILLWATER_QA__.state().totalCaught===2,{timeout:4000});
