@@ -180,7 +180,7 @@ function beginCast(automatic=false){
  if(castState!=='idle')return;
  castState='casting';castStartedAt=Date.now();currentCatch=null;
  const delay=4300+Math.random()*3600-state.rodLevel*180-state.lureLevel*120;
- castTarget={x:state.boatX*width+Math.min(1.08,width/720)*104,y:state.boatY*height-Math.min(1.08,width/720)*112};
+ castTarget={x:Math.max(24,Math.min(width-24,state.boatX*width+Math.min(1.08,width/720)*104)),y:Math.max(82,Math.min(height-82,state.boatY*height-Math.min(1.08,width/720)*112))};
  biteAt=Date.now()+Math.max(2200,delay)+520;biteDeadline=0;
  setStatus('Casting your line...');updateStats();
 }
