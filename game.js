@@ -431,6 +431,12 @@ function drawWorld(now,dt){
   drawFish(xx,yy,f.scale*23,f.color,f.speed<0,.68);
   if(i%4===0){ctx.strokeStyle='#e8ffff70';ctx.lineWidth=1;ctx.beginPath();ctx.arc(xx,yy+10,5+Math.sin(now*.004+i)*2,0,Math.PI*2);ctx.stroke()}
  });
+ // Newly unlocked sea creatures become visible visitors in the lagoon.
+ const visibleCreatures=creatureCatalog.filter(creature=>state.creaturesUnlocked.includes(creature.id)).slice(0,3);
+ visibleCreatures.forEach((creature,i)=>{
+  const cx=w*(.22+i*.25),cy=h*(.22+(i%2)*.12)+Math.sin(now*.001+i)*5;
+  ctx.save();ctx.globalAlpha=.88;ctx.font='25px serif';ctx.textAlign='center';ctx.fillText(creature.emoji,cx,cy);ctx.restore();
+ });
  // Glowing fishing spots with little fish shadows and bubbles.
  for(let i=0;i<3;i++){
   const x=w*(.23+i*.27),y=h*(.31+(i%2)*.25),r=Math.min(43,w*.065);
