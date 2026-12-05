@@ -393,6 +393,7 @@ if(new URLSearchParams(location.search).get('qa')==='1'){
   addXP,
 
   buyRod:()=>buyUpgrade('rod'),
+  buyAuto:()=>buyUpgrade('auto'),
   openBook,
   openMap,
   save:()=>saveGame(false),
