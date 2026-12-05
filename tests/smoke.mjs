@@ -37,9 +37,8 @@ try {
   });
   state=await page.evaluate(()=>window.__STILLWATER_QA__.state());
   assert.equal(state.rodLevel,3,'rod upgrades increase the rod level');
-  await page.evaluate(()=>window.__STILLWATER_QA__.buyAuto());
-  state=await page.evaluate(()=>window.__STILLWATER_QA__.state());
   assert.equal(state.autoUnlocked,true,'automatic fishing is available from the start');
+  assert.equal(await page.locator('#reelBtn').count(),0,'there is no manual reel button');
   await page.locator('#autoBtn').click();
   state=await page.evaluate(()=>window.__STILLWATER_QA__.state());
   assert.equal(state.autoMode,false,'automatic casting can be paused');
@@ -47,7 +46,8 @@ try {
   state=await page.evaluate(()=>window.__STILLWATER_QA__.state());
   assert.equal(state.autoMode,true,'automatic casting can be resumed');
 
-  await page.evaluate(()=>window.__STILLWATER_QA__.setLevel(6));
+  await page.locator('#autoBtn').click();
+  await page.evaluate(()=>{window.__STILLWATER_QA__.setIdle();window.__STILLWATER_QA__.setLevel(6)});
   await page.locator('#mapBtn').click();
   assert.match(await page.locator('#modalContent').innerText(),/Seaglass Cove/);
   await page.locator('[data-spot="coral"]').click();
