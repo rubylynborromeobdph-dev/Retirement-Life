@@ -160,7 +160,7 @@ import * as THREE from './vendor/three.module.js';
   }
 
   function buildFishingRig(){
-    line=makeMesh(new THREE.BufferGeometry().setFromPoints([V(0,0,0),V(0,0,0)]),new THREE.LineBasicMaterial({color:'#fff8e9',transparent:true,opacity:.92}));
+    line=new THREE.Line(new THREE.BufferGeometry().setFromPoints([V(0,0,0),V(0,0,0)]),new THREE.LineBasicMaterial({color:'#fff8e9',transparent:true,opacity:.92}));
     scene.add(line);
     float=makeMesh(new THREE.SphereGeometry(.12,16,12),new THREE.MeshStandardMaterial({color:'#f28d74',roughness:.32}),scene);float.visible=false;
     const white=mat('#f7e9ce');
