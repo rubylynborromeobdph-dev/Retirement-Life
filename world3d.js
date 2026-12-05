@@ -40,7 +40,7 @@ import * as THREE from './vendor/three.module.js';
     sun.shadow.camera.left=-42;sun.shadow.camera.right=42;sun.shadow.camera.top=42;sun.shadow.camera.bottom=-42;
     sun.shadow.bias=-.00018;scene.add(sun);
 
-    const waterMaterial = new THREE.MeshPhysicalMaterial({color:'#3caeb5',roughness:.24,metalness:.08,clearcoat:.72,clearcoatRoughness:.22});
+    const waterMaterial = new THREE.MeshPhysicalMaterial({color:'#3caeb5',roughness:.24,metalness:.08,clearcoat:.72,clearcoatRoughness:.22,transparent:true,opacity:.82,depthWrite:false});
     waterMaterial.onBeforeCompile = shader => {
       shader.uniforms.uTime = waterUniformTime;
       shader.vertexShader = shader.vertexShader.replace('#include <common>','#include <common>\nuniform float uTime;');
@@ -165,7 +165,7 @@ import * as THREE from './vendor/three.module.js';
     float=makeMesh(new THREE.SphereGeometry(.12,16,12),new THREE.MeshStandardMaterial({color:'#f28d74',roughness:.32}),scene);float.visible=false;
     const white=mat('#f7e9ce');
     hookedFish=new THREE.Group();scene.add(hookedFish);
-    sphere(hookedFish,'#e5b66e',[.34,.18,.62],[0,0,0],.38);
+    hookedFish.userData.body=sphere(hookedFish,'#e5b66e',[.34,.18,.62],[0,0,0],.38);
     const tail=makeMesh(new THREE.ConeGeometry(.19,.35,3),mat('#e5b66e'),hookedFish);tail.position.z=.62;tail.rotation.x=Math.PI/2;
     sphere(hookedFish,'#fff5d8',[.07,.07,.07],[.2,.03,-.23]);
     hookedFish.visible=false;
