@@ -690,5 +690,13 @@ if(new URLSearchParams(location.search).get('qa')==='1'){
   reset:()=>{localStorage.removeItem(SAVE_KEY);state=defaultState();initProgression();castState='idle';updateStats()}
  };
 }
+window.__STILLWATER_VIEW__ = {
+ get state(){return {spot:state.spot,boatX:state.boatX,boatY:state.boatY,level:state.level,rodLevel:state.rodLevel,lureLevel:state.lureLevel,totalCaught:state.totalCaught,creaturesUnlocked:[...state.creaturesUnlocked],castState};},
+ get heading(){return boatHeading;},
+ get target(){return castTarget?{x:castTarget.x,y:castTarget.y}:null;},
+ get castStartedAt(){return castStartedAt;},
+ get reelStartedAt(){return reelStartedAt;},
+ get boatScreen(){return {x:state.boatX*width,y:state.boatY*height};}
+};
 boot();
 })();
