@@ -19,7 +19,9 @@ Take a quiet seat by the water, cast a line, and see what swims by. The game foc
 - Automatic fishing from the first visit, with capped offline catch rewards.
 - Original ambient music generated in the browser with Web Audio. It starts only when the player turns it on.
 - Local save/load in the current browser, including upgrades, location, and discoveries.
-- Third-person camera follows the boat. Drag to look around and scroll to zoom.\n- Keyboard and on-screen controls steer the boat around the lagoon.\n- Responsive layout and touch-friendly controls for phones and tablets.
+- Third-person camera follows the boat. Drag to look around and scroll to zoom.
+- Keyboard and on-screen controls steer the boat around the lagoon.
+- Responsive layout and touch-friendly controls for phones and tablets.
 
 ## Controls
 
@@ -28,7 +30,10 @@ Take a quiet seat by the water, cast a line, and see what swims by. The game foc
 | Fishing | Starts automatically when the game opens |
 | Pause / resume | **Pause fishing** or **Resume fishing** |
 | Reeling | Automatic whenever a fish bites |
-| View discoveries | **Fish book** |\n| Steer boat | **WASD / arrow keys** or on-screen arrows |\n| Look around | **Drag** on the 3D scene |\n| Zoom | **Scroll** |
+| View discoveries | **Fish book** |
+| Steer boat | **WASD / arrow keys** or on-screen arrows |
+| Look around | **Drag** on the 3D scene |
+| Zoom | **Scroll** |
 | Change location | **Places** |
 | Improve gear | **Improve gear** |
 | Music | Toggle **Music on/off** |
@@ -55,7 +60,8 @@ The anglers visible in the first build are ambient NPC characters. Real-time mul
 
 The Playwright smoke suite checks:
 
-- Three.js startup and third-person camera initialization\n- 2D simulation canvas fallback
+- Three.js startup and third-person camera initialization
+- 2D simulation canvas fallback
 - Automatic casting, bite timing, and reeling without manual input
 - Fish book discoveries
 - Rod upgrades and automatic fishing pause/resume
