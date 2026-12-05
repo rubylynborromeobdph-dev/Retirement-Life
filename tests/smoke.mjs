@@ -61,6 +61,9 @@ try {
   await page.locator('.close-button').click();
   assert.equal(await page.locator('.catch-alert .catch-rarity').count(),1,'a catch displays its rarity reveal');
   assert.equal(await page.locator('.catch-alert .new-discovery').count(),1,'a first catch celebrates the new collection discovery');
+  await page.locator('#autoBtn').click();
+  state=await page.evaluate(()=>window.__STILLWATER_QA__.state());
+  assert.equal(state.autoMode,false,'automatic fishing can be paused after the first catch');
 
   await page.locator('#bookBtn').click();
   assert.match(await page.locator('#modalContent').innerText(),/Fish & creature book/);
@@ -75,9 +78,6 @@ try {
   assert.equal(state.rodLevel,3,'rod upgrades increase the rod level');
   assert.equal(state.autoUnlocked,true,'automatic fishing is available from the start');
   assert.equal(await page.locator('#reelBtn').count(),0,'there is no manual reel button');
-  await page.locator('#autoBtn').click();
-  state=await page.evaluate(()=>window.__STILLWATER_QA__.state());
-  assert.equal(state.autoMode,false,'automatic casting can be paused');
   await page.evaluate(()=>window.__STILLWATER_QA__.forceBite());
   await page.waitForFunction(()=>window.__STILLWATER_QA__.state().castState==='reeling',{timeout:3000});
   await page.waitForFunction(()=>window.__STILLWATER_QA__.state().totalCaught===2,{timeout:4000});
