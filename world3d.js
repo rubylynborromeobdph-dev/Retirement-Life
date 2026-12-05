@@ -21,7 +21,7 @@ import * as THREE from './vendor/three.module.js';
 
   try {
     renderer = new THREE.WebGLRenderer({canvas:view,antialias:true,alpha:false,powerPreference:'high-performance'});
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,1.6));
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,1.85));
     renderer.setSize(innerWidth,innerHeight,false);
     renderer.shadowMap.enabled = true;
     renderer.shadowMap.type = THREE.PCFSoftShadowMap;
@@ -30,17 +30,17 @@ import * as THREE from './vendor/three.module.js';
     renderer.toneMappingExposure = 1.12;
     scene = new THREE.Scene();
     scene.background = new THREE.Color('#b9d8d5');
-    scene.fog = new THREE.Fog('#b9d8d5',48,118);
-    camera = new THREE.PerspectiveCamera(48,innerWidth/innerHeight,.1,180);
+    scene.fog = new THREE.Fog('#b9d8d5',62,145);
+    camera = new THREE.PerspectiveCamera(43,innerWidth/innerHeight,.1,220);
     camera.position.set(0,8,13);
 
-    scene.add(new THREE.HemisphereLight('#e7f8ff','#587e65',2.0));
-    const sun = new THREE.DirectionalLight('#fff0d2',3.1);
+    scene.add(new THREE.HemisphereLight('#f2fbff','#78946c',2.25));
+    const sun = new THREE.DirectionalLight('#fff3d9',3.6);
     sun.position.set(-24,34,-18);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);
     sun.shadow.camera.left=-42;sun.shadow.camera.right=42;sun.shadow.camera.top=42;sun.shadow.camera.bottom=-42;
     sun.shadow.bias=-.00018;scene.add(sun);
 
-    const waterMaterial = new THREE.MeshPhysicalMaterial({color:'#3caeb5',roughness:.24,metalness:.08,clearcoat:.72,clearcoatRoughness:.22,transparent:true,opacity:.82,depthWrite:false});
+    const waterMaterial = new THREE.MeshPhysicalMaterial({color:'#48b9bd',roughness:.19,metalness:.025,clearcoat:1,clearcoatRoughness:.12,transparent:false,opacity:1,depthWrite:true});
     waterMaterial.onBeforeCompile = shader => {
       shader.uniforms.uTime = waterUniformTime;
       shader.vertexShader = shader.vertexShader.replace('#include <common>','#include <common>\nuniform float uTime;');
@@ -89,19 +89,20 @@ import * as THREE from './vendor/three.module.js';
   function resize(){if(!renderer)return;camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight,false);}
 
   function buildShore(){
-    const sand=mat('#d8c59b'),grass=mat('#82a979'),grassLight=mat('#9bc18a'),rock=mat('#8e9d91');
+    const sand=mat('#e8d2a7',.92),grass=mat('#83b879',.96),grassLight=mat('#a3ca8c',.95),rock=mat('#9eaa9b',.88);
     const banks=[[-25,-22,12,10],[25,-22,12,10],[-27,21,12,10],[27,21,12,10],[-36,0,7,18],[36,0,7,18]];
     banks.forEach(([x,z,sx,sz],i)=>{
-      const beach=makeMesh(new THREE.SphereGeometry(1,36,20),sand);beach.scale.set(sx,.9,sz);beach.position.set(x,-.12,z);
+      const beach=makeMesh(new THREE.SphereGeometry(1,48,32),sand);beach.scale.set(sx,.9,sz);beach.position.set(x,-.12,z);
       const island=makeMesh(new THREE.SphereGeometry(1,36,20),grass);island.scale.set(sx*.87,.75,sz*.86);island.position.set(x,.26,z);
-      for(let j=0;j<7;j++){const a=j/7*Math.PI*2;const r=.55+Math.random()*.25;const b=makeMesh(new THREE.DodecahedronGeometry(.65+Math.random()*.5,0),rock);b.scale.set(1,.6,.8);b.position.set(x+Math.cos(a)*sx*.72,.12,z+Math.sin(a)*sz*.72);b.rotation.set(Math.random(),Math.random(),Math.random());}
+      for(let j=0;j<7;j++){const a=j/7*Math.PI*2;const r=.55+Math.random()*.25;const b=makeMesh(new THREE.SphereGeometry(.55+Math.random()*.35,20,14),rock);b.scale.set(1,.6,.8);b.position.set(x+Math.cos(a)*sx*.72,.12,z+Math.sin(a)*sz*.72);b.rotation.set(Math.random(),Math.random(),Math.random());}
       if(i%2===0){for(let j=0;j<5;j++)makeTree(x+(Math.random()-.5)*sx*1.2,z+(Math.random()-.5)*sz*1.2,.7+Math.random()*.55);}
     });
   }
 
   function makeTree(x,z,s){
-    const trunk=makeMesh(new THREE.CylinderGeometry(.18*s,.3*s,2.4*s,8),mat('#79583f'));trunk.position.set(x,1.05*s,z);
-    for(let i=0;i<3;i++){const crown=makeMesh(new THREE.IcosahedronGeometry(1.35*s-i*.16,2),mat(i%2?'#67966e':'#7fae7b'));crown.position.set(x+(Math.random()-.5)*.45*s,2.25*s+i*.62*s,z+(Math.random()-.5)*.4*s);crown.scale.set(1,.88,1);}
+    const trunk=makeMesh(new THREE.CylinderGeometry(.22*s,.34*s,2.25*s,16),mat('#8b6246',.9));trunk.position.set(x,1.02*s,z);
+    const greens=['#6fa96e','#7fba78','#91c783','#78b477'];
+    for(let i=0;i<5;i++){const crown=makeMesh(new THREE.SphereGeometry(1,32,24),mat(greens[i%greens.length],.92));crown.position.set(x+(Math.random()-.5)*.8*s,2.05*s+i*.35*s,z+(Math.random()-.5)*.7*s);crown.scale.set((1.05+Math.random()*.18)*s,(.92+Math.random()*.16)*s,(1+Math.random()*.16)*s);}
   }
   function buildDecor(){
     const reedMat=mat('#527f68'),flowerMat=mat('#f2e4c2');
@@ -113,7 +114,7 @@ import * as THREE from './vendor/three.module.js';
       if(i%4===0){const bloom=makeMesh(new THREE.SphereGeometry(.12,8,8),flowerMat);bloom.position.set(x,.85,z);}
     }
     for(let i=0;i<22;i++){
-      const rock=makeMesh(new THREE.DodecahedronGeometry(.55+Math.random()*.55,0),mat(i%2?'#9da99c':'#b4b8a7'));
+      const rock=makeMesh(new THREE.SphereGeometry(.48+Math.random()*.45,24,18),mat(i%2?'#9da99c':'#b4b8a7'));
       const a=Math.random()*Math.PI*2,r=25+Math.random()*10;rock.position.set(Math.cos(a)*r,.05,Math.sin(a)*r);rock.scale.set(1,.55,.85);
     }
     for(let i=0;i<7;i++){
@@ -134,10 +135,13 @@ import * as THREE from './vendor/three.module.js';
     const floor=makeMesh(new THREE.BoxGeometry(1.75,.12,2.8),inside,g);floor.position.set(0,.42,.05);
     for(let i=0;i<5;i++){const plank=makeMesh(new THREE.BoxGeometry(1.55,.025,.36),trim,g);plank.position.set(0,.49,-.8+i*.42);}
     const seat=makeMesh(new THREE.BoxGeometry(1.35,.18,.34),wood,g);seat.position.set(0,.7,.3);
-    const body=sphere(g,shirt,[.43,.55,.4],[0,1.16,-.05]);
-    const head=sphere(g,'#e9b99a',[.32,.32,.32],[0,1.75,-.38]);
-    const cap=sphere(g,hat,[.38,.13,.4],[0,1.98,-.43]);
-    const brim=makeMesh(new THREE.CylinderGeometry(.35,.35,.055,24),mat(hat),g);brim.position.set(0,1.9,-.42);
+    const body=sphere(g,shirt,[.42,.58,.34],[0,1.12,-.02],.82);
+    const head=sphere(g,'#f0c4a3',[.31,.34,.3],[0,1.76,-.34],.86);
+    sphere(g,'#76523f',[.32,.17,.31],[0,1.98,-.34],.9);
+    sphere(g,'#fff8e9',[.055,.065,.035],[-.11,1.79,-.605],.45);sphere(g,'#fff8e9',[.055,.065,.035],[.11,1.79,-.605],.45);
+    sphere(g,'#4b5148',[.026,.035,.02],[-.11,1.79,-.636],.35);sphere(g,'#4b5148',[.026,.035,.02],[.11,1.79,-.636],.35);
+    const cap=sphere(g,hat,[.38,.13,.4],[0,2.02,-.38]);
+    const brim=makeMesh(new THREE.CylinderGeometry(.35,.35,.065,32),mat(hat),g);brim.position.set(0,1.9,-.42);
     const rodStart=V(.32,1.55,-.05),rodEnd=V(.78,3.5,-1.35);
     rodBetween(g,rodStart,rodEnd,.045,'#5c4735');
     const reel=cylinder(g,'#b8a17a',.11,.11,.12,[.27,1.45,-.05],12);reel.rotation.z=Math.PI/2;
@@ -150,8 +154,8 @@ import * as THREE from './vendor/three.module.js';
     for(let i=0;i<24;i++){
       const g=new THREE.Group();scene.add(g);
       const c=palette[i%palette.length];
-      const body=sphere(g,c,[.32,.16,.58],[0,0,0],.38);
-      const tail=makeMesh(new THREE.ConeGeometry(.18,.35,3),mat(c,.5),g);tail.position.z=.55;tail.rotation.x=Math.PI/2;
+      const body=sphere(g,c,[.34,.19,.62],[0,0,0],.32);
+      const tail=makeMesh(new THREE.ConeGeometry(.2,.32,5),mat(c,.5),g);tail.position.z=.55;tail.rotation.x=Math.PI/2;
       const fin=makeMesh(new THREE.ConeGeometry(.12,.32,3),mat('#eaf1dc'),g);fin.position.set(0,.17,-.04);fin.rotation.x=Math.PI;
       g.position.set((Math.random()-.5)*42,-.75,(Math.random()-.5)*38);
       g.userData={speed:(Math.random()-.5)*.8,phase:Math.random()*6.28,home:g.position.clone(),scale:.65+Math.random()*.75};
@@ -166,7 +170,7 @@ import * as THREE from './vendor/three.module.js';
     const white=mat('#f7e9ce');
     hookedFish=new THREE.Group();scene.add(hookedFish);
     hookedFish.userData.body=sphere(hookedFish,'#e5b66e',[.34,.18,.62],[0,0,0],.38);
-    const tail=makeMesh(new THREE.ConeGeometry(.19,.35,3),mat('#e5b66e'),hookedFish);tail.position.z=.62;tail.rotation.x=Math.PI/2;
+    const tail=makeMesh(new THREE.ConeGeometry(.2,.32,5),mat('#e5b66e'),hookedFish);tail.position.z=.62;tail.rotation.x=Math.PI/2;
     sphere(hookedFish,'#fff5d8',[.07,.07,.07],[.2,.03,-.23]);
     hookedFish.visible=false;
     targetRipple=makeMesh(new THREE.TorusGeometry(.55,.035,6,48),new THREE.MeshBasicMaterial({color:'#f7fff1',transparent:true,opacity:.75}),scene);targetRipple.rotation.x=Math.PI/2;targetRipple.visible=false;
@@ -209,7 +213,7 @@ import * as THREE from './vendor/three.module.js';
       const forward=V(Math.sin(boat.rotation.y),0,-Math.cos(boat.rotation.y));
       const right=V(Math.cos(boat.rotation.y),0,Math.sin(boat.rotation.y));
       const follow=boat.position.clone().addScaledVector(forward,-10*cameraZoom).add(V(0,6.4*cameraZoom,0)).addScaledVector(right,2.4);
-      const look=boat.position.clone().addScaledVector(forward,4).add(V(0,1.35,0));
+      const look=boat.position.clone().addScaledVector(forward,3.8).add(V(0,1.05,0));
       const orbit=follow.clone().sub(look).applyAxisAngle(V(0,1,0),cameraYaw);
       camera.position.lerp(look.clone().add(orbit),1-Math.exp(-dt*3.5));
       camera.lookAt(look);
