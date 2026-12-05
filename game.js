@@ -58,6 +58,7 @@ const defaultState = () => ({
 let state = defaultState();
 let width = 0,height = 0,dpr = 1,lastFrame = performance.now(),toastTimer=0,alertTimer=0;
 let castState='idle',biteAt=0,biteDeadline=0,nextAutoAt=0,autoBiteAt=0,lastStatus='';
+let castStartedAt=0,castTarget=null,reelStartedAt=0,currentCatch=null;
 const movementKeys=new Set();
 let boatHeading=0;
 let musicContext=null,musicMaster=null,effectsMaster=null,musicInterval=null,chordIndex=0,audioOn=false;
@@ -177,27 +178,27 @@ function chooseFish(){
 }
 function beginCast(automatic=false){
  if(castState!=='idle')return;
- castState='waiting';const delay=4300+Math.random()*3600-state.rodLevel*180-state.lureLevel*120;
- emitSplash(state.boatX*width+34,state.boatY*height-42,0.8);
- biteAt=Date.now()+Math.max(2200,delay);biteDeadline=0;
- setStatus('Your line is out. Let the lake surprise you.');
- updateStats();
+ castState='casting';castStartedAt=Date.now();currentCatch=null;
+ const delay=4300+Math.random()*3600-state.rodLevel*180-state.lureLevel*120;
+ castTarget={x:state.boatX*width+Math.min(1.08,width/720)*104,y:state.boatY*height-Math.min(1.08,width/720)*112};
+ biteAt=Date.now()+Math.max(2200,delay)+520;biteDeadline=0;
+ setStatus('Casting your line...');updateStats();
 }
 function triggerBite(){
- castState='bite';biteDeadline=Date.now()+3100;setStatus('A little tug! Reeling in your catch automatically. 🐟',true);playChime();
- emitSplash(state.boatX*width+48,state.boatY*height-52,1.5);
- autoBiteAt=Date.now()+950;
- updateStats();
+ castState='bite';biteDeadline=Date.now()+4300;currentCatch=chooseFish();
+ setStatus('Something is nibbling! Look at that splash! 🐟',true);playChime();
+ emitSplash(castTarget?.x||state.boatX*width+104,castTarget?.y||state.boatY*height-112,1.65);
+ autoBiteAt=Date.now()+1650;updateStats();
 }
 function missBite(){
- castState='idle';autoBiteAt=0;setStatus('It slipped away. The water is still full of surprises.');
+ castState='idle';autoBiteAt=0;currentCatch=null;castTarget=null;setStatus('It slipped away. The water is still full of surprises.');
  if(state.autoMode)nextAutoAt=Date.now()+1600;
  showToast('A fish got away. Cast again when you like.');
  updateStats();
 }
 function catchFish(){
- if(castState!=='bite')return;
- const fish=chooseFish(),size=fish.min+Math.random()*(fish.max-fish.min);
+ if(castState!=='reeling'||!currentCatch)return;
+ const fish=currentCatch,size=fish.min+Math.random()*(fish.max-fish.min);
  const key=fish.id,isNew=!state.caught[key];
  emitSplash(state.boatX*width+54,state.boatY*height-58,2.2);
  const sizeBonus=Math.max(0,Math.round(size*2));
@@ -205,7 +206,7 @@ function catchFish(){
  state.coins+=reward;state.caught[key]=(state.caught[key]||0)+1;
  state.largest[key]=Math.max(state.largest[key]||0,size);state.totalCaught++;
  addFishMastery(fish);progressTasks(fish,isNew);
- castState='idle';autoBiteAt=0;addXP(fish.rarity==='legendary'?42:fish.rarity==='epic'?30:fish.rarity==='rare'?20:14);
+ castState='idle';autoBiteAt=0;currentCatch=null;castTarget=null;addXP(fish.rarity==='legendary'?42:fish.rarity==='epic'?30:fish.rarity==='rare'?20:14);
  checkCreatureUnlocks(true);
  showCatch(fish,size,reward,isNew);
  if(isNew)showToast('First '+fish.name+'! A new page in your fish book.');
@@ -336,15 +337,20 @@ function playChord(){
  const chords=[[261.63,329.63,392],[196,246.94,293.66],[174.61,220,261.63],[220,277.18,329.63]];
  const bass=[130.81,98,87.31,110];
  const melodies=[
-  [523.25,659.25,783.99,659.25,783.99,880,783.99,659.25],
-  [587.33,659.25,783.99,987.77,880,783.99,659.25,587.33],
-  [523.25,587.33,698.46,783.99,698.46,659.25,587.33,523.25],
-  [659.25,783.99,880,1046.5,880,783.99,659.25,587.33]
+  [784,659,523,659,784,880,784,659,587,659,784,988,880,784,659,587],
+  [880,784,659,784,880,988,1046,988,880,784,659,784,880,784,659,587],
+  [784,698,587,698,784,880,784,698,659,587,659,784,880,784,698,659],
+  [880,784,659,784,880,988,1175,1046,988,880,784,880,988,880,784,659]
  ];
  const index=chordIndex++%chords.length;
- playTone(bass[index],1.15,.035,'triangle');
- chords[index].forEach((n,i)=>playTone(n,.58,.018,i===0?'sine':'triangle'));
- melodies[index].forEach((note,i)=>setTimeout(()=>{if(audioOn)playTone(note,.23,i%2?.024:.031,'triangle')},i*215));
+ // A brighter little game-loop groove: bouncing bass, offbeat chord chops, and a busy bell-like melody.
+ for(let beat=0;beat<8;beat++){
+  const at=beat*245;
+  setTimeout(()=>{if(audioOn)playTone(bass[index],.22,.052,'triangle')},at);
+  if(beat%2===1)setTimeout(()=>{if(audioOn)chords[index].forEach(n=>playTone(n,.18,.015,'triangle'))},at+105);
+  setTimeout(()=>{if(audioOn)playTone(105+beat%2*25,.075,.018,'sine')},at+12);
+ }
+ melodies[index].forEach((note,i)=>setTimeout(()=>{if(audioOn)playTone(note,.19,i%4===0?.04:.032,'triangle')},i*122));
 }
 function startMusic(){
  if(!ensureAudio())return;
@@ -566,15 +572,29 @@ function drawWorld(now,dt){
  const boatY=state.boatY*h+Math.sin(now*.00125)*3;
  const boatScale=Math.min(1.08,w/720);
  drawBoat(boatX,boatY,boatScale,boatHeading||Math.sin(now*.00055)*.045,'#ef9c70','#f5cf78','You',state.level,true);
- // Rod line and float from the player's boat.
- const lineX=boatX+Math.sin(now*.0007)*w*.025+boatScale*42;
- const lineY=boatY-boatScale*62;
- ctx.strokeStyle='#f2ffffdd';ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(boatX+Math.min(1.08,w/720)*24,boatY-Math.min(1.08,w/720)*46);ctx.quadraticCurveTo(lineX-12,lineY-24,lineX,lineY);ctx.stroke();
- ctx.fillStyle='#f6f1d8';ctx.beginPath();ctx.arc(lineX,lineY,5,0,Math.PI*2);ctx.fill();
- ctx.fillStyle='#f28c72';ctx.beginPath();ctx.arc(lineX,lineY-3,4,Math.PI,Math.PI*2);ctx.fill();
- if(castState==='bite'){
-  ctx.strokeStyle='#fff4b5';ctx.lineWidth=3;ctx.beginPath();ctx.arc(lineX,lineY+5,12+Math.sin(now*.02)*4,0,Math.PI*2);ctx.stroke();
-  for(let i=0;i<7;i++){const a=i*Math.PI*2/7+now*.003;ctx.fillStyle='#fff2ad';ctx.beginPath();ctx.arc(lineX+Math.cos(a)*21,lineY+Math.sin(a)*21,2.5,0,Math.PI*2);ctx.fill()}
+ // The fishing sequence is staged: rod cast, line splash, float bite, fish struggle, then reel-in.
+ const rodX=boatX+boatScale*24,rodY=boatY-boatScale*46;
+ const target=castTarget||{x:boatX+boatScale*104,y:boatY-boatScale*112};
+ const castProgress=castState==='casting'?Math.min(1,(Date.now()-castStartedAt)/520):1;
+ const showLine=['casting','waiting','bite','reeling'].includes(castState);
+ if(showLine){
+  const lineX=castState==='casting'?rodX+(target.x-rodX)*castProgress:target.x+Math.sin(now*.004)*2;
+  const lineY=castState==='casting'?rodY+(target.y-rodY)*castProgress:target.y+(castState==='bite'?Math.sin(now*.025)*5:Math.sin(now*.003)*2);
+  ctx.strokeStyle='#f2ffffdd';ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(rodX,rodY);ctx.quadraticCurveTo((rodX+lineX)/2-8,(rodY+lineY)/2-14,lineX,lineY);ctx.stroke();
+  if(castState!=='casting'){
+   const dip=castState==='bite'?Math.abs(Math.sin(now*.018))*13:0;
+   ctx.fillStyle='#f6f1d8';ctx.beginPath();ctx.arc(lineX,lineY+dip,5,0,Math.PI*2);ctx.fill();
+   ctx.fillStyle='#f28c72';ctx.beginPath();ctx.arc(lineX,lineY+dip-3,4,Math.PI,Math.PI*2);ctx.fill();
+  }
+  if(castState==='bite'){
+   const pulse=1+Math.sin(now*.02)*.18;ctx.strokeStyle='#fff4b5';ctx.lineWidth=3;ctx.beginPath();ctx.ellipse(target.x,target.y+9,17*pulse,8*pulse,0,0,Math.PI*2);ctx.stroke();
+   if(currentCatch){const fishY=target.y+22+Math.sin(now*.022)*4;ctx.save();ctx.translate(target.x,fishY);ctx.rotate(Math.sin(now*.035)*.7);drawFish(0,0,27,currentCatch.color||'#f4b86b',Math.sin(now*.03)>0,1);ctx.restore();ctx.fillStyle='#f4ffff';ctx.globalAlpha=.9;ctx.beginPath();ctx.arc(target.x-14,fishY-11,3,0,Math.PI*2);ctx.arc(target.x+13,fishY-8,2,0,Math.PI*2);ctx.fill();ctx.globalAlpha=1;}
+  }else if(castState==='reeling'&&currentCatch){
+   const progress=Math.min(1,(Date.now()-reelStartedAt)/1050),ease=progress*progress*(3-2*progress);
+   const fishX=target.x+(rodX-target.x)*ease,fishY=target.y+(rodY-target.y)*ease-16*Math.sin(progress*Math.PI);
+   ctx.save();ctx.translate(fishX,fishY);ctx.rotate(Math.sin(now*.045)*.65);drawFish(0,0,29,currentCatch.color||'#f4b86b',Math.sin(now*.035)>0,1);ctx.restore();
+   for(let i=0;i<3;i++){ctx.globalAlpha=1-progress;ctx.strokeStyle='#f5ffff';ctx.beginPath();ctx.ellipse(fishX+(i-1)*9,fishY+12,8+i*4,3+i,0,0,Math.PI*2);ctx.stroke()}ctx.globalAlpha=1;
+  }
  }
 }
 function updateBoat(dt){
@@ -597,11 +617,13 @@ function animate(now){
  const dt=Math.min(.06,(now-lastFrame)/1000);lastFrame=now;
  const moving=updateBoat(dt);
  if(!moving&&state.autoMode&&castState==='idle'&&nextAutoAt===0)nextAutoAt=Date.now()+700;
+ if(castState==='casting'&&Date.now()-castStartedAt>=520){castState='waiting';emitSplash(castTarget.x,castTarget.y,1.15);setStatus('Plop! Your line landed. Watch the little float.')}
  if(castState==='waiting'&&Date.now()>=biteAt)triggerBite();
  if(castState==='bite'){
-  if(Date.now()>=autoBiteAt)catchFish();
+  if(Date.now()>=autoBiteAt){castState='reeling';reelStartedAt=Date.now();emitSplash(castTarget.x,castTarget.y,1.25);setStatus('A fish! Look at it wriggle! Reeling it in... 🐠',true)}
   else if(Date.now()>biteDeadline)missBite();
  }
+ if(castState==='reeling'&&Date.now()-reelStartedAt>=1050)catchFish();
  if(!moving&&state.autoMode&&castState==='idle'&&Date.now()>=nextAutoAt)beginCast(true);
  if(moving&&state.autoMode)nextAutoAt=Date.now()+700;
  drawWorld(now,dt);drawWaterEffects(dt);requestAnimationFrame(animate);
@@ -644,8 +666,9 @@ function boot(){
 if(new URLSearchParams(location.search).get('qa')==='1'){
  window.__STILLWATER_QA__={
   state:()=>({coins:state.coins,level:state.level,xp:state.xp,rodLevel:state.rodLevel,lureLevel:state.lureLevel,autoUnlocked:state.autoUnlocked,autoMode:state.autoMode,spot:state.spot,boatX:state.boatX,boatY:state.boatY,totalCaught:state.totalCaught,caught:{...state.caught},fishMastery:{...state.fishMastery},tasks:JSON.parse(JSON.stringify(state.tasks)),creaturesUnlocked:[...state.creaturesUnlocked],castState,audioOn,audioSettings:{...audioSettings},waterEffects:waterEffects.length}),
-  forceBite:()=>{castState='bite';biteDeadline=Date.now()+5000;autoBiteAt=Date.now()+950;updateStats()},
+  forceBite:()=>{castState='bite';currentCatch=chooseFish();castTarget={x:state.boatX*width+104,y:state.boatY*height-112};biteDeadline=Date.now()+5000;autoBiteAt=Date.now()+1650;updateStats()},
   catchFish,
+  setCatchStage:stage=>{castState=stage;if(stage==='reeling')reelStartedAt=Date.now();if(stage==='bite'&&!currentCatch)currentCatch=chooseFish();},
   setIdle:()=>{castState='idle';autoBiteAt=0;updateStats()},
   setCoins:n=>{state.coins=n;updateStats()},
   setLevel:n=>{state.level=n;updateStats()},
