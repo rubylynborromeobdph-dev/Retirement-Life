@@ -578,9 +578,11 @@ function drawWorld(now,dt){
   ctx.save();ctx.globalAlpha=.78;ctx.font='23px serif';ctx.textAlign='center';ctx.shadowColor='#174f5a';ctx.shadowBlur=8;ctx.fillText(creature.emoji,x,y);ctx.restore();
  });
  // Friendly chibi anglers in tiny boats. Shadows and hull highlights create volume.
- function drawBoat(x,y,scale,angle,shirt,hat,label,level,player=false){
+ function drawBoat(x,y,scale,angle,shirt,hat,label,level,player=false,now=0){
+  const idle=Math.sin(now*.003+x*.01)*1.35;
+  const blink=Math.sin(now*.0017+x*.02)>.985?.65:1;
   ctx.save();
-  ctx.translate(x,y);ctx.rotate(angle);ctx.scale(scale,scale);
+  ctx.translate(x,y+Math.sin(now*.0017+x*.008)*1.8);ctx.rotate(angle+Math.sin(now*.0008+x*.01)*.012);ctx.scale(scale,scale);
 
   // Soft contact shadow and a little water cushion keep the boat separate from the lake.
   oval(3,43,42,13,'#164e5c42');
@@ -641,7 +643,8 @@ function drawWorld(now,dt){
   ctx.fillStyle='#6d5147';
   ctx.beginPath();ctx.ellipse(-7,21,6,3,0,0,Math.PI*2);ctx.ellipse(7,21,6,3,0,0,Math.PI*2);ctx.fill();
 
-  // Cute chibi angler: large head, clear neck/shoulders, bright outfit and visible arms.
+  // Cute chibi angler: subtle idle breathing and head bob keep the character alive.
+  ctx.save();ctx.translate(0,idle);
   ctx.fillStyle=shirt;ctx.beginPath();ctx.ellipse(0,-12,16,18,0,0,Math.PI*2);ctx.fill();
   ctx.fillStyle='#fff2dc';ctx.beginPath();
   ctx.moveTo(-8,-23);ctx.lineTo(0,-12);ctx.lineTo(8,-23);ctx.lineTo(5,-7);ctx.lineTo(-5,-7);
@@ -660,9 +663,9 @@ function drawWorld(now,dt){
   for(const ex of [-7,7]){
     ctx.strokeStyle='#533832';ctx.lineWidth=2.2;ctx.lineCap='round';
     ctx.beginPath();ctx.moveTo(ex-4,-49);ctx.quadraticCurveTo(ex,-55,ex+4,-50);ctx.stroke();
-    ctx.fillStyle='#fff';ctx.beginPath();ctx.ellipse(ex,-42,4.3,5.6,0,0,Math.PI*2);ctx.fill();
-    ctx.fillStyle='#80553f';ctx.beginPath();ctx.arc(ex,-41.5,3.3,0,Math.PI*2);ctx.fill();
-    ctx.fillStyle='#201c25';ctx.beginPath();ctx.arc(ex,-41,2.25,0,Math.PI*2);ctx.fill();
+    ctx.fillStyle='#fff';ctx.beginPath();ctx.ellipse(ex,-42,4.3,5.6*blink,0,0,Math.PI*2);ctx.fill();
+    ctx.fillStyle='#80553f';ctx.beginPath();ctx.ellipse(ex,-41.5,3.3,3.3*blink,0,0,Math.PI*2);ctx.fill();
+    ctx.fillStyle='#201c25';ctx.beginPath();ctx.ellipse(ex,-41,2.25,2.25*blink,0,0,Math.PI*2);ctx.fill();
     ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(ex-1.3,-43.5,1.4,0,Math.PI*2);ctx.fill();
     ctx.strokeStyle='#533832';ctx.lineWidth=1.4;ctx.beginPath();
     ctx.moveTo(ex-2,-49);ctx.lineTo(ex-5,-53);ctx.moveTo(ex+1,-49);ctx.lineTo(ex+4,-52);ctx.stroke();
@@ -678,9 +681,10 @@ function drawWorld(now,dt){
 
   // Fishing rod starts at the angler's raised hand, above the boat rim.
   ctx.strokeStyle='#684b39';ctx.lineWidth=3;ctx.lineCap='round';
-  ctx.beginPath();ctx.moveTo(13,-14);ctx.quadraticCurveTo(27,-37,33,-69);ctx.stroke();
+  ctx.beginPath();ctx.moveTo(13,-14);ctx.quadraticCurveTo(27,-37+Math.sin(now*.002+x*.01)*2,33+Math.sin(now*.002+x*.01)*1.5,-69);ctx.stroke();
   ctx.strokeStyle='#fff7dc';ctx.lineWidth=1.3;
-  ctx.beginPath();ctx.moveTo(33,-69);ctx.lineTo(46,-81);ctx.stroke();
+  ctx.beginPath();ctx.moveTo(33+Math.sin(now*.002+x*.01)*1.5,-69);ctx.lineTo(46+Math.sin(now*.002+x*.01)*2,-81);ctx.stroke();
+  ctx.restore();
 
   // Foreground bow and front gunwale overlap the lower well, creating real depth.
   ctx.fillStyle='#81543a';ctx.beginPath();
@@ -711,11 +715,11 @@ function drawWorld(now,dt){
   {...lakePoint(.82,.30),s:.58,a:.34,shirt:'#8daed0',hat:'#f3dfb1',name:'Pip',level:5},
   {...lakePoint(.76,.79),s:.82,a:-.18,shirt:'#bd9acb',hat:'#e6c58b',name:'Sunny',level:2}
  ];
- npcBoats.sort((a,b)=>a.y-b.y).forEach(b=>drawBoat(b.x,b.y,b.s,b.a,b.shirt,b.hat,b.name,b.level,false));
+ npcBoats.sort((a,b)=>a.y-b.y).forEach(b=>drawBoat(b.x,b.y,b.s,b.a,b.shirt,b.hat,b.name,b.level,false,now));
  const boat=lakePoint(state.boatX,state.boatY);
  const boatX=boat.x+Math.sin(now*.00028)*w*.003,boatY=boat.y+Math.sin(now*.00125)*2;
  const boatScale=(.72+state.boatY*.28)*Math.min(1.12,w/680);
- drawBoat(boatX,boatY,boatScale,boatHeading||Math.sin(now*.00055)*.045,'#ef9c70','#f5cf78','You',state.level,true);
+ drawBoat(boatX,boatY,boatScale,boatHeading||Math.sin(now*.00055)*.045,'#ef9c70','#f5cf78','You',state.level,true,now);
  // Fishing line, bobber, splash, struggle and reel-in remain tied to the original gameplay states.
  const rodX=boatX+boatScale*24,rodY=boatY-boatScale*72;
  const target=castTarget||{x:boatX+boatScale*104,y:boatY-boatScale*112};
