@@ -57,8 +57,9 @@ function showToast(message){
 }
 function showCatch(fish,size,coins,newSpecies){
  const el=$('catchAlert');
- el.innerHTML='<span class="fish-emoji">'+fish.emoji+'</span><b>'+fish.name+'</b><small>'+fish.rarity.toUpperCase()+' · '+size.toFixed(1)+' kg · +'+coins+' coins'+(newSpecies?' · New discovery!':'')+'</small>';
- el.classList.add('show');clearTimeout(alertTimer);alertTimer=setTimeout(()=>el.classList.remove('show'),3200);
+ el.className='catch-alert rarity-'+fish.rarity;
+ el.innerHTML='<span class="catch-rarity">'+fish.rarity.toUpperCase()+'</span><span class="fish-emoji">'+fish.emoji+'</span><b>'+fish.name+'</b><small>'+size.toFixed(1)+' kg · +'+coins+' coins</small>'+(newSpecies?'<strong class="new-discovery">✦ ADDED TO YOUR COLLECTION ✦</strong>':'');
+ el.classList.add('show');clearTimeout(alertTimer);alertTimer=setTimeout(()=>el.classList.remove('show'),3600);
 }
 function updateStats(){
  $('coins').textContent=Math.floor(state.coins).toLocaleString();
