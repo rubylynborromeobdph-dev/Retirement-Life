@@ -381,6 +381,7 @@ if(new URLSearchParams(location.search).get('qa')==='1'){
   state:()=>({coins:state.coins,level:state.level,xp:state.xp,rodLevel:state.rodLevel,lureLevel:state.lureLevel,autoUnlocked:state.autoUnlocked,autoMode:state.autoMode,spot:state.spot,totalCaught:state.totalCaught,caught:{...state.caught},castState,audioOn}),
   forceBite:()=>{castState='bite';biteDeadline=Date.now()+5000;autoBiteAt=Date.now()+950;updateStats()},
   catchFish,
+  setIdle:()=>{castState='idle';autoBiteAt=0;updateStats()},
   setCoins:n=>{state.coins=n;updateStats()},
   setLevel:n=>{state.level=n;updateStats()},
   addXP,
