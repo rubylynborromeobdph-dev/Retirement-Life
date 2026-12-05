@@ -27,6 +27,17 @@ try {
     return colors.size;
   });
   assert.ok(scenePixels>30,'the top-down fishing world renders a colorful animated scene');
+  const startBoat=await page.evaluate(()=>window.__STILLWATER_QA__.state());
+  await page.evaluate(()=>window.__STILLWATER_QA__.moveKey('ArrowRight',true));
+  await page.waitForTimeout(350);
+  await page.evaluate(()=>window.__STILLWATER_QA__.moveKey('ArrowRight',false));
+  const movedBoat=await page.evaluate(()=>window.__STILLWATER_QA__.state());
+  assert.ok(movedBoat.boatX>startBoat.boatX,'the player boat moves horizontally around the lagoon');
+  await page.evaluate(()=>window.__STILLWATER_QA__.moveKey('ArrowDown',true));
+  await page.waitForTimeout(250);
+  await page.evaluate(()=>window.__STILLWATER_QA__.moveKey('ArrowDown',false));
+  const movedAgain=await page.evaluate(()=>window.__STILLWATER_QA__.state());
+  assert.ok(movedAgain.boatY>movedBoat.boatY,'the player boat moves vertically around the lagoon');
   await page.evaluate(()=>window.__STILLWATER_QA__.forceBite());
   await page.waitForFunction(()=>window.__STILLWATER_QA__.state().totalCaught===1,{timeout:5000});
   state=await page.evaluate(()=>window.__STILLWATER_QA__.state());
@@ -71,12 +82,14 @@ try {
   const saved=await page.evaluate(()=>JSON.parse(localStorage.getItem('stillwater-save-v1')));
   assert.equal(saved.version,1,'the new game uses a versioned local save');
   assert.equal(saved.spot,'coral','the selected fishing place is saved');
+  assert.ok(saved.boatX>.5&&saved.boatY>.62,'the boat position is saved with game progress');
   await page.reload({waitUntil:'domcontentloaded'});
   await page.waitForFunction(()=>!!window.__STILLWATER_QA__,{timeout:10000});
   state=await page.evaluate(()=>window.__STILLWATER_QA__.state());
   assert.equal(state.rodLevel,3,'rod upgrades survive refresh');
   assert.equal(state.totalCaught,2,'fish discoveries survive refresh');
   assert.equal(state.spot,'coral','the selected location survives refresh');
+  assert.ok(state.boatX>.5&&state.boatY>.62,'the boat position survives refresh');
 
   await page.locator('#musicBtn').click();
   state=await page.evaluate(()=>window.__STILLWATER_QA__.state());
@@ -98,7 +111,7 @@ try {
 
   assert.ok(requests.every(url=>url.startsWith('http://127.0.0.1:4173/')),'the game has no external runtime asset requests');
   assert.deepEqual(errors,[],'there are no browser page or console errors');
-  console.log('PASS: 2D canvas, automatic casting and reeling without tapping, fish collection, rod upgrades, auto fishing, location unlock, save/load, music toggle, mobile layout, reset, no external runtime dependencies, no console errors.');
+  console.log('PASS: 2D canvas, free boat movement, saved boat position, automatic casting and reeling without tapping, fish collection, rod upgrades, auto fishing, location unlock, save/load, cheerful music toggle, mobile layout, reset, no external runtime dependencies, no console errors.');
 } finally {
   await browser.close();
 }
