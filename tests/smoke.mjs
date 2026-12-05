@@ -14,7 +14,11 @@ try {
   await page.waitForSelector('#world',{timeout:10000});
   await page.waitForFunction(()=>!!window.__STILLWATER_QA__,{timeout:10000});
   assert.equal(await page.title(),'Stillwater | A Cozy Fishing Getaway');
-  assert.equal(await page.locator('#world').evaluate(c=>c.getContext('2d')!==null),true,'the game renders with a native 2D canvas');
+  assert.equal(await page.locator('#world').evaluate(c=>c.getContext('2d')!==null),true,'the gameplay simulation retains its native 2D canvas');
+  assert.equal(await page.locator('#world3d').count(),1,'the third-person 3D scene canvas is present');
+  await page.waitForFunction(()=>window.__STILLWATER_3D__?.active===true,{timeout:10000});
+  assert.equal(await page.evaluate(()=>window.__STILLWATER_3D__.camera),'third-person','the world uses a third-person camera');
+  assert.equal(await page.evaluate(()=>window.__STILLWATER_3D__.engine),'Three.js','the local Three.js engine initializes');
   let state=await page.evaluate(()=>window.__STILLWATER_QA__.state());
   assert.equal(state.coins,120,'new game starts with 120 coins');
   assert.equal(state.totalCaught,0,'new game starts with an empty fish book');
