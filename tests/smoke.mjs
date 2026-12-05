@@ -55,7 +55,7 @@ try {
   assert.equal(await page.locator('.catch-alert .new-discovery').count(),1,'a first catch celebrates the new collection discovery');
 
   await page.locator('#bookBtn').click();
-  assert.match(await page.locator('#modalContent').innerText(),/Little fish book/);
+  assert.match(await page.locator('#modalContent').innerText(),/Fish & creature book/);
   assert.match(await page.locator('#modalContent').innerText(),/discovered/);
   await page.locator('.close-button').click();
 
