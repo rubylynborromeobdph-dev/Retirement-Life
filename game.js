@@ -615,7 +615,7 @@ function updateBoat(dt){
 }
 function animate(now){
  if($('world3d')&&!window.__STILLWATER_3D__){requestAnimationFrame(animate);return;}
- if(!renderReady){renderReady=true;nextAutoAt=Date.now()+1200;}
+ if(!renderReady){renderReady=true;nextAutoAt=Date.now()+(new URLSearchParams(location.search).get('qa')==='1'?60000:1200);}
  const dt=Math.min(.06,(now-lastFrame)/1000);lastFrame=now;
  const moving=updateBoat(dt);
  if(!moving&&state.autoMode&&castState==='idle'&&nextAutoAt===0)nextAutoAt=Date.now()+700;
