@@ -163,10 +163,9 @@ function openUpgrades(){
  const html='<h2>🪄 A little better gear</h2><p>Small upgrades make each cast feel a little more promising. Nothing needs rushing.</p><div class="modal-grid">'+
  '<article class="upgrade-card"><span class="emoji">🎣</span><b>Fishing rod · Lv. '+state.rodLevel+'</b><small>Shorter wait for a bite and a better chance at special fish.</small><button class="game-button" id="buyRod">Improve · '+rodCost+' 🪙</button></article>'+
  '<article class="upgrade-card"><span class="emoji">🪶</span><b>Lucky lure · Lv. '+state.lureLevel+'</b><small>Attract unusual fish and add a little sparkle to your line.</small><button class="game-button" id="buyLure">Improve · '+lureCost+' 🪙</button></article>'+
- '<article class="upgrade-card"><span class="emoji">🛶</span><b>Little fishing helper</b><small>'+(state.autoUnlocked?'Your helper is '+(state.autoMode?'fishing':'resting')+'.':'Unlock hands-free fishing after rod level 3. Your catches continue while you relax.')+'</small><button class="game-button alt" id="buyAuto">'+(state.autoUnlocked?(state.autoMode?'Pause auto fishing':'Start auto fishing'):'Unlock · 650 🪙')+'</button></article>'+
  '</div><p class="modal-footer">Current balance: '+state.coins.toLocaleString()+' coins. Upgrades are saved in this browser.</p>';
  openModal(html);
- $('buyRod').onclick=()=>buyUpgrade('rod');$('buyLure').onclick=()=>buyUpgrade('lure');$('buyAuto').onclick=()=>buyUpgrade('auto');
+ $('buyRod').onclick=()=>buyUpgrade('rod');$('buyLure').onclick=()=>buyUpgrade('lure');
 }
 function openMap(){
  let html='<h2>⌖ Quiet places to fish</h2><p>Every place has its own fish and its own kind of quiet. New places open as you grow.</p><div class="modal-grid">';
