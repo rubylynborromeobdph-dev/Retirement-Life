@@ -8,12 +8,12 @@
 
 Take a quiet seat by the water, cast a line, and see what swims by. The game focuses on gentle progression rather than timers or pressure.
 
-- An illustrated 2D lake scene drawn with the browser's Canvas API.
-- Moving water, clouds, drifting fish, bubbles, shoreline plants, a wooden fishing boat with a seated angler, and nearby NPCs drifting in their own boats.
+- A colorful, top-down 2D fishing lagoon drawn with the browser's Canvas API, with a playful low-poly look, curved sandy islands, rocks, greenery, glowing fishing spots, and visible fish schools.
+- Moving water, clouds, drifting fish, bubbles, shoreline plants, a wooden fishing boat with a seated angler, and nearby NPC anglers drifting in their own boats, each with a name label.
 - Fully automatic fishing: the fisher casts, waits for a bite, reels in, and casts again without any tapping.
 - One simple pause/resume control for the automatic fishing loop. A fish already on the line is always reeled in automatically.
 - A fish book that records every species discovered and the largest specimen caught.
-- Fish rarity levels: common, rare, epic, and legendary.
+- Fish rarity levels: common, rare, epic, and legendary, with a colorful catch reveal and collection discovery celebration.
 - Rod and lure upgrades that improve bite times and discovery odds.
 - Three fishing places with their own fish: Willowbend Pond, Seaglass Cove, and Moonpetal Lake.
 - Automatic fishing from the first visit, with capped offline catch rewards.
