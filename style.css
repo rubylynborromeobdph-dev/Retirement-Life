@@ -164,8 +164,5 @@ button:focus-visible{outline:3px solid #d88e71;outline-offset:3px}
 @media(max-width:740px){.sound-setting{padding:12px}.sound-setting-top{font-size:12px}.sound-toggle{font-size:11px}}
 
 
-/* Semi-realistic 3D world layer. The 2D canvas remains active as the gameplay simulation and graceful fallback. */
-#world3d{position:absolute;inset:0;width:100%;height:100%;display:block;z-index:0;touch-action:pan-y;cursor:grab;outline:none}
-#world3d:active{cursor:grabbing}
-#world{opacity:0;pointer-events:none}
-@media(prefers-reduced-motion:reduce){#world3d{cursor:default}}
+/* The whole fishing world is rendered as a lightweight illustrated 2D canvas. */
+#world{position:absolute;inset:0;width:100%;height:100%;display:block;z-index:0;touch-action:pan-y}
