@@ -228,7 +228,7 @@ function playChord(){
 function startMusic(){
  const AudioCtx=window.AudioContext||window.webkitAudioContext;if(!AudioCtx)return;
  if(!musicContext){musicContext=new AudioCtx();musicMaster=musicContext.createGain();musicMaster.gain.value=.68;musicMaster.connect(musicContext.destination)}
- musicContext.resume();audioOn=true;playChord();musicInterval=setInterval(playChord,6200);updateStats();
+ musicContext.resume();musicMaster.gain.setTargetAtTime(.68,musicContext.currentTime,.4);audioOn=true;playChord();musicInterval=setInterval(playChord,6200);updateStats();
 }
 function stopMusic(){
  audioOn=false;if(musicInterval){clearInterval(musicInterval);musicInterval=null}
