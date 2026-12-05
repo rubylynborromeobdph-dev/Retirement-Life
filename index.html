@@ -25,6 +25,12 @@
       <button id="mapBtn" class="glass-button"><span>⌖</span><b>Places</b></button>
       <button id="bookBtn" class="glass-button"><span>▤</span><b>Fish book</b></button>
     </div>
+    <nav class="boat-controls" aria-label="Steer your boat">
+      <span class="steer-label">STEER BOAT</span>
+      <button type="button" data-move="ArrowUp" aria-label="Move boat up">▲</button>
+      <div class="steer-middle"><button type="button" data-move="ArrowLeft" aria-label="Move boat left">◀</button><span>🛶</span><button type="button" data-move="ArrowRight" aria-label="Move boat right">▶</button></div>
+      <button type="button" data-move="ArrowDown" aria-label="Move boat down">▼</button>
+    </nav>
     <div class="fishing-status" id="statusCard" aria-live="polite"><span class="status-dot"></span><span id="statusText">The water is lovely today.</span></div>
     <div class="catch-alert" id="catchAlert" aria-live="polite"></div>
     <nav class="dock-controls" aria-label="Fishing controls">

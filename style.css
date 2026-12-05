@@ -125,3 +125,12 @@ button:focus-visible{outline:3px solid #d88e71;outline-offset:3px}
  .action-button{border-radius:15px}
  .modal-card{border-radius:23px}
 }
+
+/* On-screen steering for the freely navigable lagoon. */
+.boat-controls{position:absolute;z-index:4;left:18px;bottom:150px;display:flex;flex-direction:column;align-items:center;gap:5px;padding:9px 10px;border:1px solid #ffffff;background:#f8ffffe8;border-radius:20px;box-shadow:0 10px 26px #075b8530;backdrop-filter:blur(10px);touch-action:none;user-select:none}
+.boat-controls .steer-label{font-size:8px;font-weight:900;letter-spacing:1.1px;color:#38869a;margin-bottom:2px}
+.boat-controls button{width:34px;height:31px;border-radius:10px;background:linear-gradient(145deg,#dff8f1,#e3f5ff);color:#267b96;font-size:14px;font-weight:900;box-shadow:inset 0 -2px #b9e2e2;touch-action:none;user-select:none}
+.boat-controls button:active{background:#bcebdd;transform:scale(.95)}
+.steer-middle{display:flex;align-items:center;gap:6px}.steer-middle span{font-size:18px;opacity:.8;width:23px;text-align:center}
+@media(max-width:740px){.boat-controls{left:10px;bottom:154px;padding:7px 8px;gap:4px;border-radius:16px}.boat-controls button{width:31px;height:28px;border-radius:9px}.boat-controls .steer-label{font-size:7px}}
+@media(max-width:380px){.boat-controls{bottom:151px;left:7px;transform:scale(.92);transform-origin:bottom left}}

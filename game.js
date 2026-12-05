@@ -30,11 +30,13 @@ const spots = [
 ];
 const defaultState = () => ({
  version:1,coins:120,level:1,xp:0,rodLevel:1,lureLevel:1,autoUnlocked:true,autoMode:true,
- spot:'willow',caught:{},largest:{},totalCaught:0,lastSaved:Date.now()
+ spot:'willow',boatX:.5,boatY:.62,caught:{},largest:{},totalCaught:0,lastSaved:Date.now()
 });
 let state = defaultState();
 let width = 0,height = 0,dpr = 1,lastFrame = performance.now(),toastTimer=0,alertTimer=0;
 let castState='idle',biteAt=0,biteDeadline=0,nextAutoAt=0,autoBiteAt=0,lastStatus='';
+const movementKeys=new Set();
+let boatHeading=0;
 let musicContext=null,musicMaster=null,musicInterval=null,chordIndex=0,audioOn=false;
 const swimmers = Array.from({length:13},(_,i)=>({
  x:Math.random(),y:.56+Math.random()*.34,scale:.45+Math.random()*.85,
@@ -191,6 +193,8 @@ function loadGame(){
   const raw=localStorage.getItem(SAVE_KEY);if(!raw)return;
   const saved=JSON.parse(raw);if(!saved||saved.version!==1)return;
   state=Object.assign(defaultState(),saved);
+  state.boatX=Math.max(.16,Math.min(.84,Number(state.boatX)||.5));
+  state.boatY=Math.max(.25,Math.min(.79,Number(state.boatY)||.62));
   state.autoUnlocked=true;state.autoMode=true;
   const away=Math.max(0,Math.min(8*60*60*1000,Date.now()-(saved.lastSaved||Date.now())));
   if(state.autoUnlocked&&state.autoMode&&away>45000){
@@ -215,15 +219,18 @@ function playTone(freq,duration,volume,type){
 }
 function playChord(){
  if(!musicContext||!audioOn)return;
- const chords=[[196,246.94,293.66],[174.61,220,261.63],[146.83,185,220],[164.81,207.65,246.94]];
- const chord=chords[chordIndex++%chords.length];
- chord.forEach((n,i)=>playTone(n,6.6,i===0?.018:.012,'sine'));
- playTone(chord[1]*2,2.8,.006,'triangle');
+ // A sunny major-key progression with short, plucky notes instead of the old low, sustained minor pads.
+ const chords=[[261.63,329.63,392],[196,246.94,293.66],[174.61,220,261.63],[196,246.94,293.66]];
+ const melodies=[[523.25,659.25,783.99,659.25,587.33,659.25],[493.88,587.33,659.25,783.99,659.25,587.33],[523.25,659.25,698.46,783.99,698.46,659.25],[587.33,659.25,783.99,880,783.99,659.25]];
+ const index=chordIndex++%chords.length,chord=chords[index];
+ playTone(chord[0]/2,1.7,.018,'sine');
+ chord.forEach(n=>playTone(n,1.15,.009,'triangle'));
+ melodies[index].forEach((note,i)=>setTimeout(()=>{if(audioOn)playTone(note,.42,.014,'triangle')},i*390));
 }
 function startMusic(){
  const AudioCtx=window.AudioContext||window.webkitAudioContext;if(!AudioCtx)return;
  if(!musicContext){musicContext=new AudioCtx();musicMaster=musicContext.createGain();musicMaster.gain.value=.68;musicMaster.connect(musicContext.destination)}
- musicContext.resume();musicMaster.gain.setTargetAtTime(.68,musicContext.currentTime,.4);audioOn=true;playChord();musicInterval=setInterval(playChord,6200);updateStats();
+ musicContext.resume();musicMaster.gain.setTargetAtTime(.52,musicContext.currentTime,.4);audioOn=true;playChord();musicInterval=setInterval(playChord,3300);updateStats();
 }
 function stopMusic(){
  audioOn=false;if(musicInterval){clearInterval(musicInterval);musicInterval=null}
@@ -379,13 +386,14 @@ function drawWorld(now,dt){
  drawBoat(w*.22,h*.36,.78,-.28,'#e78c75','#f0d18b','Milo',3,false);
  drawBoat(w*.79,h*.43,.7,.34,'#8daed0','#f3dfb1','Pip',5,false);
  drawBoat(w*.75,h*.72,.62,-.18,'#bd9acb','#e6c58b','Sunny',2,false);
- // The player's little boat stays in the middle of the lagoon.
- const boatX=w*.5+Math.sin(now*.00028)*w*.012;
- const boatY=h*.62+Math.sin(now*.00125)*4;
- drawBoat(boatX,boatY,Math.min(1.08,w/720),Math.sin(now*.00055)*.045,'#ef9c70','#f5cf78','You',state.level,true);
+ // The player can steer freely around the open water in every unlocked area.
+ const boatX=state.boatX*w+Math.sin(now*.00028)*w*.004;
+ const boatY=state.boatY*h+Math.sin(now*.00125)*3;
+ const boatScale=Math.min(1.08,w/720);
+ drawBoat(boatX,boatY,boatScale,boatHeading||Math.sin(now*.00055)*.045,'#ef9c70','#f5cf78','You',state.level,true);
  // Rod line and float from the player's boat.
- const lineX=boatX+Math.sin(now*.0007)*w*.12+Math.min(1.08,w/720)*42;
- const lineY=boatY-Math.min(1.08,w/720)*62;
+ const lineX=boatX+Math.sin(now*.0007)*w*.025+boatScale*42;
+ const lineY=boatY-boatScale*62;
  ctx.strokeStyle='#f2ffffdd';ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(boatX+Math.min(1.08,w/720)*24,boatY-Math.min(1.08,w/720)*46);ctx.quadraticCurveTo(lineX-12,lineY-24,lineX,lineY);ctx.stroke();
  ctx.fillStyle='#f6f1d8';ctx.beginPath();ctx.arc(lineX,lineY,5,0,Math.PI*2);ctx.fill();
  ctx.fillStyle='#f28c72';ctx.beginPath();ctx.arc(lineX,lineY-3,4,Math.PI,Math.PI*2);ctx.fill();
@@ -394,14 +402,32 @@ function drawWorld(now,dt){
   for(let i=0;i<7;i++){const a=i*Math.PI*2/7+now*.003;ctx.fillStyle='#fff2ad';ctx.beginPath();ctx.arc(lineX+Math.cos(a)*21,lineY+Math.sin(a)*21,2.5,0,Math.PI*2);ctx.fill()}
  }
 }
+function updateBoat(dt){
+ const left=movementKeys.has('ArrowLeft')||movementKeys.has('a');
+ const right=movementKeys.has('ArrowRight')||movementKeys.has('d');
+ const up=movementKeys.has('ArrowUp')||movementKeys.has('w');
+ const down=movementKeys.has('ArrowDown')||movementKeys.has('s');
+ let dx=(right?1:0)-(left?1:0),dy=(down?1:0)-(up?1:0);
+ if(!dx&&!dy)return false;
+ const length=Math.hypot(dx,dy);dx/=length;dy/=length;
+ const speed=260;
+ state.boatX=Math.max(.16,Math.min(.84,state.boatX+dx*speed*dt/Math.max(width,1)));
+ state.boatY=Math.max(.25,Math.min(.79,state.boatY+dy*speed*dt/Math.max(height,1)));
+ boatHeading=Math.atan2(dy,dx)+Math.PI/2;
+ if(castState!=='idle'){castState='idle';autoBiteAt=0;setStatus('Cruising the lagoon. Stop anywhere to fish. 🛶')}
+ return true;
+}
 function animate(now){
  const dt=Math.min(.06,(now-lastFrame)/1000);lastFrame=now;
+ const moving=updateBoat(dt);
+ if(!moving&&state.autoMode&&castState==='idle'&&nextAutoAt===0)nextAutoAt=Date.now()+700;
  if(castState==='waiting'&&Date.now()>=biteAt)triggerBite();
  if(castState==='bite'){
   if(Date.now()>=autoBiteAt)catchFish();
   else if(Date.now()>biteDeadline)missBite();
  }
- if(state.autoMode&&castState==='idle'&&Date.now()>=nextAutoAt)beginCast(true);
+ if(!moving&&state.autoMode&&castState==='idle'&&Date.now()>=nextAutoAt)beginCast(true);
+ if(moving&&state.autoMode)nextAutoAt=Date.now()+700;
  drawWorld(now,dt);requestAnimationFrame(animate);
 }
 function wire(){
@@ -410,6 +436,19 @@ function wire(){
  $('bookBtn').addEventListener('click',openBook);
  $('mapBtn').addEventListener('click',openMap);
  $('musicBtn').addEventListener('click',()=>{if(audioOn)stopMusic();else startMusic()});
+ const movementButtons=document.querySelectorAll('[data-move]');
+ movementButtons.forEach(button=>{
+  const key=button.dataset.move;
+  button.addEventListener('pointerdown',event=>{event.preventDefault();movementKeys.add(key);button.setPointerCapture?.(event.pointerId)});
+  const release=()=>movementKeys.delete(key);
+  button.addEventListener('pointerup',release);button.addEventListener('pointercancel',release);button.addEventListener('lostpointercapture',release);
+ });
+ document.addEventListener('keydown',event=>{
+  const key=event.key.length===1?event.key.toLowerCase():event.key;
+  if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','w','a','s','d'].includes(key)){event.preventDefault();movementKeys.add(key)}
+ });
+ document.addEventListener('keyup',event=>{const key=event.key.length===1?event.key.toLowerCase():event.key;movementKeys.delete(key)});
+ window.addEventListener('blur',()=>movementKeys.clear());
  $('modal').addEventListener('click',e=>{if(e.target.dataset.close==='modal')closeModal()});
  document.addEventListener('keydown',e=>{if(e.key==='Escape')closeModal()});
  window.addEventListener('resize',resize);
@@ -426,7 +465,7 @@ function boot(){
 }
 if(new URLSearchParams(location.search).get('qa')==='1'){
  window.__STILLWATER_QA__={
-  state:()=>({coins:state.coins,level:state.level,xp:state.xp,rodLevel:state.rodLevel,lureLevel:state.lureLevel,autoUnlocked:state.autoUnlocked,autoMode:state.autoMode,spot:state.spot,totalCaught:state.totalCaught,caught:{...state.caught},castState,audioOn}),
+  state:()=>({coins:state.coins,level:state.level,xp:state.xp,rodLevel:state.rodLevel,lureLevel:state.lureLevel,autoUnlocked:state.autoUnlocked,autoMode:state.autoMode,spot:state.spot,boatX:state.boatX,boatY:state.boatY,totalCaught:state.totalCaught,caught:{...state.caught},castState,audioOn}),
   forceBite:()=>{castState='bite';biteDeadline=Date.now()+5000;autoBiteAt=Date.now()+950;updateStats()},
   catchFish,
   setIdle:()=>{castState='idle';autoBiteAt=0;updateStats()},
@@ -440,6 +479,7 @@ if(new URLSearchParams(location.search).get('qa')==='1'){
   openMap,
   save:()=>saveGame(false),
   chooseSpot:id=>{state.spot=id;updateStats()},
+ moveKey:(key,down)=>{if(down)movementKeys.add(key);else movementKeys.delete(key)},
   reset:()=>{localStorage.removeItem(SAVE_KEY);state=defaultState();castState='idle';updateStats()}
  };
 }
