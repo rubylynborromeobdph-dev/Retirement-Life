@@ -42,7 +42,10 @@ try {
   assert.ok(movedAgain.boatY>movedBoat.boatY,'the player boat moves vertically around the lagoon');
   await page.evaluate(()=>window.__STILLWATER_QA__.forceBite());
   assert.equal((await page.evaluate(()=>window.__STILLWATER_QA__.state())).castState,'bite','fish first struggles at the water surface');
-  await page.waitForFunction(()=>window.__STILLWATER_QA__.state().totalCaught===1,{timeout:7000});
+  assert.equal(await page.locator('.catch-alert .catch-rarity').count(),0,'fish name reveal waits until after the surface struggle and reel-in');
+  await page.waitForFunction(()=>window.__STILLWATER_QA__.state().castState==='reeling',{timeout:3000});
+  assert.equal(await page.locator('.catch-alert .catch-rarity').count(),0,'fish name reveal stays hidden while the fish is being reeled in');
+  await page.waitForFunction(()=>window.__STILLWATER_QA__.state().totalCaught===1,{timeout:4000});
   state=await page.evaluate(()=>window.__STILLWATER_QA__.state());
   assert.ok(state.coins>120,'a successful catch earns coins');
   assert.equal(Object.values(state.caught).reduce((a,b)=>a+b,0),1,'a catch is added to the fish book');
