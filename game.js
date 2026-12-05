@@ -563,6 +563,7 @@ if(new URLSearchParams(location.search).get('qa')==='1'){
   setIdle:()=>{castState='idle';autoBiteAt=0;updateStats()},
   setCoins:n=>{state.coins=n;updateStats()},
   setLevel:n=>{state.level=n;updateStats()},
+  setTotalCaught:n=>{state.totalCaught=n;checkCreatureUnlocks(false);updateStats()},
   addXP,
   progressTasks,
   checkCreatureUnlocks,
@@ -575,7 +576,7 @@ if(new URLSearchParams(location.search).get('qa')==='1'){
   save:()=>saveGame(false),
   chooseSpot:id=>{state.spot=id;updateStats()},
  moveKey:(key,down)=>{if(down)movementKeys.add(key);else movementKeys.delete(key)},
-  reset:()=>{localStorage.removeItem(SAVE_KEY);state=defaultState();castState='idle';updateStats()}
+  reset:()=>{localStorage.removeItem(SAVE_KEY);state=defaultState();initProgression();castState='idle';updateStats()}
  };
 }
 boot();
