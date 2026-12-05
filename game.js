@@ -48,8 +48,8 @@ const anglers = [
 function currentSpot(){return spots.find(s=>s.id===state.spot)||spots[0]}
 function levelNeed(){return 100+(state.level-1)*35}
 function setStatus(message,biting=false){
- if(lastStatus===message && $('statusCard').classList.contains(biting?'biting':''))return;
- lastStatus=message;$('statusText').textContent=message;$('statusCard').classList.toggle('biting',biting);
+ const card=$('statusCard');if(lastStatus===message&&card.classList.contains('biting')===biting)return;
+ lastStatus=message;$('statusText').textContent=message;card.classList.toggle('biting',biting);
 }
 function showToast(message){
  const el=$('toast');el.textContent=message;el.classList.add('show');
@@ -272,7 +272,7 @@ function drawWaterPlant(x,y,s,phase){
  for(let i=0;i<4;i++){ctx.beginPath();ctx.moveTo(i*5-7,0);ctx.quadraticCurveTo(i*5-12+Math.sin(phase+i)*5,-20,i*5-4,-42-(i%2)*12);ctx.stroke()}
  ctx.restore();
 }
-function drawWorld(now){
+function drawWorld(now,dt){
  const w=width,h=height,spot=currentSpot(),waterY=h*.46;
  const sky=ctx.createLinearGradient(0,0,0,waterY);sky.addColorStop(0,spot.sky[0]);sky.addColorStop(1,spot.sky[1]);ctx.fillStyle=sky;ctx.fillRect(0,0,w,waterY+2);
  const sunX=w*.78,sunY=h*.18;
@@ -300,7 +300,7 @@ function drawWorld(now){
   const x=(i*191+now*.008)%(w+120)-60;ctx.fillStyle='#d4f1d866';ctx.beginPath();ctx.ellipse(x,waterY+90+Math.sin(now*.0007+i)*20,38,4,-.3,0,Math.PI*2);ctx.fill();
  }
  swimmers.forEach((f,i)=>{
-  f.x+=f.speed*(1+state.rodLevel*.015)*.00065* (now-lastFrame);
+  f.x+=f.speed*(1+state.rodLevel*.015)*dt*.55;
   if(f.x<-.1)f.x=1.1;if(f.x>1.1)f.x=-.1;
   const xx=f.x*w,yy=f.y*h+Math.sin(now*.001+f.phase)*6;
   drawFish(xx,yy,f.scale*22,f.color,f.speed<0,.52);
@@ -359,7 +359,7 @@ function animate(now){
   else if(Date.now()>biteDeadline)missBite();
  }
  if(state.autoMode&&state.autoUnlocked&&castState==='idle'&&Date.now()>=nextAutoAt)beginCast(true);
- drawWorld(now);requestAnimationFrame(animate);
+ drawWorld(now,dt);requestAnimationFrame(animate);
 }
 function wire(){
  $('castBtn').addEventListener('click',()=>beginCast(false));
@@ -385,10 +385,13 @@ function boot(){
 }
 if(new URLSearchParams(location.search).get('qa')==='1'){
  window.__STILLWATER_QA__={
-  state:()=>({coins:state.coins,level:state.level,xp:state.xp,rodLevel:state.rodLevel,lureLevel:state.lureLevel,autoUnlocked:state.autoUnlocked,autoMode:state.autoMode,spot:state.spot,totalCaught:state.totalCaught,caught:{...state.caught},castState}),
+  state:()=>({coins:state.coins,level:state.level,xp:state.xp,rodLevel:state.rodLevel,lureLevel:state.lureLevel,autoUnlocked:state.autoUnlocked,autoMode:state.autoMode,spot:state.spot,totalCaught:state.totalCaught,caught:{...state.caught},castState,audioOn}),
   forceBite:()=>{castState='bite';biteDeadline=Date.now()+5000;updateStats()},
   catchFish,
   setCoins:n=>{state.coins=n;updateStats()},
+  setLevel:n=>{state.level=n;updateStats()},
+  addXP,
+
   buyRod:()=>buyUpgrade('rod'),
   openBook,
   openMap,
