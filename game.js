@@ -236,7 +236,7 @@ function wire(){
 }
 function tone(freq,dur){if(!state.sound)return;try{const a=new AudioContext(),o=a.createOscillator(),g=a.createGain();o.frequency.value=freq;o.type='sine';g.gain.setValueAtTime(.06,a.currentTime);g.gain.exponentialRampToValueAtTime(.001,a.currentTime+dur);o.connect(g);g.connect(a.destination);o.start();o.stop(a.currentTime+dur);o.onended=()=>a.close()}catch(e){}}
 function frame(t){const last=frame.lastDraw===undefined?t-33:frame.lastDraw,dt=Math.min(.05,(t-last)/1000);if(t-last>=33){sceneTime+=dt;updateScene();animateScene(sceneTime);renderer.render(scene,camera);frame.lastDraw=t;}requestAnimationFrame(frame)}
-function resize(){if(!renderer||!camera)return;const w=canvas.clientWidth,h=canvas.clientHeight;renderer.setSize(w,h,false);camera.aspect=w/Math.max(1,h);camera.updateProjectionMatrix();positionHotspots()}
+function resize(){if(!renderer||!camera)return;const w=canvas.clientWidth,h=canvas.clientHeight;renderer.setSize(w,h,false);camera.aspect=w/Math.max(1,h);if(w<700){camera.position.set(17,22,26);camera.fov=56}else{camera.position.set(10.5,13.5,16.5);camera.fov=39}camera.lookAt(0,.35,0);camera.updateProjectionMatrix();camera.updateMatrixWorld(true);positionHotspots()}
 window.addEventListener('resize',resize);
 
 
@@ -368,6 +368,7 @@ function handleSceneTap(event){
 }
 function positionHotspots(){
  if(!camera||!renderer)return;
+ camera.updateMatrixWorld(true);camera.updateProjectionMatrix();
  const spots=[['boatHotspot',-3.1,1.85,-1.8],['farmHotspot',3.2,1.25,.9],['restaurantHotspot',.15,2.9,4.45]];
  spots.forEach(([id,x,y,z])=>{const p=new THREE.Vector3(x,y,z).project(camera),el=$(id);el.style.left=((p.x*.5+.5)*100)+'%';el.style.top=((-p.y*.5+.5)*100)+'%'});
 }
