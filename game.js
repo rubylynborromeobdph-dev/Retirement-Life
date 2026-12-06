@@ -167,6 +167,7 @@ function openPanel(name){
  if(name==='tasks')renderTasks();else if(name==='kitchen')renderKitchen();else if(name==='inventory')renderInventory();else if(name==='perks')renderPerks();
 }
 function closePanel(){modalOpen=false;$('modal').classList.remove('show');$('modal').setAttribute('aria-hidden','true')}
+function renderAll(){renderStats();renderPlots();renderBoat();renderCooking();renderCustomers()}
 function renderStats(){
  $('coins').textContent=Math.floor(state.coins).toLocaleString();$('level').textContent=state.level;
  $('xpText').textContent=state.xp+' / '+xpNeed();$('xpFill').style.width=Math.min(100,state.xp/xpNeed()*100)+'%';
