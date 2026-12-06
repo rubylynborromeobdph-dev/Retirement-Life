@@ -1,7 +1,7 @@
+import * as THREE from './vendor/three.module.js';
 (() => {
 'use strict';
 const $ = id => document.getElementById(id);
-import * as THREE from './vendor/three.module.js';
 const canvas = $('world3d');
 
 const SAVE_KEY='farmstead-idle-save-v1';
