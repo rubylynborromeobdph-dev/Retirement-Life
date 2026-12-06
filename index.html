@@ -24,6 +24,7 @@
  <button id="tasksBtn" class="glass-button">📋 Daily tasks <i id="taskCount">0/30</i></button>
  <button id="inventoryBtn" class="glass-button">🧺 Pantry</button>
  <button id="perksBtn" class="glass-button">✨ Perks</button>
+ <button id="journalBtn" class="glass-button">📖 Journal</button>
  <button id="soundBtn" class="glass-button">♫ Sound off</button>
 </div>
 <div class="scene-label"><span>YOUR LITTLE CORNER OF THE WORLD</span><b>Willowbrook Farm</b><small>Fish • Farm • Cook • Serve • Repeat</small></div>
@@ -50,6 +51,8 @@
  <div><span>🎯</span><b id="taskCountBottom">30</b><small>daily goals</small></div>
 </div>
 <div id="toast" role="status" aria-live="polite"></div>
+<section id="storyIntro" class="story-screen" aria-hidden="true"><div class="story-card"><div class="story-art"></div><span class="story-kicker">A NEW CHAPTER BEGINS</span><h1>Somewhere, a little life is waiting.</h1><p>After one too many exhausting days at the office, she books a quiet yacht escape. A sudden storm changes everything. Washed ashore on a gentle island, she finds kind neighbors, a forgotten garden, and the chance to begin again.</p><p class="story-line">Maybe happiness grows one little thing at a time.</p><button id="beginStory" class="story-button">Begin my new life ✨</button></div></section>
+<aside id="tutorialGuide" class="tutorial-guide" aria-live="polite" hidden><div class="guide-avatar">🌼</div><div class="guide-copy"><b id="guideTitle">Welcome to Willowbrook!</b><span id="guideText">Tap around to explore your new home.</span></div><button id="guideNext" class="guide-next">Got it</button><button id="guideSkip" class="guide-skip" aria-label="Skip tutorial">Skip</button></aside>
 <section id="modal" class="modal" aria-hidden="true">
  <div class="modal-backdrop" data-close="modal"></div>
  <div class="modal-card"><button id="closeModal" class="close-button" aria-label="Close">×</button><div id="modalContent"></div></div>
