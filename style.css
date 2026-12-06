@@ -111,3 +111,7 @@ button{font:inherit;border:0;cursor:pointer;color:inherit}
 /* Direct-touch mode: the 3D world is the control surface, not floating activity cards. */
 .scene-hotspot,.activity-panel{display:none!important}
 #world3d{cursor:pointer;touch-action:manipulation}
+
+/* Clean world view: activity dashboards stay hidden; actions appear only in tap popups. */
+#gameShell section.activity-panel,.activity-panel,.farm-panel,.dock-panel,.restaurant-panel{display:none!important;visibility:hidden!important;pointer-events:none!important}
+.bottom-bar{display:none!important}
