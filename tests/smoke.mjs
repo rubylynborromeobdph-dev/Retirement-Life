@@ -25,6 +25,9 @@ try{
  let s=await page.evaluate(()=>window.__FARMSTEAD_QA__.state());
  assert.equal(s.coins,180,'new farm starts with 180 coins');
  assert.equal(s.level,1,'new farm starts at level one');
+ assert.equal(await page.locator('#storyIntro').isVisible(),true,'new players see the opening story');
+ await page.locator('#beginStory').click();
+ assert.equal(await page.locator('#tutorialGuide').isVisible(),true,'new players receive an on-screen tutorial');
  assert.equal(s.tasks.length,30,'the daily board contains a maximum of 30 tasks');
  assert.equal(s.tasksDone,0,'daily task count begins at zero');
  assert.equal(s.customers.length,1,'a first customer is waiting');
@@ -32,8 +35,7 @@ try{
 
  await page.evaluate(()=>window.__FARMSTEAD_QA__.setPlotReady(0));
  let p=await page.evaluate(()=>window.__FARMSTEAD_QA__.projectWorld(2.1,.5,.05));await page.mouse.click(p.x,p.y);
- assert.match(await page.locator('#modalContent').innerText(),/Little garden/,'tapping a plot opens its popup');
- await page.locator('[data-harvest="0"]').click();
+ assert.equal(await page.locator('#modal').isVisible(),false,'world taps do not open activity popups');
  s=await page.evaluate(()=>window.__FARMSTEAD_QA__.state());
  assert.equal(s.harvested,1,'confirming harvest in the plot popup harvests produce');
  assert.equal(s.inventory.carrot,3,'harvested produce is added to the pantry');
@@ -42,28 +44,28 @@ try{
 
  await page.evaluate(()=>window.__FARMSTEAD_QA__.setBoatReady());
  p=await page.evaluate(()=>window.__FARMSTEAD_QA__.projectWorld(-3.1,.5,-1.8));await page.mouse.click(p.x,p.y);
- assert.match(await page.locator('#modalContent').innerText(),/Fishing boat/,'tapping the boat opens its popup');
- await page.locator('[data-boat-action]').click();
+ assert.equal(await page.locator('#modal').isVisible(),false,'boat taps act directly without a popup');
  s=await page.evaluate(()=>window.__FARMSTEAD_QA__.state());
  assert.equal(s.totalFish,1,'collecting a returned boat adds a fish');
  assert.ok(s.inventory.bluegill===1||s.inventory.goldfish===1,'the fish is stored in the pantry');
  assert.equal(s.boatReturnAt,0,'collecting the catch clears the boat trip');
 
  p=await page.evaluate(()=>window.__FARMSTEAD_QA__.projectWorld(.15,1.5,4.45));await page.mouse.click(p.x,p.y);
- assert.match(await page.locator('#modalContent').innerText(),/Little kitchen/,'tapping the restaurant opens its recipe popup');
- await page.locator('[data-cook="salad"]').click();
+ assert.equal(await page.locator('#modal').isVisible(),false,'restaurant tap does not open an action popup');
  s=await page.evaluate(()=>window.__FARMSTEAD_QA__.state());
  assert.equal(s.cooked,1,'choosing a recipe starts cooking');
  assert.equal(s.cooking.length,1,'a cooking order is added to the kitchen');
  await page.evaluate(()=>window.__FARMSTEAD_QA__.readyCooking());
  p=await page.evaluate(()=>window.__FARMSTEAD_QA__.projectWorld(1.9,1.0,3.0));await page.mouse.click(p.x,p.y);
- assert.match(await page.locator('#modalContent').innerText(),/Mia/,'tapping a customer opens the serving popup');
- await page.locator('[data-serve]').click();
+ assert.equal(await page.locator('#modal').isVisible(),false,'customer taps act directly without a popup');
  s=await page.evaluate(()=>window.__FARMSTEAD_QA__.state());
  assert.equal(s.served,1,'tapping a waiting customer serves a ready dish');
  assert.equal(s.cooking.length,0,'serving consumes the finished dish');
  assert.ok(s.coins>180,'serving customers earns coins');
 
+ await page.locator('#journalBtn').click();
+ assert.match(await page.locator('#modalContent').innerText(),/Willowbrook Journal/);
+ await page.locator('#closeModal').click();
  await page.locator('#tasksBtn').click();
  assert.match(await page.locator('#modalContent').innerText(),/Today at the farm/);
  assert.match(await page.locator('#modalContent').innerText(),/30 completed/);
