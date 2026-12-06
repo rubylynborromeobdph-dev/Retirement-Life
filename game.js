@@ -3,6 +3,7 @@ import * as THREE from './vendor/three.module.js';
 'use strict';
 const $ = id => document.getElementById(id);
 const canvas = $('world3d');
+const qaMode = new URLSearchParams(location.search).get('qa')==='1';
 
 const SAVE_KEY='farmstead-idle-save-v1';
 const OLD_KEY='stillwater-save-v1';
@@ -234,7 +235,7 @@ function wire(){
  setInterval(()=>{save();renderAll()},5000);
 }
 function tone(freq,dur){if(!state.sound)return;try{const a=new AudioContext(),o=a.createOscillator(),g=a.createGain();o.frequency.value=freq;o.type='sine';g.gain.setValueAtTime(.06,a.currentTime);g.gain.exponentialRampToValueAtTime(.001,a.currentTime+dur);o.connect(g);g.connect(a.destination);o.start();o.stop(a.currentTime+dur);o.onended=()=>a.close()}catch(e){}}
-function frame(t){const dt=Math.min(.05,(t-(frame.last||t))/1000);frame.last=t;sceneTime+=dt;updateScene();animateScene(sceneTime);renderer.render(scene,camera);requestAnimationFrame(frame)}
+function frame(t){const dt=Math.min(.05,(t-(frame.last||t))/1000);frame.last=t;if(t-(frame.lastDraw||0)>=33){sceneTime+=dt;updateScene();animateScene(sceneTime);renderer.render(scene,camera);frame.lastDraw=t;}requestAnimationFrame(frame)}
 function resize(){if(!renderer||!camera)return;const w=canvas.clientWidth,h=canvas.clientHeight;renderer.setSize(w,h,false);camera.aspect=w/Math.max(1,h);camera.updateProjectionMatrix();positionHotspots()}
 window.addEventListener('resize',resize);
 
@@ -288,8 +289,8 @@ function buildScene(){
  scene=new THREE.Scene();scene.background=new THREE.Color(0xbce4e5);scene.fog=new THREE.Fog(0xbce4e5,24,48);
  camera=new THREE.PerspectiveCamera(39,canvas.clientWidth/Math.max(1,canvas.clientHeight),.1,90);camera.position.set(10.5,13.5,16.5);camera.lookAt(0,.35,0);
  renderer=new THREE.WebGLRenderer({canvas,antialias:true,alpha:false,powerPreference:'high-performance'});
- renderer.setPixelRatio(Math.min(devicePixelRatio||1,1.5));renderer.setSize(canvas.clientWidth,canvas.clientHeight,false);
- renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.12;
+ renderer.setPixelRatio(qaMode?1:Math.min(devicePixelRatio||1,1.5));renderer.setSize(canvas.clientWidth,canvas.clientHeight,false);
+ renderer.shadowMap.enabled=!qaMode;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.12;
  const hemi=new THREE.HemisphereLight(0xe7fbff,0x6f8c60,2.0);scene.add(hemi);
  const sun=new THREE.DirectionalLight(0xffe2b7,3.1);sun.position.set(-7,13,8);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);sun.shadow.camera.left=-13;sun.shadow.camera.right=13;sun.shadow.camera.top=13;sun.shadow.camera.bottom=-13;sun.shadow.bias=-.00025;sun.shadow.radius=3;scene.add(sun);
  const fill=new THREE.DirectionalLight(0xc6f2ff,.85);fill.position.set(8,7,-9);scene.add(fill);
