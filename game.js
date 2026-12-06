@@ -122,6 +122,7 @@ function harvest(index){
  const available=unlockedCrops();let crop=cropBy(p.crop)||available[0];if(crop.level>state.level)crop=available[0];
  state.inventory[crop.id]=(state.inventory[crop.id]||0)+1;state.harvested++;
  const next=available[(state.harvested+index)%available.length];p.crop=next.id;p.readyAt=now()+crop.time;
+ if(scene)rebuildDynamic3D();
  earn(crop.coins);addXP(crop.xp);taskProgress('harvest');taskProgress('collect');
  toast(crop.emoji+' '+crop.name+' harvested!');
 }
@@ -150,6 +151,7 @@ function spawnCustomer(){
  if(state.customers.length>=4)return;
  const pool=unlockedCustomers(),type=pool[Math.floor(Math.random()*pool.length)];
  state.customers.push({id:'c'+now()+Math.random().toString(16).slice(2,5),type:type.id,arrivedAt:now()});
+ if(scene)rebuildDynamic3D();
 }
 function serveCustomer(id){
  const index=state.customers.findIndex(c=>c.id===id);if(index<0)return;
@@ -200,13 +202,14 @@ function renderCustomers(){
 }
 let sceneUiClock=0,customerClock=now()+18000;
 function updateScene(){
- const t=now();state.plots.forEach(p=>{if(p.readyAt<=t)p.readyAt=0;});
+ const t=now();let cropChanged=false;state.plots.forEach(p=>{if(p.readyAt>0&&p.readyAt<=t){p.readyAt=0;cropChanged=true;}});
+ if(cropChanged&&scene)rebuildDynamic3D();
  state.cooking.forEach(d=>{if(d.readyAt<=t)d.ready=true;});
  if(t>=customerClock&&state.customers.length<4){spawnCustomer();customerClock=t+42000;}
  sceneUiClock+=1;if(sceneUiClock%24===0){renderPlots();renderBoat();renderCooking();renderCustomers();}
 }
 function boot(){
- load();renderAll();wire();resize();requestAnimationFrame(frame);
+ load();rebuildDynamic3D();renderAll();wire();resize();requestAnimationFrame(frame);
  const old=localStorage.getItem(OLD_KEY);if(old)toast('Welcome back! Your fishing progress was carried into the new farm.');
 }
 function wire(){
@@ -234,6 +237,7 @@ window.addEventListener('resize',resize);
 /* Three.js scene: smooth, rounded geometry, warm materials and soft shadows. */
 let renderer=null,scene=null,camera=null,waterMesh=null,boatGroup=null,fisherGroup=null,customerGroup=null;
 const cropMeshes=[],fishMeshes=[],customerMeshes=[];
+let plotCoords=[];
 const sphereGeo=new THREE.SphereGeometry(1,48,32);
 const mats={};
 function material(color,rough=.72){const key=String(color)+rough;if(!mats[key])mats[key]=new THREE.MeshStandardMaterial({color,roughness:rough,metalness:0});return mats[key]}
@@ -293,7 +297,7 @@ function buildScene(){
  // Winding path.
  const pathMat=material(0xe5c99b);for(let i=0;i<8;i++){const p=ellipsoid(scene,.05+i*.23,-.02,2.4+i*.34,.55,.055,.25,0xe7d0a5);p.rotation.y=-.38;}
  // garden rows and soil beds
- const plotCoords=[];
+ plotCoords=[];
  for(let i=0;i<6;i++){const x=2.1+(i%3)*1.15,z=.05+Math.floor(i/3)*1.25;plotCoords.push([x,z]);const bed=ellipsoid(scene,x,.16,z,.51,.16,.49,0x9b6542);ellipsoid(scene,x,.27,z,.45,.09,.43,0x61482f);}
  // garden border herbs
  for(let i=0;i<10;i++){const x=1.45+(i%5)*.82,z=2.0+Math.floor(i/5)*.3;ellipsoid(scene,x,.3,z,.09,.17,.09,0x4f9a59);}
