@@ -54,7 +54,7 @@ const taskTemplates=[
  {kind:'collect',title:'Gather your goods',target:6,reward:50,xp:30}
 ];
 const starterState=()=>({
- version:2,coins:180,gems:0,level:1,xp:0,inventory:{carrot:2,tomato:2},caught:{},totalFish:0,
+ version:3,storySeen:false,tutorialStep:0,tutorialDone:false,coins:180,gems:0,level:1,xp:0,inventory:{carrot:2,tomato:2},caught:{},totalFish:0,
  plots:Array.from({length:6},(_,i)=>({crop:i<2?'carrot':'tomato',readyAt:now()+i*2200})),
  boatReturnAt:0,boatTrips:0,cooking:[],customers:[{id:'c1',type:'neighbor',arrivedAt:now()}],
  served:0,harvested:0,cooked:0,earned:0,taskDay:new Date().toLocaleDateString(),tasks:[],tasksDone:0,
@@ -83,6 +83,7 @@ function load(){
   if(raw){const parsed=JSON.parse(raw);state=Object.assign(starterState(),parsed);}
   else {const old=JSON.parse(localStorage.getItem(OLD_KEY)||'null');if(old)state=migrateOld(old);}
  }catch(e){state=starterState()}
+ if(state.storySeen===undefined)state.storySeen=false;if(state.tutorialStep===undefined)state.tutorialStep=0;if(state.tutorialDone===undefined)state.tutorialDone=false;
  if(state.taskDay!==dayKey()){state.taskDay=dayKey();state.tasksDone=0;state.tasks=[];}
  if(!Array.isArray(state.tasks)||!state.tasks.length)makeDailyTasks();
  const away=Math.min(8*60*60*1000,Math.max(0,now()-(state.lastSeen||now())));
@@ -171,26 +172,11 @@ function serveCustomer(id){
 }
 function openPanel(name){
  modalOpen=true;$('modal').classList.add('show');$('modal').setAttribute('aria-hidden','false');
- if(name==='tasks')renderTasks();else if(name==='kitchen')renderKitchen();else if(name==='inventory')renderInventory();else if(name==='perks')renderPerks();
+ if(name==='tasks')renderTasks();else if(name==='kitchen')renderKitchen();else if(name==='inventory')renderInventory();else if(name==='perks')renderPerks();else if(name==='journal')renderJournal();
 }
-function openGardenPopup(index){
- const p=state.plots[index];if(!p)return;
- const c=cropBy(p.crop)||crops[0],ready=p.readyAt<=now();
- modalOpen=true;$('modal').classList.add('show');$('modal').setAttribute('aria-hidden','false');
- $('modalContent').innerHTML='<h2>🌱 Little garden</h2><p>'+c.emoji+' <b>'+c.name+'</b> is '+(ready?'ready to harvest!':'still growing. Come back in '+Math.ceil((p.readyAt-now())/1000)+' seconds.')+'</p><div class="task-meter">'+(ready?'Your crop is ready.':'Growing happily in its little plot.')+'</div>'+(ready?'<button class="pill-button" data-harvest="'+index+'">Harvest '+c.name+'</button>':'');
-}
-function openBoatPopup(){
- const out=state.boatReturnAt>now(),ready=state.boatReturnAt>0&&!out;
- modalOpen=true;$('modal').classList.add('show');$('modal').setAttribute('aria-hidden','false');
- $('modalContent').innerHTML='<h2>🛶 Fishing boat</h2><p>'+(out?'Your little boat is out fishing. It will be back in '+Math.ceil((state.boatReturnAt-now())/1000)+' seconds.':ready?'Your boat is back with a catch!':'Ready for a little fishing adventure?')+'</p><div class="task-meter">'+(out?'The pond is doing its magic.':ready?'Tap below to bring home your catch.':'Send the boat out and check back soon.')+'</div>'+(!out?'<button class="pill-button" data-boat-action="1">'+(ready?'Collect your catch':'Send fishing boat')+'</button>':'');
-}
-function openCustomerPopup(id){
- const c=state.customers.find(x=>x.id===id);if(!c)return;
- const type=customers.find(x=>x.id===c.type)||customers[0];
- const ready=state.cooking.some(d=>d.ready||d.readyAt<=now());
- modalOpen=true;$('modal').classList.add('show');$('modal').setAttribute('aria-hidden','false');
- $('modalContent').innerHTML='<h2>'+type.emoji+' '+type.name+'</h2><p>'+(ready?'A customer is ready to be served!':'Your customer is waiting patiently. Cook a dish first, then come back.')+'</p><div class="task-meter">'+(ready?'Serve a ready dish to make their day.':'No dishes are ready yet.')+'</div>'+(ready?'<button class="pill-button" data-serve="'+id+'">Serve customer</button>':'');
-}
+function openGardenPopup(index){harvest(index);}
+function openBoatPopup(){if(state.boatReturnAt&&state.boatReturnAt<=now())claimBoat();else if(!state.boatReturnAt)sendBoat();else toast('Your boat is out fishing. Come back for your catch! 🐟');}
+function openCustomerPopup(id){serveCustomer(id);}
 function closePanel(){modalOpen=false;$('modal').classList.remove('show');$('modal').setAttribute('aria-hidden','true')}
 function renderAll(){renderStats();renderPlots();renderBoat();renderCooking();renderCustomers()}
 function renderStats(){
@@ -238,11 +224,22 @@ function updateScene(){
  if(t>=customerClock&&state.customers.length<4){spawnCustomer();customerClock=t+42000;}
  sceneUiClock+=1;if(sceneUiClock%24===0){renderPlots();renderBoat();renderCooking();renderCustomers();}
 }
+const guideSteps=[['Welcome to Willowbrook!','This little island is your fresh start. Tap the garden plots to gather your first harvest.'],['A little fishing trip','Tap the wooden boat to send it out. Tap it again when it returns to collect your catch.'],['Gather what you need','Your crops and fish become ingredients. The pantry keeps track of everything you collect.'],['A kitchen of your own','At level 5, your seaside kitchen opens. Tap the restaurant to cook a dish from your ingredients.'],['Make someone smile','When a dish is ready, tap a customer to serve it and earn coins.']];
+function showGuide(){if(state.tutorialDone){$('tutorialGuide').hidden=true;return;}const step=guideSteps[Math.min(state.tutorialStep,guideSteps.length-1)];$('guideTitle').textContent=step[0];$('guideText').textContent=step[1];$('tutorialGuide').hidden=false;}
+function advanceGuide(){if(state.tutorialStep<guideSteps.length-1)state.tutorialStep++;else state.tutorialDone=true;save();showGuide();}
+function openJournal(){openPanel('journal');}
+function renderJournal(){$('modalContent').innerHTML='<h2>📖 The Willowbrook Journal</h2><p><b>Chapter 1 · A new beginning</b><br>After leaving a draining office job behind, she sets sail for a quiet break. A storm carries her to Willowbrook Island, where a kind neighbor offers her a place to stay and a neglected little farm to tend.</p><p><b>Chapter 2 · Roots and ripples</b><br>She learns to grow vegetables, fish the clear pond, and trade the things she gathers. Every harvest brings the island a little closer to home.</p><p><b>Chapter 3 · The seaside kitchen</b><br>At level 5, the old kitchen opens. Fresh ingredients become comforting meals, and the first customers arrive. One day, the tiny café may become the heart of the island.</p><p><b>How to play</b><br>Tap ready garden plots to harvest. Tap the boat to fish and again to collect. Reach level 5 to unlock the kitchen, tap it to cook, then tap waiting customers to serve. Daily tasks, levels, and perks help your farm grow.</p><button class="pill-button" id="replayGuide">Replay tutorial</button>';
+}
 function boot(){
  load();rebuildDynamic3D();renderAll();wire();resize();window.__FARMSTEAD_READY__=true;requestAnimationFrame(frame);
  const old=localStorage.getItem(OLD_KEY);if(old)toast('Welcome back! Your fishing progress was carried into the new farm.');
+ if(!state.storySeen){$('storyIntro').classList.add('show');$('storyIntro').setAttribute('aria-hidden','false');}else showGuide();
 }
 function wire(){
+ $('beginStory').addEventListener('click',()=>{$('storyIntro').classList.remove('show');$('storyIntro').setAttribute('aria-hidden','true');state.storySeen=true;state.tutorialStep=0;save();showGuide();});
+ $('guideNext').addEventListener('click',advanceGuide);
+ $('guideSkip').addEventListener('click',()=>{state.tutorialDone=true;save();showGuide();});
+ $('journalBtn').addEventListener('click',openJournal);
  $('boatAction').addEventListener('click',()=>{if(state.boatReturnAt&&state.boatReturnAt<=now())claimBoat();else if(!state.boatReturnAt)sendBoat();});
  $('plots').addEventListener('click',e=>{const b=e.target.closest('[data-plot]');if(b)harvest(Number(b.dataset.plot));});
  $('customerQueue').addEventListener('click',e=>{const b=e.target.closest('[data-customer]');if(b)serveCustomer(b.dataset.customer);});
@@ -251,6 +248,7 @@ function wire(){
  $('inventoryBtn').addEventListener('click',()=>openPanel('inventory'));
  $('perksBtn').addEventListener('click',()=>openPanel('perks'));
  $('modal').addEventListener('click',e=>{
+  if(e.target.id==='replayGuide'){closePanel();state.tutorialStep=0;state.tutorialDone=false;save();showGuide();return;}
   if(e.target.dataset.close==='modal')closePanel();
   const cook=e.target.closest('[data-cook]');if(cook){cookDish(cook.dataset.cook);renderKitchen();return;}
   const harvestBtn=e.target.closest('[data-harvest]');if(harvestBtn){harvest(Number(harvestBtn.dataset.harvest));closePanel();return;}
@@ -392,11 +390,12 @@ function animateScene(t){
 function handleSceneTap(event){
  const rect=canvas.getBoundingClientRect();pointer.x=((event.clientX-rect.left)/rect.width)*2-1;pointer.y=-((event.clientY-rect.top)/rect.height)*2+1;raycaster.setFromCamera(pointer,camera);
  const hits=raycaster.intersectObjects(scene.children,true);
- for(const hit of hits){let o=hit.object;while(o&&o!==scene){if(o.userData.plotIndex!==undefined){openGardenPopup(o.userData.plotIndex);return}if(o.userData.customerId){openCustomerPopup(o.userData.customerId);return}if(o.userData.station==='boat'){openBoatPopup();return}if(o.userData.station==='restaurant'){openPanel('kitchen');return}o=o.parent}}
+ for(const hit of hits){let o=hit.object;while(o&&o!==scene){if(o.userData.plotIndex!==undefined){harvest(o.userData.plotIndex);return}if(o.userData.customerId){serveCustomer(o.userData.customerId);return}if(o.userData.station==='boat'){if(state.boatReturnAt&&state.boatReturnAt<=now())claimBoat();else if(!state.boatReturnAt)sendBoat();else toast('Your little boat is still fishing 🐟');return}if(o.userData.station==='restaurant'){if(state.level<5){toast('Reach level 5 to restore the seaside kitchen! 🌷');return}cookRandomDish();return}o=o.parent}}
 }
 window.__FARMSTEAD_QA__={
  state:()=>JSON.parse(JSON.stringify({coins:state.coins,level:state.level,xp:state.xp,inventory:state.inventory,caught:state.caught,totalFish:state.totalFish,plots:state.plots,boatReturnAt:state.boatReturnAt,cooking:state.cooking,customers:state.customers,served:state.served,harvested:state.harvested,cooked:state.cooked,tasks:state.tasks,tasksDone:state.tasksDone,taskDay:state.taskDay})),
  renderInfo:()=>({three:THREE.REVISION,calls:renderer.info.render.calls,objects:scene.children.length}),
+ tutorial:()=>({storySeen:state.storySeen,tutorialStep:state.tutorialStep,tutorialDone:state.tutorialDone}),
  setPlotReady:i=>{state.plots[i].readyAt=0;rebuildDynamic3D();renderPlots()},
  harvest,sendBoat,claimBoat,cookDish,serveCustomer,addXP,
  setBoatReady:()=>{state.boatReturnAt=now()-1;renderBoat()},
