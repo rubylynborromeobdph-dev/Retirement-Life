@@ -366,6 +366,8 @@ function buildScene(){
  ellipsoid(house,.98,2.18,-.1,.2,.12,.2,0xffd0a1);house.children[0].castShadow=true;house.children[2].castShadow=true;
  kitchenSmokeGroup=new THREE.Group();kitchenSmokeGroup.position.set(.98,2.28,-.1);house.add(kitchenSmokeGroup);smokePuffs.length=0;
  for(let i=0;i<6;i++){const puff=new THREE.Mesh(new THREE.SphereGeometry(.13,20,16),new THREE.MeshStandardMaterial({color:0xffffff,transparent:true,opacity:0,roughness:1,depthWrite:false}));kitchenSmokeGroup.add(puff);smokePuffs.push(puff);}
+ kitchenSmokeGroup=new THREE.Group();kitchenSmokeGroup.position.set(.98,2.28,-.1);house.add(kitchenSmokeGroup);smokePuffs.length=0;
+ for(let i=0;i<6;i++){const puff=new THREE.Mesh(new THREE.SphereGeometry(.13,20,16),new THREE.MeshStandardMaterial({color:0xffffff,transparent:true,opacity:0,roughness:1,depthWrite:false}));kitchenSmokeGroup.add(puff);smokePuffs.push(puff);}
  // dock planks and boat.
  const dock=new THREE.Group();dock.position.set(-4.1,.16,-.15);scene.add(dock);
  for(let i=0;i<5;i++){const plank=ellipsoid(dock,i*.42,0,0,.23,.09,1.05,0x9a6844);plank.rotation.y=.02;}
@@ -396,6 +398,8 @@ function rebuildDynamic3D(){
 }
 function animateScene(t){
  if(waterMesh){waterMesh.position.y=.105+Math.sin(t*1.5)*.025;waterMesh.scale.y=.13+Math.sin(t*1.2)*.012;}
+ const activelyCooking=state.cooking.some(d=>!(d.ready||d.readyAt<=now()));
+ smokePuffs.forEach((p,i)=>{const phase=(t*.72+i/smokePuffs.length)%1;p.visible=activelyCooking;p.position.set(Math.sin(phase*5+i)*(.05+phase*.16),.12+phase*.78,Math.cos(phase*4+i)*.04);p.scale.setScalar(.65+phase*1.6);p.material.opacity=activelyCooking?Math.sin(Math.PI*phase)*.28:0;});
  const activelyCooking=state.cooking.some(d=>!(d.ready||d.readyAt<=now()));
  smokePuffs.forEach((p,i)=>{const phase=(t*.72+i/smokePuffs.length)%1;p.visible=activelyCooking;p.position.set(Math.sin(phase*5+i)*(.05+phase*.16),.12+phase*.78,Math.cos(phase*4+i)*.04);p.scale.setScalar(.65+phase*1.6);p.material.opacity=activelyCooking?Math.sin(Math.PI*phase)*.28:0;});
  if(boatGroup){boatGroup.position.y=.44+Math.sin(t*1.8)*.055;boatGroup.rotation.z=Math.sin(t*1.3)*.018;}
