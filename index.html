@@ -1,54 +1,64 @@
 <!doctype html>
 <html lang="en">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#a9d9d4">
-  <meta name="description" content="A cozy illustrated 2D fishing getaway. Meet cute chibi anglers, explore lush lakes, and collect curious fish.">
-  <title>Stillwater | A Cozy Fishing Getaway</title>
-  <link rel="stylesheet" href="./style.css">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#b9e5d7">
+<meta name="description" content="A cozy 3D idle farm, fishing dock and little restaurant. Harvest, cook, serve and grow.">
+<title>Stillwater Farm | A Cozy Idle Life</title>
+<link rel="stylesheet" href="./style.css">
 </head>
 <body>
-  <main id="gameShell">
-    <canvas id="world" aria-label="Stillwater illustrated isometric fishing lagoon"></canvas>
-    <header class="topbar">
-      <div class="brand"><span class="brand-mark">✿</span><span><b>STILLWATER</b><small>A LITTLE FISHING GETAWAY</small></span></div>
-      <div class="stats">
-        <div class="stat"><span>🪙</span><b id="coins">120</b></div>
-        <div class="stat"><span>✦</span><b id="level">1</b><small>LVL</small></div>
-        <div class="xp"><div class="xp-label"><span>EXPERIENCE</span><span id="xpText">0 / 100</span></div><div class="xp-track"><i id="xpFill"></i></div></div>
-      </div>
-    </header>
-    <div class="scene-heading"><span class="eyebrow">CURRENTLY AT</span><b id="spotName">Willowbend Pond</b><span id="spotDesc">A gentle place to begin</span></div>
-    <div class="side-actions">
-      <button id="musicBtn" class="glass-button" aria-label="Toggle upbeat music"><span>♫</span><b>Music off</b></button>
-      <button id="settingsBtn" class="glass-button" aria-label="Open sound settings"><span>⚙</span><b>Sound</b></button>
-      <button id="mapBtn" class="glass-button"><span>⌖</span><b>Places</b></button>
-      <button id="bookBtn" class="glass-button"><span>▤</span><b>Collection</b></button>
-      <button id="tasksBtn" class="glass-button"><span>✦</span><b>Tasks <i id="taskBadge">3</i></b></button>
-    </div>
-    <nav class="boat-controls" aria-label="Steer your boat">
-      <span class="steer-label">STEER BOAT</span>
-      <button type="button" data-move="ArrowUp" aria-label="Move boat up">▲</button>
-      <div class="steer-middle"><button type="button" data-move="ArrowLeft" aria-label="Move boat left">◀</button><span>🛶</span><button type="button" data-move="ArrowRight" aria-label="Move boat right">▶</button></div>
-      <button type="button" data-move="ArrowDown" aria-label="Move boat down">▼</button>
-    </nav>
-    <div class="fishing-status" id="statusCard" aria-live="polite"><span class="status-dot"></span><span id="statusText">The water is lovely today.</span></div>
-    <div class="catch-alert" id="catchAlert" aria-live="polite"></div>
-    <nav class="dock-controls" aria-label="Fishing controls">
-      <button id="autoBtn" class="action-button primary"><span class="action-icon">☼</span><b>Pause fishing</b><small id="autoCaption">Casting and reeling automatically</small></button>
-      <button id="upgradeBtn" class="action-button"><span class="action-icon">🪄</span><b>Improve gear</b><small>Better rods & lures</small></button>
-    </nav>
-    <div class="bottom-note">WASD / arrows or the little controls to steer <span>🌾</span></div>
-    <section id="modal" class="modal" aria-hidden="true">
-      <div class="modal-backdrop" data-close="modal"></div>
-      <div class="modal-card">
-        <button class="close-button" data-close="modal" aria-label="Close">×</button>
-        <div id="modalContent"></div>
-      </div>
-    </section>
-    <div id="toast" role="status"></div>
-  </main>
-  <script src="./game.js" defer></script>
+<main id="gameShell">
+<canvas id="world3d" aria-label="A soft, colorful 3D farm with a fishing pond, garden and restaurant"></canvas>
+<div class="sky-glow"></div>
+<header class="topbar">
+ <div class="brand"><span class="brand-mark">🌼</span><span><b>STILLWATER FARM</b><small>GROW A LITTLE HAPPINESS</small></span></div>
+ <div class="stats">
+  <div class="stat"><span>🪙</span><b id="coins">180</b></div>
+  <div class="stat"><span>⭐</span><b id="level">1</b><small>LVL</small></div>
+  <div class="xp"><div class="xp-label"><span>FARM XP</span><span id="xpText">0 / 90</span></div><div class="xp-track"><i id="xpFill"></i></div></div>
+ </div>
+</header>
+<div class="side-actions">
+ <button id="tasksBtn" class="glass-button">📋 Daily tasks <i id="taskCount">0/30</i></button>
+ <button id="inventoryBtn" class="glass-button">🧺 Pantry</button>
+ <button id="perksBtn" class="glass-button">✨ Perks</button>
+ <button id="soundBtn" class="glass-button">♫ Sound off</button>
+</div>
+<div class="scene-label"><span>YOUR LITTLE CORNER OF THE WORLD</span><b>Willowbrook Farm</b><small>Fish • Farm • Cook • Serve • Repeat</small></div>
+<button class="scene-hotspot boat-hotspot" id="boatHotspot" aria-label="Tap fishing boat">🐟 <span>Fishing dock</span></button>
+<button class="scene-hotspot farm-hotspot" id="farmHotspot" aria-label="Tap farm plots">🌱 <span>Garden</span></button>
+<button class="scene-hotspot restaurant-hotspot" id="restaurantHotspot" aria-label="Open restaurant">🍳 <span>Restaurant</span></button>
+<section class="activity-panel farm-panel">
+ <div class="panel-heading"><div><span class="eyebrow">GROW YOUR GOODS</span><b>Little garden</b></div><span>🌿</span></div>
+ <div id="plots" class="plots"></div>
+</section>
+<section class="activity-panel dock-panel">
+ <div class="panel-heading"><div><span class="eyebrow">A LITTLE ADVENTURE</span><b>Fishing boat</b></div><span>🌊</span></div>
+ <button id="boatAction" class="main-action"><span>🐟</span><b>Send fishing boat</b><small>Tap to bring home a catch</small></button>
+ <div class="tiny-stats"><span>🐟 Fish collected <b id="fishCount">0</b></span><span>🪙 Earned <b id="servedCount">0</b></span></div>
+</section>
+<section class="activity-panel restaurant-panel">
+ <div class="panel-heading"><div><span class="eyebrow">FRESH FROM YOUR KITCHEN</span><b>Restaurant</b></div><span>🥧</span></div>
+ <button id="restaurantHotspotButton" class="main-action kitchen-open"><span>🍲</span><b>Choose a dish to cook</b><small>Tap the restaurant or here</small></button>
+ <div class="tray-title">READY & COOKING</div>
+ <div id="cookingTray" class="cooking-tray"><span class="empty-note">Your kitchen is waiting for its first order ✨</span></div>
+ <div class="tray-title">CUSTOMERS IN LINE <small>Tap a customer to serve</small></div>
+ <div id="customerQueue" class="customer-queue"></div>
+</section>
+<div class="bottom-bar">
+ <div><span>🌾</span><b id="harvestCount">0</b><small>harvested</small></div>
+ <div><span>🍽️</span><b id="servedCountBottom">0</b><small>served</small></div>
+ <div><span>🎯</span><b id="taskCountBottom">30</b><small>daily goals</small></div>
+</div>
+<div id="toast" role="status" aria-live="polite"></div>
+<section id="modal" class="modal" aria-hidden="true">
+ <div class="modal-backdrop" data-close="modal"></div>
+ <div class="modal-card"><button id="closeModal" class="close-button" aria-label="Close">×</button><div id="modalContent"></div></div>
+</section>
+<div id="fallback" hidden>Your browser could not start the 3D scene. Please try a browser with WebGL enabled.</div>
+</main>
+<script src="./game.js" defer></script>
 </body>
 </html>
