@@ -50,6 +50,7 @@ try{
  assert.ok(s.inventory.bluegill===1||s.inventory.goldfish===1,'the fish is stored in the pantry');
  assert.equal(s.boatReturnAt,0,'collecting the catch clears the boat trip');
 
+ await page.evaluate(()=>window.__FARMSTEAD_QA__.setLevel(5));
  p=await page.evaluate(()=>window.__FARMSTEAD_QA__.projectWorld(.15,1.5,4.45));await page.mouse.click(p.x,p.y);
  assert.equal(await page.locator('#modal').isVisible(),false,'restaurant tap does not open an action popup');
  s=await page.evaluate(()=>window.__FARMSTEAD_QA__.state());
@@ -81,7 +82,7 @@ try{
 
  await page.evaluate(()=>window.__FARMSTEAD_QA__.save());
  const saved=await page.evaluate(()=>JSON.parse(localStorage.getItem('farmstead-idle-save-v1')));
- assert.equal(saved.version,2,'the integrated game uses its own versioned save');
+ assert.equal(saved.version,3,'the integrated game uses its own versioned save');
  await page.reload({waitUntil:'domcontentloaded'});
  await page.waitForFunction(()=>window.__FARMSTEAD_READY__===true,{timeout:15000});
  s=await page.evaluate(()=>window.__FARMSTEAD_QA__.state());
