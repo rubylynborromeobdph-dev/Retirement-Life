@@ -400,8 +400,6 @@ function animateScene(t){
  if(waterMesh){waterMesh.position.y=.105+Math.sin(t*1.5)*.025;waterMesh.scale.y=.13+Math.sin(t*1.2)*.012;}
  const activelyCooking=state.cooking.some(d=>!(d.ready||d.readyAt<=now()));
  smokePuffs.forEach((p,i)=>{const phase=(t*.72+i/smokePuffs.length)%1;p.visible=activelyCooking;p.position.set(Math.sin(phase*5+i)*(.05+phase*.16),.12+phase*.78,Math.cos(phase*4+i)*.04);p.scale.setScalar(.65+phase*1.6);p.material.opacity=activelyCooking?Math.sin(Math.PI*phase)*.28:0;});
- const activelyCooking=state.cooking.some(d=>!(d.ready||d.readyAt<=now()));
- smokePuffs.forEach((p,i)=>{const phase=(t*.72+i/smokePuffs.length)%1;p.visible=activelyCooking;p.position.set(Math.sin(phase*5+i)*(.05+phase*.16),.12+phase*.78,Math.cos(phase*4+i)*.04);p.scale.setScalar(.65+phase*1.6);p.material.opacity=activelyCooking?Math.sin(Math.PI*phase)*.28:0;});
  if(boatGroup){boatGroup.position.y=.44+Math.sin(t*1.8)*.055;boatGroup.rotation.z=Math.sin(t*1.3)*.018;}
  if(fisherGroup)fisherGroup.rotation.z=Math.sin(t*2.1)*.035;
  fishMeshes.forEach((f,i)=>{f.position.x=-4.5+(i%3)*1.1+Math.sin(t*.8+i)*.2;f.position.y=.28+Math.sin(t*2+i)*.035;f.rotation.y=Math.sin(t+i)*.15});
