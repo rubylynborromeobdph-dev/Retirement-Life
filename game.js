@@ -173,6 +173,24 @@ function openPanel(name){
  modalOpen=true;$('modal').classList.add('show');$('modal').setAttribute('aria-hidden','false');
  if(name==='tasks')renderTasks();else if(name==='kitchen')renderKitchen();else if(name==='inventory')renderInventory();else if(name==='perks')renderPerks();
 }
+function openGardenPopup(index){
+ const p=state.plots[index];if(!p)return;
+ const c=cropBy(p.crop)||crops[0],ready=p.readyAt<=now();
+ modalOpen=true;$('modal').classList.add('show');$('modal').setAttribute('aria-hidden','false');
+ $('modalContent').innerHTML='<h2>🌱 Little garden</h2><p>'+c.emoji+' <b>'+c.name+'</b> is '+(ready?'ready to harvest!':'still growing. Come back in '+Math.ceil((p.readyAt-now())/1000)+' seconds.')+'</p><div class="task-meter">'+(ready?'Your crop is ready.':'Growing happily in its little plot.')+'</div>'+(ready?'<button class="pill-button" data-harvest="'+index+'">Harvest '+c.name+'</button>':'');
+}
+function openBoatPopup(){
+ const out=state.boatReturnAt>now(),ready=state.boatReturnAt>0&&!out;
+ modalOpen=true;$('modal').classList.add('show');$('modal').setAttribute('aria-hidden','false');
+ $('modalContent').innerHTML='<h2>🛶 Fishing boat</h2><p>'+(out?'Your little boat is out fishing. It will be back in '+Math.ceil((state.boatReturnAt-now())/1000)+' seconds.':ready?'Your boat is back with a catch!':'Ready for a little fishing adventure?')+'</p><div class="task-meter">'+(out?'The pond is doing its magic.':ready?'Tap below to bring home your catch.':'Send the boat out and check back soon.')+'</div>'+(!out?'<button class="pill-button" data-boat-action="1">'+(ready?'Collect your catch':'Send fishing boat')+'</button>':'');
+}
+function openCustomerPopup(id){
+ const c=state.customers.find(x=>x.id===id);if(!c)return;
+ const type=customers.find(x=>x.id===c.type)||customers[0];
+ const ready=state.cooking.some(d=>d.ready||d.readyAt<=now());
+ modalOpen=true;$('modal').classList.add('show');$('modal').setAttribute('aria-hidden','false');
+ $('modalContent').innerHTML='<h2>'+type.emoji+' '+type.name+'</h2><p>'+(ready?'A customer is ready to be served!':'Your customer is waiting patiently. Cook a dish first, then come back.')+'</p><div class="task-meter">'+(ready?'Serve a ready dish to make their day.':'No dishes are ready yet.')+'</div>'+(ready?'<button class="pill-button" data-serve="'+id+'">Serve customer</button>':'');
+}
 function closePanel(){modalOpen=false;$('modal').classList.remove('show');$('modal').setAttribute('aria-hidden','true')}
 function renderAll(){renderStats();renderPlots();renderBoat();renderCooking();renderCustomers()}
 function renderStats(){
@@ -232,7 +250,13 @@ function wire(){
  $('tasksBtn').addEventListener('click',()=>openPanel('tasks'));
  $('inventoryBtn').addEventListener('click',()=>openPanel('inventory'));
  $('perksBtn').addEventListener('click',()=>openPanel('perks'));
- $('modal').addEventListener('click',e=>{if(e.target.dataset.close==='modal')closePanel();const b=e.target.closest('[data-cook]');if(b){cookDish(b.dataset.cook);renderKitchen();}});
+ $('modal').addEventListener('click',e=>{
+  if(e.target.dataset.close==='modal')closePanel();
+  const cook=e.target.closest('[data-cook]');if(cook){cookDish(cook.dataset.cook);renderKitchen();return;}
+  const harvestBtn=e.target.closest('[data-harvest]');if(harvestBtn){harvest(Number(harvestBtn.dataset.harvest));closePanel();return;}
+  const boatBtn=e.target.closest('[data-boat-action]');if(boatBtn){if(state.boatReturnAt&&state.boatReturnAt<=now())claimBoat();else if(!state.boatReturnAt)sendBoat();openBoatPopup();return;}
+  const serveBtn=e.target.closest('[data-serve]');if(serveBtn){serveCustomer(serveBtn.dataset.serve);closePanel();}
+ });
  $('soundBtn').addEventListener('click',()=>{state.sound=!state.sound;$('soundBtn').textContent=state.sound?'♫ Sound on':'♫ Sound off';if(state.sound)tone(660,.12);save()});
  $('closeModal').addEventListener('click',closePanel);
  document.addEventListener('keydown',e=>{if(e.key==='Escape')closePanel()});
@@ -368,7 +392,7 @@ function animateScene(t){
 function handleSceneTap(event){
  const rect=canvas.getBoundingClientRect();pointer.x=((event.clientX-rect.left)/rect.width)*2-1;pointer.y=-((event.clientY-rect.top)/rect.height)*2+1;raycaster.setFromCamera(pointer,camera);
  const hits=raycaster.intersectObjects(scene.children,true);
- for(const hit of hits){let o=hit.object;while(o&&o!==scene){if(o.userData.plotIndex!==undefined){harvest(o.userData.plotIndex);return}if(o.userData.customerId){serveCustomer(o.userData.customerId);return}if(o.userData.station==='boat'){if(state.boatReturnAt&&state.boatReturnAt<=now())claimBoat();else if(!state.boatReturnAt)sendBoat();return}if(o.userData.station==='restaurant'){cookRandomDish();return}o=o.parent}}
+ for(const hit of hits){let o=hit.object;while(o&&o!==scene){if(o.userData.plotIndex!==undefined){openGardenPopup(o.userData.plotIndex);return}if(o.userData.customerId){openCustomerPopup(o.userData.customerId);return}if(o.userData.station==='boat'){openBoatPopup();return}if(o.userData.station==='restaurant'){openPanel('kitchen');return}o=o.parent}}
 }
 window.__FARMSTEAD_QA__={
  state:()=>JSON.parse(JSON.stringify({coins:state.coins,level:state.level,xp:state.xp,inventory:state.inventory,caught:state.caught,totalFish:state.totalFish,plots:state.plots,boatReturnAt:state.boatReturnAt,cooking:state.cooking,customers:state.customers,served:state.served,harvested:state.harvested,cooked:state.cooked,tasks:state.tasks,tasksDone:state.tasksDone,taskDay:state.taskDay})),
