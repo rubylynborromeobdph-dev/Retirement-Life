@@ -254,7 +254,7 @@ function wire(){
   if(e.target.dataset.close==='modal')closePanel();
   const cook=e.target.closest('[data-cook]');if(cook){cookDish(cook.dataset.cook);renderKitchen();return;}
   const harvestBtn=e.target.closest('[data-harvest]');if(harvestBtn){harvest(Number(harvestBtn.dataset.harvest));closePanel();return;}
-  const boatBtn=e.target.closest('[data-boat-action]');if(boatBtn){if(state.boatReturnAt&&state.boatReturnAt<=now())claimBoat();else if(!state.boatReturnAt)sendBoat();openBoatPopup();return;}
+  const boatBtn=e.target.closest('[data-boat-action]');if(boatBtn){if(state.boatReturnAt&&state.boatReturnAt<=now()){claimBoat();closePanel();}else if(!state.boatReturnAt){sendBoat();openBoatPopup();}return;}
   const serveBtn=e.target.closest('[data-serve]');if(serveBtn){serveCustomer(serveBtn.dataset.serve);closePanel();}
  });
  $('soundBtn').addEventListener('click',()=>{state.sound=!state.sound;$('soundBtn').textContent=state.sound?'♫ Sound on':'♫ Sound off';if(state.sound)tone(660,.12);save()});
