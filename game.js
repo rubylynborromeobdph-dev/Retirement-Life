@@ -178,7 +178,7 @@ function openGardenPopup(index){harvest(index);}
 function openBoatPopup(){if(state.boatReturnAt&&state.boatReturnAt<=now())claimBoat();else if(!state.boatReturnAt)sendBoat();else toast('Your boat is out fishing. Come back for your catch! 🐟');}
 function openCustomerPopup(id){serveCustomer(id);}
 function closePanel(){modalOpen=false;$('modal').classList.remove('show');$('modal').setAttribute('aria-hidden','true')}
-function renderAll(){renderStats();renderPlots();renderBoat();renderCooking();renderCustomers()}
+function renderAll(){renderStats();renderPlots();renderBoat();renderCooking();renderCustomers();renderServingTable()}
 function renderStats(){
  $('coins').textContent=Math.floor(state.coins).toLocaleString();$('level').textContent=state.level;
  $('xpText').textContent=state.xp+' / '+xpNeed();$('xpFill').style.width=Math.min(100,state.xp/xpNeed()*100)+'%';
@@ -211,7 +211,20 @@ function renderBoat(){
  $('boatAction').classList.toggle('returning',out);
 }
 function renderCooking(){
- $('cookingTray').innerHTML=state.cooking.map((d,i)=>{const r=recipeBy(d.id),ready=d.ready||d.readyAt<=now();return '<button class="tray-item '+(ready?'ready':'')+'" data-kitchen="1"><span>'+r.emoji+'</span><b>'+r.name+'</b><small>'+(ready?'Ready to serve':'Cooking '+Math.ceil((d.readyAt-now())/1000)+'s')+'</small></button>'}).join('')||'<span class="empty-note">Your kitchen is waiting for its first order ✨</span>';
+ $('cookingTray').innerHTML=state.cooking.map(d=>{const r=recipeBy(d.id),ready=d.ready||d.readyAt<=now();return '<div class="tray-item '+(ready?'ready':'')+'"><span>'+r.emoji+'</span><b>'+r.name+'</b><small>'+(ready?'Ready to serve':'Cooking '+Math.ceil((d.readyAt-now())/1000)+'s')+'</small></div>'}).join('')||'<span class="empty-note">Your kitchen is waiting for its first order ✨</span>';
+ renderServingTable();
+}
+function renderServingTable(){
+ const ready=state.cooking.filter(d=>d.ready||d.readyAt<=now());
+ const active=state.cooking.filter(d=>!(d.ready||d.readyAt<=now()));
+ $('readyTotal').textContent=ready.length+' ready';
+ $('cookingCount').textContent=active.length+' cooking';
+ $('cookingStatus').textContent=active.length?'🔥 Kitchen is cooking':'🍃 Kitchen is resting';
+ $('servingStock').innerHTML=recipes.filter(r=>r.level<=state.level).map(r=>{
+  const count=ready.filter(d=>d.id===r.id).length,working=active.filter(d=>d.id===r.id).length;
+  if(!count&&!working)return '';
+  return '<div class="stock-row"><span class="stock-dish">'+r.emoji+'</span><span class="stock-name">'+r.name+'</span><b class="stock-ready">× '+count+'</b><small>'+(working?'+'+working+' cooking':'Ready')+'</small></div>';
+ }).join('')||'<span class="stock-empty">No dishes in stock yet. Cook a recipe to fill the table!</span>';
 }
 function renderCustomers(){
  $('customerQueue').innerHTML=state.customers.map(c=>{const t=customers.find(x=>x.id===c.type)||customers[0];return '<button class="customer-button" data-customer="'+c.id+'"><span>'+t.emoji+'</span><b>'+t.name+'</b><small>Tap to serve</small></button>'}).join('')||'<span class="empty-note">A quiet moment. Customers will arrive soon.</span>';
@@ -222,7 +235,7 @@ function updateScene(){
  if(cropChanged&&scene)rebuildDynamic3D();
  state.cooking.forEach(d=>{if(d.readyAt<=t)d.ready=true;});
  if(t>=customerClock&&state.customers.length<4){spawnCustomer();customerClock=t+42000;}
- sceneUiClock+=1;if(sceneUiClock%24===0){renderPlots();renderBoat();renderCooking();renderCustomers();}
+ sceneUiClock+=1;if(sceneUiClock%12===0){renderPlots();renderBoat();renderCooking();renderCustomers();renderServingTable();}
 }
 const guideSteps=[['Welcome to Willowbrook!','This little island is your fresh start. Tap the garden plots to gather your first harvest.'],['A little fishing trip','Tap the wooden boat to send it out. Tap it again when it returns to collect your catch.'],['Gather what you need','Your crops and fish become ingredients. The pantry keeps track of everything you collect.'],['A kitchen of your own','At level 5, your seaside kitchen opens. Tap the restaurant to cook a dish from your ingredients.'],['Make someone smile','When a dish is ready, tap a customer to serve it and earn coins.']];
 function showGuide(){if(state.tutorialDone){$('tutorialGuide').hidden=true;return;}const step=guideSteps[Math.min(state.tutorialStep,guideSteps.length-1)];$('guideTitle').textContent=step[0];$('guideText').textContent=step[1];$('tutorialGuide').hidden=false;}
@@ -267,7 +280,7 @@ window.addEventListener('resize',resize);
 
 
 /* Three.js scene: smooth, rounded geometry, warm materials and soft shadows. */
-let renderer=null,scene=null,camera=null,waterMesh=null,boatGroup=null,fisherGroup=null,customerGroup=null;
+let renderer=null,scene=null,camera=null,waterMesh=null,boatGroup=null,fisherGroup=null,customerGroup=null,kitchenSmokeGroup=null;const smokePuffs=[];
 const cropMeshes=[],fishMeshes=[],customerMeshes=[],plotGroups=[];
 let plotCoords=[];
 const raycaster=new THREE.Raycaster(),pointer=new THREE.Vector2();
@@ -351,6 +364,8 @@ function buildScene(){
  ellipsoid(house,0,.46,1.19,.27,.52,.13,0x95664a);
  capsule(house,.98,1.88,-.1,.16,.55,0xc77b60);
  ellipsoid(house,.98,2.18,-.1,.2,.12,.2,0xffd0a1);house.children[0].castShadow=true;house.children[2].castShadow=true;
+ kitchenSmokeGroup=new THREE.Group();kitchenSmokeGroup.position.set(.98,2.28,-.1);house.add(kitchenSmokeGroup);smokePuffs.length=0;
+ for(let i=0;i<6;i++){const puff=new THREE.Mesh(new THREE.SphereGeometry(.13,20,16),new THREE.MeshStandardMaterial({color:0xffffff,transparent:true,opacity:0,roughness:1,depthWrite:false}));kitchenSmokeGroup.add(puff);smokePuffs.push(puff);}
  // dock planks and boat.
  const dock=new THREE.Group();dock.position.set(-4.1,.16,-.15);scene.add(dock);
  for(let i=0;i<5;i++){const plank=ellipsoid(dock,i*.42,0,0,.23,.09,1.05,0x9a6844);plank.rotation.y=.02;}
@@ -381,6 +396,8 @@ function rebuildDynamic3D(){
 }
 function animateScene(t){
  if(waterMesh){waterMesh.position.y=.105+Math.sin(t*1.5)*.025;waterMesh.scale.y=.13+Math.sin(t*1.2)*.012;}
+ const activelyCooking=state.cooking.some(d=>!(d.ready||d.readyAt<=now()));
+ smokePuffs.forEach((p,i)=>{const phase=(t*.72+i/smokePuffs.length)%1;p.visible=activelyCooking;p.position.set(Math.sin(phase*5+i)*(.05+phase*.16),.12+phase*.78,Math.cos(phase*4+i)*.04);p.scale.setScalar(.65+phase*1.6);p.material.opacity=activelyCooking?Math.sin(Math.PI*phase)*.28:0;});
  if(boatGroup){boatGroup.position.y=.44+Math.sin(t*1.8)*.055;boatGroup.rotation.z=Math.sin(t*1.3)*.018;}
  if(fisherGroup)fisherGroup.rotation.z=Math.sin(t*2.1)*.035;
  fishMeshes.forEach((f,i)=>{f.position.x=-4.5+(i%3)*1.1+Math.sin(t*.8+i)*.2;f.position.y=.28+Math.sin(t*2+i)*.035;f.rotation.y=Math.sin(t+i)*.15});
@@ -394,7 +411,8 @@ function handleSceneTap(event){
 }
 window.__FARMSTEAD_QA__={
  state:()=>JSON.parse(JSON.stringify({coins:state.coins,level:state.level,xp:state.xp,inventory:state.inventory,caught:state.caught,totalFish:state.totalFish,plots:state.plots,boatReturnAt:state.boatReturnAt,cooking:state.cooking,customers:state.customers,served:state.served,harvested:state.harvested,cooked:state.cooked,tasks:state.tasks,tasksDone:state.tasksDone,taskDay:state.taskDay})),
- renderInfo:()=>({three:THREE.REVISION,calls:renderer.info.render.calls,objects:scene.children.length}),
+ renderInfo:()=>({three:THREE.REVISION,calls:renderer.info.render.calls,objects:scene.children.length,smokePuffs:smokePuffs.length}),
+ servingStock:()=>({ready:state.cooking.filter(d=>d.ready||d.readyAt<=now()).map(d=>d.id),cooking:state.cooking.filter(d=>!(d.ready||d.readyAt<=now())).map(d=>d.id)}),
  tutorial:()=>({storySeen:state.storySeen,tutorialStep:state.tutorialStep,tutorialDone:state.tutorialDone}),
  setPlotReady:i=>{state.plots[i].readyAt=0;rebuildDynamic3D();renderPlots()},
  harvest,sendBoat,claimBoat,cookDish,serveCustomer,addXP,
