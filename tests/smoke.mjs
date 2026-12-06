@@ -10,7 +10,8 @@ page.on('console',m=>{if(m.type()==='error')errors.push(m.text())});
 
 try{
  await page.goto('http://127.0.0.1:4173/?qa=1',{waitUntil:'domcontentloaded'});
- await page.waitForFunction(()=>window.__FARMSTEAD_READY__===true,{timeout:15000});
+ await page.waitForTimeout(5000);
+ assert.equal(await page.evaluate(()=>window.__FARMSTEAD_READY__===true),true,'3D startup did not complete. Browser errors: '+errors.join(' | '));
  await page.waitForTimeout(700);
  assert.equal(await page.title(),'Stillwater Farm | A Cozy Idle Life');
  assert.equal(await page.locator('#world3d').count(),1,'the game has a dedicated 3D canvas');
