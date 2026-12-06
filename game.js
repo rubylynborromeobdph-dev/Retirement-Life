@@ -184,9 +184,13 @@ function renderInventory(){
  $('modalContent').innerHTML='<h2>🧺 Your pantry</h2><p>Everything you gather for your little business.</p><div class="inventory-grid">'+[...crops,...fish].filter(x=>x.level<=state.level).map(x=>'<div class="inventory-item"><span>'+x.emoji+'</span><b>'+x.name+'</b><small>× '+(state.inventory[x.id]||0)+'</small></div>').join('')+'</div>';
 }
 function renderPerks(){
- $('modalContent').innerHTML='<h2>✨ Farm progress</h2><p>Every level brings a reward and opens something new.</p><div class="perk-list">'+Array.from({length:Math.max(0,state.level-1)},(_,i)=>i+2).map(l=>{const c=crops.find(x=>x.level===l),f=fish.find(x=>x.level===l),r=recipes.find(x=>x.level===l),u=customers.find(x=>x.level===l);return '<div class="perk-row"><b>Level '+l+'</b><span>'+(c?c.emoji+' '+c.name+' seeds':f?f.emoji+' '+f.name:r?r.emoji+' '+r.name:u?u.emoji+' '+u.name:'🪙 Bonus coins and faster production')+'</span></div>'}).join('')||'<p>Your first level perk is just around the corner!</p>'}</div>';
+ const items=Array.from({length:Math.max(0,state.level-1)},(_,i)=>i+2).map(l=>{
+  const c=crops.find(x=>x.level===l),f=fish.find(x=>x.level===l),r=recipes.find(x=>x.level===l),u=customers.find(x=>x.level===l);
+  const label=c?c.emoji+' '+c.name+' seeds':f?f.emoji+' '+f.name:r?r.emoji+' '+r.name:u?u.emoji+' '+u.name:'🪙 Bonus coins and faster production';
+  return '<div class="perk-row"><b>Level '+l+'</b><span>'+label+'</span></div>';
+ }).join('')||'<p>Your first level perk is just around the corner!</p>';
+ $('modalContent').innerHTML='<h2>✨ Farm progress</h2><p>Every level brings a reward and opens something new.</p><div class="perk-list">'+items+'</div>';
 }
-function renderAll(){renderStats();renderPlots();renderBoat();renderCooking();renderCustomers()}
 function renderPlots(){
  $('plots').innerHTML=state.plots.map((p,i)=>{const c=cropBy(p.crop)||crops[0],ready=p.readyAt<=now(),progress=ready?100:Math.max(0,100-(p.readyAt-now())/c.time*100);return '<button class="plot-button '+(ready?'ready':'growing')+'" data-plot="'+i+'"><span class="plot-crop">'+(ready?c.emoji:'🌱')+'</span><b>'+c.name+'</b><small>'+(ready?'Tap to harvest':Math.ceil((p.readyAt-now())/1000)+'s')+'</small><i><em style="width:'+progress+'%"></em></i></button>'}).join('');
 }
