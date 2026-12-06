@@ -31,7 +31,7 @@ try{
  assert.equal(s.plots.length,6,'six garden plots are available');
 
  await page.evaluate(()=>window.__FARMSTEAD_QA__.setPlotReady(0));
- await page.locator('#plots [data-plot="0"]').click();
+ let p=await page.evaluate(()=>window.__FARMSTEAD_QA__.projectWorld(2.1,.5,.05));await page.mouse.click(p.x,p.y);
  s=await page.evaluate(()=>window.__FARMSTEAD_QA__.state());
  assert.equal(s.harvested,1,'tapping a ready plot harvests produce');
  assert.equal(s.inventory.carrot,3,'harvested produce is added to the pantry');
@@ -39,21 +39,18 @@ try{
  assert.ok(s.xp>0,'harvesting earns player XP');
 
  await page.evaluate(()=>window.__FARMSTEAD_QA__.setBoatReady());
- await page.locator('#boatAction').click();
+ p=await page.evaluate(()=>window.__FARMSTEAD_QA__.projectWorld(-3.1,.5,-1.8));await page.mouse.click(p.x,p.y);
  s=await page.evaluate(()=>window.__FARMSTEAD_QA__.state());
  assert.equal(s.totalFish,1,'collecting a returned boat adds a fish');
  assert.ok(s.inventory.bluegill===1||s.inventory.goldfish===1,'the fish is stored in the pantry');
  assert.equal(s.boatReturnAt,0,'collecting the catch clears the boat trip');
 
- await page.locator('#restaurantHotspotButton').click();
- assert.equal(await page.locator('[data-cook="salad"]').count(),1,'the starter recipe is available');
- await page.locator('[data-cook="salad"]').click();
+ p=await page.evaluate(()=>window.__FARMSTEAD_QA__.projectWorld(.15,1.5,4.45));await page.mouse.click(p.x,p.y);
  s=await page.evaluate(()=>window.__FARMSTEAD_QA__.state());
  assert.equal(s.cooked,1,'choosing a recipe starts cooking');
  assert.equal(s.cooking.length,1,'a cooking order is added to the kitchen');
- await page.locator('#closeModal').click();
  await page.evaluate(()=>window.__FARMSTEAD_QA__.readyCooking());
- await page.locator('#customerQueue [data-customer]').first().click();
+ p=await page.evaluate(()=>window.__FARMSTEAD_QA__.projectWorld(1.9,1.0,3.0));await page.mouse.click(p.x,p.y);
  s=await page.evaluate(()=>window.__FARMSTEAD_QA__.state());
  assert.equal(s.served,1,'tapping a waiting customer serves a ready dish');
  assert.equal(s.cooking.length,0,'serving consumes the finished dish');
@@ -86,9 +83,9 @@ try{
 
  await page.setViewportSize({width:390,height:844});
  await page.waitForTimeout(250);
- assert.equal(await page.locator('#plots').isVisible(),true,'garden plots remain available on mobile');
- assert.equal(await page.locator('#boatAction').isVisible(),true,'fishing remains available on mobile');
- assert.equal(await page.locator('#restaurantHotspotButton').isVisible(),true,'cooking remains available on mobile');
+ assert.equal(await page.locator('.activity-panel').first().isVisible(),false,'old tap-choice panels stay hidden on mobile');
+ assert.equal(await page.locator('.scene-hotspot').count(),0,'floating scene hotspot buttons are removed');
+ assert.equal(await page.locator('#world3d').isVisible(),true,'the 3D world remains the touch surface on mobile');
 
  assert.ok(requests.every(url=>url.startsWith('http://127.0.0.1:4173/')),'all runtime assets are locally bundled');
  assert.deepEqual(errors,[],'there are no browser errors');
