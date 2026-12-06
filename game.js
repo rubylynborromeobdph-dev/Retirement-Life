@@ -241,14 +241,15 @@ window.addEventListener('resize',resize);
 
 /* Three.js scene: smooth, rounded geometry, warm materials and soft shadows. */
 let renderer=null,scene=null,camera=null,waterMesh=null,boatGroup=null,fisherGroup=null,customerGroup=null;
-const cropMeshes=[],fishMeshes=[],customerMeshes=[];
+const cropMeshes=[],fishMeshes=[],customerMeshes=[],plotGroups=[];
 let plotCoords=[];
+const raycaster=new THREE.Raycaster(),pointer=new THREE.Vector2();
 const sphereGeo=new THREE.SphereGeometry(1,48,32);
 const mats={};
 function material(color,rough=.72){const key=String(color)+rough;if(!mats[key])mats[key]=new THREE.MeshStandardMaterial({color,roughness:rough,metalness:0});return mats[key]}
 function physical(color){return new THREE.MeshPhysicalMaterial({color,roughness:.66,metalness:0,sheen:.22,sheenColor:0xffc5a8})}
-function ellipsoid(parent,x,y,z,sx,sy,sz,color,rough=.72){const m=new THREE.Mesh(sphereGeo,material(color,rough));m.position.set(x,y,z);m.scale.set(sx,sy,sz);m.castShadow=true;m.receiveShadow=true;parent.add(m);return m}
-function capsule(parent,x,y,z,r,length,color,rotation=0){const g=new THREE.CapsuleGeometry(r,length,8,32),m=new THREE.Mesh(g,material(color));m.position.set(x,y,z);m.rotation.z=rotation;m.castShadow=true;m.receiveShadow=true;parent.add(m);return m}
+function ellipsoid(parent,x,y,z,sx,sy,sz,color,rough=.72){const m=new THREE.Mesh(sphereGeo,material(color,rough));m.position.set(x,y,z);m.scale.set(sx,sy,sz);m.castShadow=false;m.receiveShadow=true;parent.add(m);return m}
+function capsule(parent,x,y,z,r,length,color,rotation=0){const g=new THREE.CapsuleGeometry(r,length,8,32),m=new THREE.Mesh(g,material(color));m.position.set(x,y,z);m.rotation.z=rotation;m.castShadow=false;m.receiveShadow=true;parent.add(m);return m}
 function roundedCharacter(parent,x,z,shirt,hair,skin=0xffc8a8,scale=1){
  const g=new THREE.Group();g.position.set(x,0,z);g.scale.setScalar(scale);parent.add(g);
  capsule(g,0,.43,0,.19,.42,shirt);
@@ -259,6 +260,7 @@ function roundedCharacter(parent,x,z,shirt,hair,skin=0xffc8a8,scale=1){
  ellipsoid(g,-.12,.96,.276,.055,.075,.045,0x17212b,.28);ellipsoid(g,.12,.96,.276,.055,.075,.045,0x17212b,.28);
  ellipsoid(g,-.137,.985,.316,.019,.024,.012,0xffffff,.2);ellipsoid(g,.105,.985,.316,.019,.024,.012,0xffffff,.2);
  ellipsoid(g,-.22,.85,.265,.075,.04,.025,0xf28c92);ellipsoid(g,.22,.85,.265,.075,.04,.025,0xf28c92);
+ ellipsoid(g,0,.895,.325,.035,.028,.025,0xe99b8e,.55);
  // tiny curved lash strokes above the glossy eyes
  const lashMat=material(0x34252a,.8);
  [-.12,.12].forEach(ex=>{const curve=new THREE.CatmullRomCurve3([new THREE.Vector3(ex-.055,1.045,.30),new THREE.Vector3(ex,1.075,.32),new THREE.Vector3(ex+.05,1.045,.30)]);const lash=new THREE.Mesh(new THREE.TubeGeometry(curve,10,.012,6,false),lashMat);g.add(lash)});
@@ -272,6 +274,7 @@ function tree(parent,x,z,s=1){
  ellipsoid(g,-.43,1.3,.06,.52,.58,.52,0x66b975);
  ellipsoid(g,.4,1.35,-.08,.54,.62,.53,0x5aa968);
  ellipsoid(g,.04,1.83,.02,.52,.55,.5,0x72bd79);
+ g.children[0].castShadow=true;g.children[1].castShadow=true;
  return g;
 }
 function fishModel(parent,x,y,z,color=0xf6a95e,s=1){
@@ -285,10 +288,10 @@ function buildScene(){
  scene=new THREE.Scene();scene.background=new THREE.Color(0xbce4e5);scene.fog=new THREE.Fog(0xbce4e5,24,48);
  camera=new THREE.PerspectiveCamera(39,canvas.clientWidth/Math.max(1,canvas.clientHeight),.1,90);camera.position.set(10.5,13.5,16.5);camera.lookAt(0,.35,0);
  renderer=new THREE.WebGLRenderer({canvas,antialias:true,alpha:false,powerPreference:'high-performance'});
- renderer.setPixelRatio(Math.min(devicePixelRatio||1,2));renderer.setSize(canvas.clientWidth,canvas.clientHeight,false);
+ renderer.setPixelRatio(Math.min(devicePixelRatio||1,1.5));renderer.setSize(canvas.clientWidth,canvas.clientHeight,false);
  renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.12;
  const hemi=new THREE.HemisphereLight(0xe7fbff,0x6f8c60,2.0);scene.add(hemi);
- const sun=new THREE.DirectionalLight(0xffe2b7,3.1);sun.position.set(-7,13,8);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);sun.shadow.camera.left=-13;sun.shadow.camera.right=13;sun.shadow.camera.top=13;sun.shadow.camera.bottom=-13;sun.shadow.bias=-.00025;sun.shadow.radius=5;scene.add(sun);
+ const sun=new THREE.DirectionalLight(0xffe2b7,3.1);sun.position.set(-7,13,8);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);sun.shadow.camera.left=-13;sun.shadow.camera.right=13;sun.shadow.camera.top=13;sun.shadow.camera.bottom=-13;sun.shadow.bias=-.00025;sun.shadow.radius=3;scene.add(sun);
  const fill=new THREE.DirectionalLight(0xc6f2ff,.85);fill.position.set(8,7,-9);scene.add(fill);
  // Rounded island lawn and soft sandy edge, with no sharp cube silhouettes.
  ellipsoid(scene,0,-.56,0,8.6,.64,7.3,0x9bc77d);
@@ -302,16 +305,16 @@ function buildScene(){
  // Winding path.
  const pathMat=material(0xe5c99b);for(let i=0;i<8;i++){const p=ellipsoid(scene,.05+i*.23,-.02,2.4+i*.34,.55,.055,.25,0xe7d0a5);p.rotation.y=-.38;}
  // garden rows and soil beds
- plotCoords=[];
- for(let i=0;i<6;i++){const x=2.1+(i%3)*1.15,z=.05+Math.floor(i/3)*1.25;plotCoords.push([x,z]);const bed=ellipsoid(scene,x,.16,z,.51,.16,.49,0x9b6542);ellipsoid(scene,x,.27,z,.45,.09,.43,0x61482f);}
+ plotCoords=[];plotGroups.length=0;
+ for(let i=0;i<6;i++){const x=2.1+(i%3)*1.15,z=.05+Math.floor(i/3)*1.25;plotCoords.push([x,z]);const pg=new THREE.Group();pg.position.set(x,0,z);pg.userData.plotIndex=i;scene.add(pg);plotGroups.push(pg);const bed=ellipsoid(pg,0,.16,0,.51,.16,.49,0x9b6542);ellipsoid(pg,0,.27,0,.45,.09,.43,0x61482f);bed.castShadow=true;}
  // garden border herbs
  for(let i=0;i<10;i++){const x=1.45+(i%5)*.82,z=2.0+Math.floor(i/5)*.3;ellipsoid(scene,x,.3,z,.09,.17,.09,0x4f9a59);}
  // trees frame the little world.
  [[-6,-4.7,1.1],[-4.9,4.4,.85],[5.8,-4.8,1.05],[6.3,4.5,1.05],[-1.1,-5.5,.78],[4.7,-1.5,.7]].forEach(a=>tree(scene,a[0],a[1],a[2]));
  // flower clusters around the garden.
- for(let i=0;i<22;i++){const x=-5.6+(i%11)*1.08,z=3.6+Math.floor(i/11)*.5;ellipsoid(scene,x,.18,z,.07,.07,.07,i%2?0xffd77d:0xf49aab);}
+ for(let i=0;i<14;i++){const x=-5.6+(i%7)*1.08,z=3.6+Math.floor(i/7)*.5;ellipsoid(scene,x,.18,z,.07,.07,.07,i%2?0xffd77d:0xf49aab);}
  // Restaurant with pillowy walls, arched dome roof and rounded trim.
- const house=new THREE.Group();house.position.set(.15,0,4.45);scene.add(house);
+ const house=new THREE.Group();house.position.set(.15,0,4.45);house.userData.station='restaurant';scene.add(house);
  ellipsoid(house,0,.72,0,1.55,1.08,1.28,0xffe6bd);
  ellipsoid(house,0,.24,0,1.64,.24,1.34,0xc8895f);
  const domeGeo=new THREE.SphereGeometry(1,48,32,0,Math.PI*2,0,Math.PI/2);
@@ -320,16 +323,16 @@ function buildScene(){
  ellipsoid(house,.48,.75,1.13,.36,.43,.12,0x9bc9d2);
  ellipsoid(house,0,.46,1.19,.27,.52,.13,0x95664a);
  capsule(house,.98,1.88,-.1,.16,.55,0xc77b60);
- ellipsoid(house,.98,2.18,-.1,.2,.12,.2,0xffd0a1);
+ ellipsoid(house,.98,2.18,-.1,.2,.12,.2,0xffd0a1);house.children[0].castShadow=true;house.children[2].castShadow=true;
  // dock planks and boat.
  const dock=new THREE.Group();dock.position.set(-4.1,.16,-.15);scene.add(dock);
  for(let i=0;i<5;i++){const plank=ellipsoid(dock,i*.42,0,0,.23,.09,1.05,0x9a6844);plank.rotation.y=.02;}
- boatGroup=new THREE.Group();boatGroup.position.set(-3.1,.44,-1.8);boatGroup.rotation.y=-.34;scene.add(boatGroup);
+ boatGroup=new THREE.Group();boatGroup.userData.station='boat';boatGroup.position.set(-3.1,.44,-1.8);boatGroup.rotation.y=-.34;scene.add(boatGroup);
  ellipsoid(boatGroup,0,0,0,.95,.22,.48,0x8a4f35);
  ellipsoid(boatGroup,0,.14,0,.78,.09,.34,0xc28a52);
  ellipsoid(boatGroup,0,.23,-.06,.42,.07,.22,0x6d4a35);
  // smooth curved bow and stern caps
- ellipsoid(boatGroup,0,.04,.43,.35,.16,.19,0xa96743);ellipsoid(boatGroup,0,.04,-.43,.35,.16,.19,0xa96743);
+ ellipsoid(boatGroup,0,.04,.43,.35,.16,.19,0xa96743);ellipsoid(boatGroup,0,.04,-.43,.35,.16,.19,0xa96743);boatGroup.children[0].castShadow=true;boatGroup.children[1].castShadow=true;
  fisherGroup=roundedCharacter(boatGroup,0,.02,0xd8796e,0x49312c,0xffc9ac,.84);fisherGroup.position.set(0,.24,0);
  // a little fishing pole and line
  capsule(boatGroup,.43,.58,-.08,.035,.75,0x8b6448,-.65);
@@ -338,16 +341,16 @@ function buildScene(){
  // Customer chibis waiting beside the restaurant.
  customerGroup=new THREE.Group();scene.add(customerGroup);
  // Small underwater fish, animated in a loose school.
- for(let i=0;i<6;i++)fishMeshes.push(fishModel(scene,-4.5+(i%3)*1.1,.28,-2.4+Math.floor(i/3)*.8,i%2?0xf6b36d:0xf08e80,.65+Math.random()*.25));
+ for(let i=0;i<4;i++)fishMeshes.push(fishModel(scene,-4.5+(i%3)*1.1,.28,-2.4+Math.floor(i/3)*.8,i%2?0xf6b36d:0xf08e80,.65+Math.random()*.25));
  // Clouds are rounded sphere clusters.
  for(let i=0;i<4;i++){const cloud=new THREE.Group();cloud.position.set(-7+i*4.4,5.7+(i%2)*.55,-5.8);scene.add(cloud);ellipsoid(cloud,0,0,0,1.0,.35,.42,0xf8fff3);ellipsoid(cloud,.65,.06,.02,.68,.31,.36,0xf8fff3);ellipsoid(cloud,-.62,.04,.04,.6,.29,.34,0xf8fff3);}
  rebuildDynamic3D();
 }
 function rebuildDynamic3D(){
- cropMeshes.forEach(g=>scene.remove(g));cropMeshes.length=0;
- state.plots.forEach((p,i)=>{const [x,z]=plotCoords[i]||[2+i,.1];const g=new THREE.Group();g.position.set(x,0,z);scene.add(g);const c=cropBy(p.crop)||crops[0];if(p.readyAt<=now()){ellipsoid(g,0,.56,0,.2,.25,.2,new THREE.Color(c.color[0],c.color[1],c.color[2]));ellipsoid(g,-.16,.45,.04,.15,.18,.12,0x4f9d59);ellipsoid(g,.15,.44,-.05,.15,.18,.12,0x69b86a)}else{capsule(g,0,.43,0,.055,.26,0x4d9a55);ellipsoid(g,-.13,.48,0,.14,.06,.09,0x65b76a);ellipsoid(g,.13,.48,0,.14,.06,.09,0x65b76a)}cropMeshes.push(g)});
+ cropMeshes.forEach(g=>g.parent?.remove(g));cropMeshes.length=0;
+ state.plots.forEach((p,i)=>{const [x,z]=plotCoords[i]||[2+i,.1];const g=new THREE.Group();g.position.set(0,0,0);plotGroups[i]?.add(g);const c=cropBy(p.crop)||crops[0];if(p.readyAt<=now()){ellipsoid(g,0,.56,0,.2,.25,.2,new THREE.Color(c.color[0],c.color[1],c.color[2]));ellipsoid(g,-.16,.45,.04,.15,.18,.12,0x4f9d59);ellipsoid(g,.15,.44,-.05,.15,.18,.12,0x69b86a)}else{capsule(g,0,.43,0,.055,.26,0x4d9a55);ellipsoid(g,-.13,.48,0,.14,.06,.09,0x65b76a);ellipsoid(g,.13,.48,0,.14,.06,.09,0x65b76a)}cropMeshes.push(g)});
  customerMeshes.forEach(g=>customerGroup.remove(g));customerMeshes.length=0;
- state.customers.slice(0,4).forEach((c,i)=>{const type=customers.find(x=>x.id===c.type)||customers[0];const g=roundedCharacter(customerGroup,1.9+i*.62,3.0,i%2?0x83a8cf:0xe7a17e,i%2?0x4d3b34:0x6c4a37,0xffc9ad,.72);g.position.y=.05;customerMeshes.push(g)});
+ state.customers.slice(0,4).forEach((c,i)=>{const type=customers.find(x=>x.id===c.type)||customers[0];const g=roundedCharacter(customerGroup,1.9+i*.62,3.0,i%2?0x83a8cf:0xe7a17e,i%2?0x4d3b34:0x6c4a37,0xffc9ad,.72);g.userData.customerId=c.id;g.position.y=.05;customerMeshes.push(g)});
 }
 function animateScene(t){
  if(waterMesh){waterMesh.position.y=.105+Math.sin(t*1.5)*.025;waterMesh.scale.y=.13+Math.sin(t*1.2)*.012;}
@@ -356,6 +359,11 @@ function animateScene(t){
  fishMeshes.forEach((f,i)=>{f.position.x=-4.5+(i%3)*1.1+Math.sin(t*.8+i)*.2;f.position.y=.28+Math.sin(t*2+i)*.035;f.rotation.y=Math.sin(t+i)*.15});
  cropMeshes.forEach((g,i)=>{g.rotation.z=Math.sin(t*1.4+i)*.035});
  customerMeshes.forEach((g,i)=>{g.position.y=.05+Math.sin(t*2+i)*.025});
+}
+function handleSceneTap(event){
+ const rect=canvas.getBoundingClientRect();pointer.x=((event.clientX-rect.left)/rect.width)*2-1;pointer.y=-((event.clientY-rect.top)/rect.height)*2+1;raycaster.setFromCamera(pointer,camera);
+ const hits=raycaster.intersectObjects(scene.children,true);
+ for(const hit of hits){let o=hit.object;while(o&&o!==scene){if(o.userData.plotIndex!==undefined){harvest(o.userData.plotIndex);return}if(o.userData.customerId){serveCustomer(o.userData.customerId);return}if(o.userData.station==='boat'){if(state.boatReturnAt&&state.boatReturnAt<=now())claimBoat();else if(!state.boatReturnAt)sendBoat();return}if(o.userData.station==='restaurant'){openPanel('kitchen');return}o=o.parent}}
 }
 function positionHotspots(){
  if(!camera||!renderer)return;
@@ -375,6 +383,7 @@ window.__FARMSTEAD_QA__={
  reset:()=>{localStorage.removeItem(SAVE_KEY);state=starterState();makeDailyTasks();rebuildDynamic3D();renderAll();save()}
 };
 buildScene();
+canvas.addEventListener('pointerdown',handleSceneTap);
 
 $('boatHotspot').addEventListener('click',()=>{if(state.boatReturnAt&&state.boatReturnAt<=now())claimBoat();else if(!state.boatReturnAt)sendBoat()});
 $('farmHotspot').addEventListener('click',()=>{$('plots').scrollIntoView({behavior:'smooth',block:'center'});toast('Tap a ready garden bed to harvest 🌱')});
