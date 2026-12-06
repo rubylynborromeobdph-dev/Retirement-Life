@@ -1,64 +1,47 @@
-# Stillwater: Game Design
+# Stillwater Farm: Game Design
 
 ## High concept
-A quiet, browser-based 2D fishing getaway with a cute chibi art style and an isometric-inspired illustrated view. The player visits gentle lakes and coves, catches small and mysterious fish, improves their gear, and slowly fills a personal fish book.
+A cozy browser-based 3D idle farm where fishing, farming, and cooking form one connected business. Players tap the boat to collect fish, tap garden plots to harvest produce, tap the restaurant to cook, and tap waiting customers to serve meals.
 
 ## Design pillars
-- **Relax:** soft colours, gentle movement, bright major-key plucked melodies, no pressured timers or energy gates.
-- **Discover:** every waterway holds a distinct set of fish, sizes, and rarity levels.
-- **Progress:** rods and lures become more capable; fish species gain individual mastery levels; tasks reward bonus XP and coins; new fishing places open every five player levels.
-- **Collect:** the fish book tracks fish mastery, discoveries, catch counts, rarity, personal size records, and unlockable sea creatures.
-- **Belong:** small background anglers and environmental life make each place feel inhabited without demanding social interaction.
+- **Relax:** soft colors, gentle animations, short friendly interactions, and no energy gates.
+- **Gather:** fish, fruit, and vegetables become shared ingredients for the restaurant.
+- **Serve:** cooking transforms gathered ingredients into dishes, and customers turn dishes into coins and XP.
+- **Progress:** every level grants coins and can unlock content or a production perk.
+- **Return:** timers continue while the game is open and capped offline progress rewards returning players.
 
 ## Visual direction
-A richly detailed 2D illustrated world with a cute chibi fisher, oversized sparkling eyes, long lashes, rosy cheeks, and charming outfits. Use an isometric-inspired projection, layered wooden boats, lush shorelines, flowers, reeds, lily pads, rocks, animated fish, and friendly NPC anglers. The interface remains warm paper and soft glass, with generous spacing and clear touch targets.
+A smooth, stylized 3D diorama with a cozy social-farming tone. Use high-segment sphere and capsule geometry, rounded buildings, curved roof forms, warm directional sunlight, hemisphere lighting, soft shadows, animated water, and rounded chibi characters with glossy eyes, highlights, and rosy cheeks. Avoid sharp block silhouettes and flat-shaded primitives.
 
-## Audio direction
-Original, upbeat and playful major-key melodies with bouncy plucked notes generated locally with Web Audio. Music and water/catch effects have separate volume sliders, effects can be muted independently, and preferences persist locally. Music is opt-in. No third-party music or copyrighted soundtrack is bundled.
+## Core loop
+1. Tap the boat to start a fishing trip.
+2. Collect the fish when the boat returns.
+3. Tap ready farm plots to harvest fruit and vegetables.
+4. Use fish and produce to cook recipes at the restaurant.
+5. Tap customers in the queue to serve finished dishes.
+6. Earn coins and XP, complete daily tasks, level up, and unlock new crops, fish, dishes, and customer types.
 
-## Main loop
-1. Watch the angler swing and cast the line out into the water.
-2. See the landing splash and watch the float until a bite.
-3. Watch the hooked fish wriggle and splash at the surface.
-4. See the fish squirm as it is reeled toward the boat, then reveal its name and rarity.
-5. Add the fish to the collection, train that species, complete tasks, and earn coins and experience.
-5. Improve the rod and lure to improve bite time and odds of rare catches.
-6. Unlock other waterways and discover their local fish.
-7. Unlock optional hands-free fishing for a calmer idle play style.
+## Idle systems
+- Garden plots regrow after harvest.
+- Fishing trips finish on a timer and can be collected when ready.
+- Cooking orders finish on a timer and remain ready until served.
+- Offline progress is capped at eight hours.
+- Local saves record inventory, plots, timers, level, XP, customer queue, tasks, and business progress.
 
-## Progression
-- Willowbend Pond is the starter location.
-- Seaglass Cove unlocks at Level 5.
-- Moonpetal Lake unlocks at Level 10.
-- Rod upgrades improve waiting time and rarity weighting.
-- Lure upgrades improve rare-fish weighting.
-- Auto fishing unlocks after the rod reaches Level 3 and a coin purchase is made.
-- Offline rewards are capped and only apply after auto fishing is unlocked and enabled.
+## Daily tasks
+The daily task board contains at most 30 tasks. Tasks track harvesting, fishing, cooking, serving, collecting ingredients, and earning coins. Completion grants coins and XP. The board refreshes using the player's local calendar date.
 
-## Fish and rarity
-Fish have a species, location, rarity, coin value, and size range. The fish book stores the number caught and the largest recorded size. First-time discoveries give a small bonus.
+## Level progression
+Each level-up grants a coin reward and checks for content unlocks:
+- Crops: carrot, tomato, sweet corn, strawberry, pumpkin, blueberry, peach
+- Fish: bluegill, goldfish, golden koi, pufferfish, moonfish, rainbow trout
+- Recipes: garden salad, fish stew, cornbread, berry pie, golden koi roll, peach cloud cake
+- Customers: Mia, Theo, Luna, Kai, Duchess Rose
 
-Rarity levels: Common, Rare, Epic, and Legendary.
+Every third level also grants a bonus coin reward and production perk.
 
-Each species gains 30 mastery XP per catch and levels independently. Tasks include species-specific catches, catch totals, new discoveries, and rare catches. Completing a task grants bonus coins and player XP. Individual sea creatures unlock at level and catch-count milestones between island unlocks.
+## Save compatibility
+The new farmstead-idle-save-v1 format imports coins, level, XP, fish discoveries, and catch totals from the previous stillwater-save-v1 fishing save. The original save is retained.
 
 ## Platform and technical scope
-The game is a static web page built with HTML, CSS, JavaScript, a Canvas 2D illustrated game world, and Web Audio. It is intended to run on desktop and mobile browsers and deploy through GitHub Pages. No native app installation is required.
-
-The first build stores progress in browser local storage. Visible background anglers are NPCs, not live players. Actual multiplayer presence, chat, player accounts, and cross-device cloud saves require a future backend and must not be implied by the offline prototype.
-
-## First playable feature set
-- Responsive 2D chibi/isometric illustrated scene with lush shorelines, animated water, underwater fish, NPC boats, and touch-friendly movement
-- Free boat steering across the water with keyboard and touch controls; animated wake follows the moving boat and boat position is saved
-- Animated casting, landing splash, bobbing float, visible fish struggle at the surface, squirming reel-in, and only then the fish reveal
-- Fishing cast/bite/reel loop
-- Fish rarity, sizes, species mastery, and collection book
-- Task board with bonus coin and XP rewards
-- Unlockable sea creature collection with level and catch milestones
-- Rod and lure upgrades
-- Three unlockable fishing locations
-- Optional auto fishing and capped offline earnings
-- Upbeat generated soundtrack, independent music/effects volume controls, and persistent sound preferences
-- Local save/load and reset
-- Mobile-friendly controls
-- Automated browser smoke tests
+A static web page built with HTML, CSS, JavaScript ES modules, locally bundled Three.js r180, and WebGL. The game is designed for desktop and mobile browsers, deployed through GitHub Pages, with local browser saves and no runtime CDN dependency.
