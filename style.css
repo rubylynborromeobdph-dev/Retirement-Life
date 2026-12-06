@@ -115,3 +115,22 @@ button{font:inherit;border:0;cursor:pointer;color:inherit}
 /* Clean world view: activity dashboards stay hidden; actions appear only in tap popups. */
 #gameShell section.activity-panel,.activity-panel,.farm-panel,.dock-panel,.restaurant-panel{display:none!important;visibility:hidden!important;pointer-events:none!important}
 .bottom-bar{display:none!important}
+
+/* Story and tutorial are narrative overlays, never object-action popups. */
+.story-screen{position:absolute;z-index:40;inset:0;display:none;align-items:center;justify-content:center;padding:22px;background:#24483b99;backdrop-filter:blur(8px)}
+.story-screen.show{display:flex}
+.story-card{width:min(720px,94vw);padding:clamp(20px,4vw,38px);border:2px solid #fff;border-radius:30px;background:#fff9e9;box-shadow:0 28px 90px #173d3155;text-align:center}
+.story-art{height:clamp(150px,28vh,260px);margin:-10px -10px 22px;border-radius:22px;background:linear-gradient(180deg,#a9dfe5 0%,#d9edcf 62%,#a9ce91 100%);position:relative;overflow:hidden}
+.story-art:before{content:"";position:absolute;width:190px;height:100px;left:8%;bottom:-24px;border-radius:50% 50% 0 0;background:#75ad79;box-shadow:160px 12px 0 8px #8bbd7d,340px 10px 0 12px #659e72}
+.story-art:after{content:"⛵";position:absolute;left:50%;top:18%;font-size:clamp(70px,12vw,120px);transform:translateX(-50%);filter:drop-shadow(0 8px 8px #35665b55)}
+.story-kicker{font-size:10px;letter-spacing:2px;font-weight:1000;color:#d58c6c}
+.story-card h1{margin:8px 0 12px;font:900 clamp(22px,4vw,34px) Quicksand,sans-serif;color:#416e5b}
+.story-card p{max-width:570px;margin:8px auto;color:#728e7e;font-size:13px;line-height:1.65}
+.story-card .story-line{font-family:Georgia,serif;font-style:italic;color:#c17d69}
+.story-button,.guide-next{padding:12px 22px;border-radius:99px;background:linear-gradient(135deg,#79c8a7,#e9c77d);color:#315e50;font-weight:1000;box-shadow:0 6px 18px #477e5c30}
+.tutorial-guide{position:absolute;z-index:8;left:50%;bottom:20px;transform:translateX(-50%);width:min(560px,calc(100% - 24px));display:flex;align-items:center;gap:12px;padding:12px 14px;border:1px solid #fff;border-radius:20px;background:#fffaf0ed;box-shadow:0 12px 32px #315b4930;backdrop-filter:blur(10px)}
+.tutorial-guide[hidden]{display:none}
+.guide-avatar{display:grid;place-items:center;flex:0 0 42px;height:42px;border-radius:15px;background:#e3f2d9;font-size:25px}
+.guide-copy{display:grid;gap:3px;flex:1;min-width:0}.guide-copy b{font:900 12px Quicksand,sans-serif;color:#426f5d}.guide-copy span{font-size:10px;line-height:1.35;color:#7c9587}
+.guide-next{padding:9px 13px;font-size:10px;white-space:nowrap}.guide-skip{padding:7px;border-radius:50%;background:#f1eddf;color:#8b9b8c;font-size:10px}
+@media(max-width:620px){.tutorial-guide{bottom:10px;gap:8px;padding:9px}.guide-avatar{flex-basis:34px;height:34px;font-size:20px}.guide-copy b{font-size:10px}.guide-copy span{font-size:9px}.guide-next{padding:8px 10px}.story-card{border-radius:22px}.story-card p{font-size:11px}}
