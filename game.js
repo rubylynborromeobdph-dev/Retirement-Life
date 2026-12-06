@@ -209,7 +209,7 @@ function updateScene(){
  sceneUiClock+=1;if(sceneUiClock%24===0){renderPlots();renderBoat();renderCooking();renderCustomers();}
 }
 function boot(){
- load();rebuildDynamic3D();renderAll();wire();resize();requestAnimationFrame(frame);
+ load();rebuildDynamic3D();renderAll();wire();resize();window.__FARMSTEAD_READY__=true;requestAnimationFrame(frame);
  const old=localStorage.getItem(OLD_KEY);if(old)toast('Welcome back! Your fishing progress was carried into the new farm.');
 }
 function wire(){
