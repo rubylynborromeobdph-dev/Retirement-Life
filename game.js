@@ -47,7 +47,7 @@ const taskTemplates=[
  {kind:'serve',title:'Make someone smile',target:2,reward:55,xp:32},
  {kind:'earn',title:'A thriving little business',target:100,reward:60,xp:36},
  {kind:'harvest',title:'Garden helper',target:5,reward:55,xp:34},
- {kind:'fish',title:'The day's catch',target:4,reward:65,xp:40},
+ {kind:'fish',title:'Daily catch',target:4,reward:65,xp:40},
  {kind:'cook',title:'Kitchen magic',target:3,reward:70,xp:44},
  {kind:'serve',title:'Happy customers',target:4,reward:80,xp:48},
  {kind:'collect',title:'Gather your goods',target:6,reward:50,xp:30}
