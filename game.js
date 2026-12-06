@@ -457,7 +457,7 @@ function drawWorld(now,dt){
   moon:{sky:'#b7c9e8',far:'#718db3',mid:'#526f9d',grass:'#8ba7ba',lightGrass:'#b5c6c9',shore:'#c9c6d5',water:'#719bd0',deep:'#3d609f',leaf:'#547a83',rock:'#9daec6'}
  };
  const p=palettes[spot.id]||palettes.willow;
- const lake={x:w*.5,y:h*.59,rx:w*.46,ry:h*.31};
+ const lake={x:w*.5,y:h*.52,rx:w*.365,ry:h*.235};
  const lakePath=(inset=1,drop=0)=>{const cx=lake.x,cy=lake.y+drop,rx=lake.rx*inset,ry=lake.ry*inset;ctx.beginPath();ctx.moveTo(cx,cy-ry);ctx.lineTo(cx+rx,cy);ctx.lineTo(cx,cy+ry);ctx.lineTo(cx-rx,cy);ctx.closePath()};
  const lakePoint=(nx,ny)=>{const u=nx*2-1,v=ny*2-1;return{x:lake.x+(u+v)*lake.rx*.48,y:lake.y+(v-u)*lake.ry*.48}};
  const oval=(x,y,rx,ry,fill)=>{ctx.fillStyle=fill;ctx.beginPath();ctx.ellipse(x,y,rx,ry,0,0,Math.PI*2);ctx.fill()};
@@ -473,12 +473,22 @@ function drawWorld(now,dt){
  oval(w*.08,h*.28,w*.32,h*.25,p.mid);
  oval(w*.92,h*.29,w*.34,h*.24,p.mid);
  ctx.restore();
- // Layered grass banks, softly shaded like a painted miniature diorama.
- ctx.fillStyle=gradient(0,h*.28,0,h,[[0,p.lightGrass],[.48,p.grass],[1,'#397b60']]);ctx.fillRect(0,h*.28,w,h*.72);
- // Diamond-shaped bank tiers make the water read as an angled isometric plane.
- ctx.save();ctx.globalAlpha=.16;lakePath(1.16,25);ctx.fillStyle='#244f4330';ctx.fill();ctx.restore();
- lakePath(1.13,13);ctx.fillStyle='#a98c64';ctx.fill();
- lakePath(1.075,7);ctx.fillStyle='#d8c08f';ctx.fill();
+ // Floating isometric island: visible extruded cliff faces establish a consistent 3/4 diorama camera.
+ const island=[{x:w*.5,y:h*.105},{x:w*.985,y:h*.405},{x:w*.5,y:h*.79},{x:w*.015,y:h*.405}];
+ const poly=(pts,fill,stroke=null,lw=1)=>{ctx.beginPath();ctx.moveTo(pts[0].x,pts[0].y);for(let i=1;i<pts.length;i++)ctx.lineTo(pts[i].x,pts[i].y);ctx.closePath();ctx.fillStyle=fill;ctx.fill();if(stroke){ctx.strokeStyle=stroke;ctx.lineWidth=lw;ctx.stroke()}};
+ const drop=h*.115;
+ // Front and side walls are separate planes, with darker front shading and beveled edges.
+ poly([island[3],island[2],{x:island[2].x,y:island[2].y+drop},{x:island[3].x,y:island[3].y+drop}],'#416c58');
+ poly([island[2],island[1],{x:island[1].x,y:island[1].y+drop},{x:island[2].x,y:island[2].y+drop}],'#315b4b');
+ poly([island[1],island[0],{x:island[0].x,y:island[0].y+drop},{x:island[1].x,y:island[1].y+drop}],'#527b5d');
+ poly([island[0],island[3],{x:island[3].x,y:island[3].y+drop},{x:island[0].x,y:island[0].y+drop}],'#6c956b');
+ // Grass top plane, inset rim and subtle terrain shading.
+ poly(island,gradient(0,h*.12,0,h*.8,[[0,p.lightGrass],[.48,p.grass],[1,'#57936c']]),'#b6d99a',Math.max(3,w*.006));
+ ctx.save();ctx.globalAlpha=.13;poly([{x:w*.5,y:h*.14},{x:w*.94,y:h*.405},{x:w*.5,y:h*.74},{x:w*.06,y:h*.405}],'#eaffc5');ctx.restore();
+ // Layered shoreline is recessed into the island top, not floating over a flat full-screen lawn.
+ ctx.save();ctx.globalAlpha=.18;lakePath(1.16,20);ctx.fillStyle='#244f4330';ctx.fill();ctx.restore();
+ lakePath(1.13,12);ctx.fillStyle='#98764e';ctx.fill();
+ lakePath(1.075,7);ctx.fillStyle='#c4a675';ctx.fill();
  lakePath(1.025,2);ctx.fillStyle='#f4e0b2';ctx.fill();
  lakePath(1,0);ctx.fillStyle=gradient(0,h*.2,0,h,[[0,'#a7e3dc'],[.22,'#82d5d2'],[.62,p.water],[1,p.deep]]);ctx.fill();
  lakePath(.99,0);ctx.strokeStyle='#f8edc8';ctx.lineWidth=Math.max(7,w*.009);ctx.stroke();
