@@ -122,7 +122,7 @@ function harvest(index){
  if(p.readyAt>now()){toast('This little plot is still growing 🌱');return;}
  const available=unlockedCrops();let crop=cropBy(p.crop)||available[0];if(crop.level>state.level)crop=available[0];
  state.inventory[crop.id]=(state.inventory[crop.id]||0)+1;state.harvested++;
- const next=available[(state.harvested+index)%available.length];p.crop=next.id;p.readyAt=now()+crop.time;
+ const choices=available.filter(item=>item.id!==crop.id),pool=choices.length?choices:available,next=pool[Math.floor(Math.random()*pool.length)];p.crop=next.id;p.readyAt=now()+crop.time;
  if(scene)rebuildDynamic3D();
  earn(crop.coins);addXP(crop.xp);taskProgress('harvest');taskProgress('collect');
  toast(crop.emoji+' '+crop.name+' harvested!');
@@ -138,6 +138,12 @@ function claimBoat(){
  earn(f.coins);addXP(f.xp);taskProgress('fish');taskProgress('collect');
  toast(f.emoji+' The boat brought back '+f.name+'!');
  save();renderAll();
+}
+function cookRandomDish(){
+ if(state.cooking.length>=3){toast('The kitchen is full. Serve a dish first!');return}
+ const available=recipes.filter(r=>r.level<=state.level&&Object.entries(r.needs).every(([item,n])=>(state.inventory[item]||0)>=n));
+ if(!available.length){toast('The kitchen needs ingredients. Harvest a plot or bring home a fish!');return}
+ const dish=available[Math.floor(Math.random()*available.length)];cookDish(dish.id);
 }
 function cookDish(id){
  const r=recipeBy(id);if(!r||r.level>state.level)return;
@@ -223,8 +229,6 @@ function wire(){
  $('plots').addEventListener('click',e=>{const b=e.target.closest('[data-plot]');if(b)harvest(Number(b.dataset.plot));});
  $('customerQueue').addEventListener('click',e=>{const b=e.target.closest('[data-customer]');if(b)serveCustomer(b.dataset.customer);});
  $('cookingTray').addEventListener('click',()=>openPanel('kitchen'));
- $('restaurantHotspot').addEventListener('click',()=>openPanel('kitchen'));
- $('restaurantHotspotButton').addEventListener('click',()=>openPanel('kitchen'));
  $('tasksBtn').addEventListener('click',()=>openPanel('tasks'));
  $('inventoryBtn').addEventListener('click',()=>openPanel('inventory'));
  $('perksBtn').addEventListener('click',()=>openPanel('perks'));
@@ -236,7 +240,7 @@ function wire(){
 }
 function tone(freq,dur){if(!state.sound)return;try{const a=new AudioContext(),o=a.createOscillator(),g=a.createGain();o.frequency.value=freq;o.type='sine';g.gain.setValueAtTime(.06,a.currentTime);g.gain.exponentialRampToValueAtTime(.001,a.currentTime+dur);o.connect(g);g.connect(a.destination);o.start();o.stop(a.currentTime+dur);o.onended=()=>a.close()}catch(e){}}
 function frame(t){const last=frame.lastDraw===undefined?t-33:frame.lastDraw,dt=Math.min(.05,(t-last)/1000);if(t-last>=33){sceneTime+=dt;updateScene();animateScene(sceneTime);renderer.render(scene,camera);frame.lastDraw=t;}requestAnimationFrame(frame)}
-function resize(){if(!renderer||!camera)return;const w=canvas.clientWidth,h=canvas.clientHeight;renderer.setSize(w,h,false);camera.aspect=w/Math.max(1,h);if(w<700){camera.position.set(17,22,26);camera.fov=56}else{camera.position.set(10.5,13.5,16.5);camera.fov=39}camera.lookAt(0,.35,0);camera.updateProjectionMatrix();camera.updateMatrixWorld(true);positionHotspots()}
+function resize(){if(!renderer||!camera)return;const w=canvas.clientWidth,h=canvas.clientHeight;renderer.setSize(w,h,false);camera.aspect=w/Math.max(1,h);if(w<700){camera.position.set(17,22,26);camera.fov=56}else{camera.position.set(10.5,13.5,16.5);camera.fov=39}camera.lookAt(0,.35,0);camera.updateProjectionMatrix();camera.updateMatrixWorld(true)}
 window.addEventListener('resize',resize);
 
 
@@ -364,13 +368,7 @@ function animateScene(t){
 function handleSceneTap(event){
  const rect=canvas.getBoundingClientRect();pointer.x=((event.clientX-rect.left)/rect.width)*2-1;pointer.y=-((event.clientY-rect.top)/rect.height)*2+1;raycaster.setFromCamera(pointer,camera);
  const hits=raycaster.intersectObjects(scene.children,true);
- for(const hit of hits){let o=hit.object;while(o&&o!==scene){if(o.userData.plotIndex!==undefined){harvest(o.userData.plotIndex);return}if(o.userData.customerId){serveCustomer(o.userData.customerId);return}if(o.userData.station==='boat'){if(state.boatReturnAt&&state.boatReturnAt<=now())claimBoat();else if(!state.boatReturnAt)sendBoat();return}if(o.userData.station==='restaurant'){openPanel('kitchen');return}o=o.parent}}
-}
-function positionHotspots(){
- if(!camera||!renderer)return;
- camera.updateMatrixWorld(true);camera.updateProjectionMatrix();
- const spots=[['boatHotspot',-3.1,1.85,-1.8],['farmHotspot',3.2,1.25,.9],['restaurantHotspot',.15,2.9,4.45]];
- spots.forEach(([id,x,y,z])=>{const p=new THREE.Vector3(x,y,z).project(camera),el=$(id);el.style.left=((p.x*.5+.5)*100)+'%';el.style.top=((-p.y*.5+.5)*100)+'%'});
+ for(const hit of hits){let o=hit.object;while(o&&o!==scene){if(o.userData.plotIndex!==undefined){harvest(o.userData.plotIndex);return}if(o.userData.customerId){serveCustomer(o.userData.customerId);return}if(o.userData.station==='boat'){if(state.boatReturnAt&&state.boatReturnAt<=now())claimBoat();else if(!state.boatReturnAt)sendBoat();return}if(o.userData.station==='restaurant'){cookRandomDish();return}o=o.parent}}
 }
 window.__FARMSTEAD_QA__={
  state:()=>JSON.parse(JSON.stringify({coins:state.coins,level:state.level,xp:state.xp,inventory:state.inventory,caught:state.caught,totalFish:state.totalFish,plots:state.plots,boatReturnAt:state.boatReturnAt,cooking:state.cooking,customers:state.customers,served:state.served,harvested:state.harvested,cooked:state.cooked,tasks:state.tasks,tasksDone:state.tasksDone,taskDay:state.taskDay})),
@@ -382,12 +380,11 @@ window.__FARMSTEAD_QA__={
  setLevel:n=>{state.level=n;renderStats();rebuildDynamic3D()},
  setInventory:(id,n)=>{state.inventory[id]=n;save()},
  save,
+ projectWorld:(x,y,z)=>{const p=new THREE.Vector3(x,y,z).project(camera),r=canvas.getBoundingClientRect();return{x:r.left+(p.x*.5+.5)*r.width,y:r.top+(-p.y*.5+.5)*r.height}},
  reset:()=>{localStorage.removeItem(SAVE_KEY);state=starterState();makeDailyTasks();rebuildDynamic3D();renderAll();save()}
 };
 buildScene();
 canvas.addEventListener('pointerdown',handleSceneTap);
 
-$('boatHotspot').addEventListener('click',()=>{if(state.boatReturnAt&&state.boatReturnAt<=now())claimBoat();else if(!state.boatReturnAt)sendBoat()});
-$('farmHotspot').addEventListener('click',()=>{$('plots').scrollIntoView({behavior:'smooth',block:'center'});toast('Tap a ready garden bed to harvest 🌱')});
 boot();
 })();
