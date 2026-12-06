@@ -357,6 +357,18 @@ function positionHotspots(){
  const spots=[['boatHotspot',-3.1,1.85,-1.8],['farmHotspot',3.2,1.25,.9],['restaurantHotspot',.15,2.9,4.45]];
  spots.forEach(([id,x,y,z])=>{const p=new THREE.Vector3(x,y,z).project(camera),el=$(id);el.style.left=((p.x*.5+.5)*100)+'%';el.style.top=((-p.y*.5+.5)*100)+'%'});
 }
+window.__FARMSTEAD_QA__={
+ state:()=>JSON.parse(JSON.stringify({coins:state.coins,level:state.level,xp:state.xp,inventory:state.inventory,caught:state.caught,totalFish:state.totalFish,plots:state.plots,boatReturnAt:state.boatReturnAt,cooking:state.cooking,customers:state.customers,served:state.served,harvested:state.harvested,cooked:state.cooked,tasks:state.tasks,tasksDone:state.tasksDone,taskDay:state.taskDay})),
+ renderInfo:()=>({three:THREE.REVISION,calls:renderer.info.render.calls,objects:scene.children.length}),
+ setPlotReady:i=>{state.plots[i].readyAt=0;rebuildDynamic3D();renderPlots()},
+ harvest,sendBoat,claimBoat,cookDish,serveCustomer,addXP,
+ setBoatReady:()=>{state.boatReturnAt=now()-1;renderBoat()},
+ readyCooking:()=>{state.cooking.forEach(d=>{d.ready=true;d.readyAt=0});renderCooking()},
+ setLevel:n=>{state.level=n;renderStats();rebuildDynamic3D()},
+ setInventory:(id,n)=>{state.inventory[id]=n;save()},
+ save,
+ reset:()=>{localStorage.removeItem(SAVE_KEY);state=starterState();makeDailyTasks();rebuildDynamic3D();renderAll();save()}
+};
 buildScene();
 
 $('boatHotspot').addEventListener('click',()=>{if(state.boatReturnAt&&state.boatReturnAt<=now())claimBoat();else if(!state.boatReturnAt)sendBoat()});
