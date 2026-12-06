@@ -1,78 +1,52 @@
-# Stillwater 🌿
+# Stillwater Farm 🌿
 
-**Stillwater** is a cozy, browser-based semi-realistic 3D fishing game hosted on GitHub Pages. It is designed for desktop and mobile browsers, with no app installation and no runtime CDN dependency.
+Stillwater Farm is a cozy, browser-based 3D idle game combining a fishing dock, a growing garden, and a tiny restaurant. Tap the boat to collect fish, tap ready plots to harvest produce, cook recipes, and tap waiting customers to serve meals.
 
 **Play:** https://rubylynborromeobdph-dev.github.io/Retirement-Life/
 
-## The experience
+## Main loop
+1. Tap the boat to start a fishing trip, then collect its catch when it returns.
+2. Tap ready garden plots to harvest fruit and vegetables. Plots regrow automatically.
+3. Tap the restaurant to choose a recipe and start a cooking timer.
+4. Tap a waiting customer to serve a finished dish and earn coins and XP.
+5. Level up to unlock new crops, fish, dishes, customers, and production perks.
 
-Take a quiet seat by the water, cast a line, and see what swims by. The game focuses on gentle progression rather than timers or pressure.
+## Idle progression
+- Fishing trips and cooking orders finish on timers.
+- Ready dishes remain ready until served; garden plots regrow after harvest.
+- Offline progress is capped at eight hours.
+- Every level-up grants coins and checks for new content unlocks. Every third level grants an additional coin bonus.
+- The daily board contains up to **30 tasks per day**. Tasks reward coins and XP and refresh on the next local calendar day.
+- Progress is saved locally in the browser.
 
-- A semi-realistic 3D lagoon with a third-person follow camera, animated water, sandy shorelines, grassy islands, trees, rocks, reeds, and soft natural lighting.
-- A wooden player boat with a seated angler, nearby NPC fishing boats, underwater fish schools, unlockable sea-creature visitors, and a fishing line, float, surface bite, and reel-in animation.
-- Fully automatic fishing: the fisher casts, waits for a bite, reels in, and casts again without any tapping.
-- One simple pause/resume control for the automatic fishing loop. A fish already on the line is always reeled in automatically.
-- A fish book that records every species discovered and the largest specimen caught.
-- Fish rarity levels: common, rare, epic, and legendary, with a colorful catch reveal and collection discovery celebration.
-- Rod and lure upgrades that improve bite times and discovery odds.
-- Three fishing places with their own fish: Willowbend Pond, Seaglass Cove, and Moonpetal Lake.
-- Automatic fishing from the first visit, with capped offline catch rewards.
-- Original ambient music generated in the browser with Web Audio. It starts only when the player turns it on.
-- Local save/load in the current browser, including upgrades, location, and discoveries.
-- Third-person camera follows the boat. Drag to look around and scroll to zoom.
-- Keyboard and on-screen controls steer the boat around the lagoon.
-- Responsive layout and touch-friendly controls for phones and tablets.
+## Content
+- **Garden:** carrot, tomato, sweet corn, strawberry, pumpkin, blueberry, peach.
+- **Fish:** bluegill, goldfish, golden koi, pufferfish, moonfish, rainbow trout.
+- **Recipes:** garden salad, fish stew, cornbread, berry pie, golden koi roll, peach cloud cake.
+- **Customers:** Mia, Theo, Luna, Kai, Duchess Rose.
 
 ## Controls
-
-| Action | Control |
+| Action | How |
 |---|---|
-| Fishing | Starts automatically when the game opens |
-| Pause / resume | **Pause fishing** or **Resume fishing** |
-| Reeling | Automatic whenever a fish bites |
-| View discoveries | **Fish book** |
-| Steer boat | **WASD / arrow keys** or on-screen arrows |
-| Look around | **Drag** on the 3D scene |
-| Zoom | **Scroll** |
-| Change location | **Places** |
-| Improve gear | **Improve gear** |
-| Music | Toggle **Music on/off** |
-
-The fisher sits in a gently bobbing boat and handles casting and reeling for you. There are no energy bars, forced ads, or real-money purchases.
+| Fish | Tap the boat or Fishing dock action |
+| Harvest | Tap any ready garden plot |
+| Cook | Tap the restaurant, choose a recipe, then tap Cook |
+| Serve | Tap a waiting customer when a dish is ready |
+| Daily goals | Tap Daily tasks |
+| Pantry | Tap Pantry |
+| Level rewards | Tap Perks |
 
 ## Browser technology
+- HTML, CSS, JavaScript ES modules
+- Locally bundled Three.js r180 in vendor/three.module.js and vendor/three.core.js
+- Smooth, high-segment sphere and capsule geometry, rounded buildings, warm directional sunlight, hemisphere lighting, and PCF soft shadows
+- No runtime CDN dependency
+- Local browser saves; no account or cloud sync
 
-The game is a static website made with HTML, CSS, JavaScript, a locally bundled Three.js module, a Canvas 2D gameplay simulation/fallback, and the Web Audio API. It does not require a remote font or runtime asset CDN.
+Run locally with: `python3 -m http.server 4173`, then open http://localhost:4173/.
 
-To run locally from the repository root:
-
-    python3 -m http.server 4173
-
-Then open http://localhost:4173/.
-
-## Saving and social-world scope
-
-Progress is saved locally in the browser. A save does not automatically sync between devices or browsers.
-
-The anglers visible in the first build are ambient NPC characters. Real-time multiplayer, online accounts, chat, and cloud saves require a backend service and are not represented as live multiplayer in this version.
+## Save migration
+On first launch, the new farm checks the previous stillwater-save-v1 save and carries over coins, level, XP, fish discoveries, and total catches into farmstead-idle-save-v1. The original save is retained.
 
 ## Automated QA
-
-The Playwright smoke suite checks:
-
-- Three.js startup and third-person camera initialization
-- 2D simulation canvas fallback
-- Automatic casting, bite timing, and reeling without manual input
-- Fish book discoveries
-- Rod upgrades and automatic fishing pause/resume
-- Fishing location unlock and travel
-- Save/load persistence
-- Music toggle
-- Mobile control layout
-- Reset and absence of runtime CDN requests or browser console errors
-
-The game exposes QA helpers only when loaded with `?qa=1`. These helpers are not present during ordinary play.
-
-## Project direction
-
-Stillwater has evolved from its original 2D fishing prototype into a semi-realistic third-person 3D lagoon while keeping the existing collection, progression, tasks, upgrades, audio, and local-save systems.
+The Playwright smoke suite checks the Three.js scene, harvesting, fishing, cooking, serving, the 30-task daily limit, level progression, save/load, mobile layout, and the absence of external runtime requests or browser errors.
