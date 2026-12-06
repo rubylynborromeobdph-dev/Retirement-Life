@@ -189,7 +189,7 @@ function renderPlots(){
  $('plots').innerHTML=state.plots.map((p,i)=>{const c=cropBy(p.crop)||crops[0],ready=p.readyAt<=now(),progress=ready?100:Math.max(0,100-(p.readyAt-now())/c.time*100);return '<button class="plot-button '+(ready?'ready':'growing')+'" data-plot="'+i+'"><span class="plot-crop">'+(ready?c.emoji:'🌱')+'</span><b>'+c.name+'</b><small>'+(ready?'Tap to harvest':Math.ceil((p.readyAt-now())/1000)+'s')+'</small><i><em style="width:'+progress+'%"></em></i></button>'}).join('');
 }
 function renderBoat(){
- const out=state.boatReturnAt>now();$('boatAction').innerHTML=out?'<span>🛶</span><b>Fishing trip</b><small id="boatTimer">'+Math.ceil((state.boatReturnAt-now())/1000)+' sec left</small>':'<span>🐟</span><b>Send fishing boat</b><small>Tap to bring home a catch</small>';
+ const out=state.boatReturnAt>now(),ready=state.boatReturnAt>0&&!out;$('boatAction').innerHTML=out?'<span>🛶</span><b>Fishing trip</b><small id="boatTimer">'+Math.ceil((state.boatReturnAt-now())/1000)+' sec left</small>':ready?'<span>🐟</span><b>Collect your catch</b><small>Your boat is back!</small>':'<span>🐟</span><b>Send fishing boat</b><small>Tap to bring home a catch</small>';
  $('boatAction').classList.toggle('returning',out);
 }
 function renderCooking(){
@@ -198,11 +198,12 @@ function renderCooking(){
 function renderCustomers(){
  $('customerQueue').innerHTML=state.customers.map(c=>{const t=customers.find(x=>x.id===c.type)||customers[0];return '<button class="customer-button" data-customer="'+c.id+'"><span>'+t.emoji+'</span><b>'+t.name+'</b><small>Tap to serve</small></button>'}).join('')||'<span class="empty-note">A quiet moment. Customers will arrive soon.</span>';
 }
+let sceneUiClock=0,customerClock=now()+18000;
 function updateScene(){
  const t=now();state.plots.forEach(p=>{if(p.readyAt<=t)p.readyAt=0;});
  state.cooking.forEach(d=>{if(d.readyAt<=t)d.ready=true;});
- if(state.customers.length<4&&Math.random()<.006)spawnCustomer();
- renderPlots();renderBoat();renderCooking();renderCustomers();
+ if(t>=customerClock&&state.customers.length<4){spawnCustomer();customerClock=t+42000;}
+ sceneUiClock+=1;if(sceneUiClock%24===0){renderPlots();renderBoat();renderCooking();renderCustomers();}
 }
 function boot(){
  load();renderAll();wire();resize();requestAnimationFrame(frame);
@@ -287,3 +288,21 @@ function drawScene(t){
  // decorative flower clumps
  for(let i=0;i<14;i++){const x=-5+(i%7)*1.55,z=2.8+Math.floor(i/7)*.8;ball(vp,x,.22,z,.1,.1,.1,C.gold)}
 }
+
+function project(x,y,z){
+ const aspect=canvas.width/Math.max(1,canvas.height),P=perspective(.68,aspect,.1,80),V=lookAt([9,11,13],[0,0,0],[0,1,0]);
+ const m=mul(P,V),v=[x,y,z,1],o=[0,0,0,0];
+ for(let r=0;r<4;r++)o[r]=m[r]*v[0]+m[4+r]*v[1]+m[8+r]*v[2]+m[12+r]*v[3];
+ return {x:(o[0]/o[3]*.5+.5)*100,y:(1-(o[1]/o[3]*.5+.5))*100};
+}
+function positionHotspots(){
+ const spots=[['boatHotspot',-3.1,1.7,-1.8],['farmHotspot',3.2,1.0,1.1],['restaurantHotspot',.15,2.6,4.45]];
+ spots.forEach(([id,x,y,z])=>{const p=project(x,y,z),el=$(id);el.style.left=p.x+'%';el.style.top=p.y+'%';});
+}
+function completeBoot(){
+ positionHotspots();renderAll();save();
+}
+$('boatHotspot').addEventListener('click',()=>{if(state.boatReturnAt&&state.boatReturnAt<=now())claimBoat();else if(!state.boatReturnAt)sendBoat();});
+$('farmHotspot').addEventListener('click',()=>{$('plots').scrollIntoView({behavior:'smooth',block:'center'});toast('Tap a ready garden bed to harvest 🌱')});
+boot();
+})();
