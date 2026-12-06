@@ -235,7 +235,7 @@ function wire(){
  setInterval(()=>{save();renderAll()},5000);
 }
 function tone(freq,dur){if(!state.sound)return;try{const a=new AudioContext(),o=a.createOscillator(),g=a.createGain();o.frequency.value=freq;o.type='sine';g.gain.setValueAtTime(.06,a.currentTime);g.gain.exponentialRampToValueAtTime(.001,a.currentTime+dur);o.connect(g);g.connect(a.destination);o.start();o.stop(a.currentTime+dur);o.onended=()=>a.close()}catch(e){}}
-function frame(t){const dt=Math.min(.05,(t-(frame.last||t))/1000);frame.last=t;if(t-(frame.lastDraw||0)>=33){sceneTime+=dt;updateScene();animateScene(sceneTime);renderer.render(scene,camera);frame.lastDraw=t;}requestAnimationFrame(frame)}
+function frame(t){const last=frame.lastDraw||t,dt=Math.min(.05,(t-last)/1000);if(t-last>=33){sceneTime+=dt;updateScene();animateScene(sceneTime);renderer.render(scene,camera);frame.lastDraw=t;}requestAnimationFrame(frame)}
 function resize(){if(!renderer||!camera)return;const w=canvas.clientWidth,h=canvas.clientHeight;renderer.setSize(w,h,false);camera.aspect=w/Math.max(1,h);camera.updateProjectionMatrix();positionHotspots()}
 window.addEventListener('resize',resize);
 
