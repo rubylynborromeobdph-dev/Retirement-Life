@@ -63,7 +63,7 @@ button{font:inherit;border:0;cursor:pointer;color:inherit}
 .tray-item span,.customer-button span{font-size:20px}
 .tray-item b,.customer-button b{font-size:9px;color:#5e806b}
 .tray-item small,.customer-button small{font-size:8px;color:#91a393;font-weight:800}
-.customer-button{background:#f7e7dc;border-color:#f1d9ca;min-width:70px}
+.customer-button{background:#f7e7dc;border-color:#f1d9ca;min-width:112px;align-items:flex-start;padding:7px 9px}.customer-button small{max-width:125px;line-height:1.25;white-space:normal}.customer-button small:first-of-type{color:#b47a48;font-weight:900}.customer-button.customer-busy{background:#e8efe2;border-color:#d6e5d0;opacity:.88}
 .empty-note{align-self:center;color:#99a99a;font-size:9px;font-weight:700}
 .bottom-bar{position:absolute;z-index:3;left:50%;bottom:44vh;transform:translateX(-50%);display:flex;gap:8px;pointer-events:none}
 .bottom-bar div{display:grid;grid-template-columns:22px auto;grid-template-rows:auto auto;align-items:center;gap:0 4px;padding:6px 10px;border:1px solid #fff;border-radius:14px;background:#fffaf0c9;box-shadow:0 5px 15px #315b4918}
