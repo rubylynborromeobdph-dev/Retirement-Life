@@ -77,6 +77,7 @@ function migrateOld(old){
  s.inventory.bluegill=Math.min(30,s.totalFish);
  return s;
 }
+function orderForCustomer(){const pool=recipes.filter(r=>r.level<=state.level);return pool[Math.floor(Math.random()*pool.length)]?.id||'salad';}
 function load(){
  try{
   const raw=localStorage.getItem(SAVE_KEY);
@@ -163,13 +164,18 @@ function spawnCustomer(){
  if(scene)rebuildDynamic3D();
 }
 function serveCustomer(id){
- const index=state.customers.findIndex(c=>c.id===id);if(index<0)return;
- const ready=state.cooking.findIndex(d=>d.ready||d.readyAt<=now());
- if(ready<0){toast('Cook something first. Your customer is waiting patiently!');return;}
- const dish=state.cooking.splice(ready,1)[0],r=recipeBy(dish.id),c=state.customers[index],type=customers.find(x=>x.id===c.type)||customers[0];
- const reward=Math.round(r.coins*type.tip);state.served++;state.customers.splice(index,1);
- earn(reward);addXP(r.xp);taskProgress('serve');toast(type.emoji+' Served '+r.name+' to '+type.name+'! +'+reward+' coins');
- if(Math.random()<.9)spawnCustomer();save();renderAll();
+ const c=state.customers.find(x=>x.id===id);if(!c)return;
+ if(c.status&&c.status!=='waiting'){toast('They are enjoying their meal. 🍽️');return;}
+ const wanted=recipeBy(c.orderId)||recipeBy(orderForCustomer());
+ const ready=state.cooking.findIndex(d=>d.id===wanted.id&&(d.ready||d.readyAt<=now()));
+ if(ready<0){toast((wanted.emoji||'🍽️')+' '+(wanted.name||'Their order')+' is what they want. Cook that dish first!');return;}
+ const seatCount=state.level>=12?8:state.level>=8?6:state.level>=4?4:2;
+ const used=state.customers.filter(x=>x!==c&&x.seatIndex!==undefined&&x.status!=='waiting').map(x=>x.seatIndex);
+ let seat=Array.from({length:seatCount},(_,i)=>i).find(i=>!used.includes(i));
+ if(seat===undefined){toast('All dining seats are occupied. Let a guest finish first!');return;}
+ state.cooking.splice(ready,1);c.status='carrying';c.seatIndex=seat;c.servedDish=wanted.id;c.serveStartedAt=now();c.eatUntil=0;
+ toast('🍽️ '+(customers.find(x=>x.id===c.type)||customers[0]).name+' is carrying '+wanted.name+' to their table!');
+ if(scene)rebuildDynamic3D();save();renderAll();
 }
 function openPanel(name){
  modalOpen=true;$('modal').classList.add('show');$('modal').setAttribute('aria-hidden','false');
@@ -228,7 +234,7 @@ function renderServingTable(){
  }).join('')||'<span class="stock-empty">No dishes in stock yet. Cook a recipe to fill the table!</span>';
 }
 function renderCustomers(){
- $('customerQueue').innerHTML=state.customers.map(c=>{const t=customers.find(x=>x.id===c.type)||customers[0];return '<button class="customer-button" data-customer="'+c.id+'"><span>'+t.emoji+'</span><b>'+t.name+'</b><small>Tap to serve</small></button>'}).join('')||'<span class="empty-note">A quiet moment. Customers will arrive soon.</span>';
+ $('customerQueue').innerHTML=state.customers.map(c=>{const t=customers.find(x=>x.id===c.type)||customers[0],r=recipeBy(c.orderId)||recipes[0];const status=c.status==='carrying'?'Walking to their table…':c.status==='eating'?'Seated and eating':r.emoji+' Wants '+r.name;return '<button class="customer-button '+(c.status&&c.status!=='waiting'?'customer-busy':'')+'" data-customer="'+c.id+'"><span>'+t.emoji+'</span><b>'+t.name+'</b><small>'+status+'</small></button>'}).join('')||'<span class="empty-note">A quiet moment. Customers will arrive soon.</span>';
 }
 let sceneUiClock=0,customerClock=now()+18000;
 function updateScene(){
@@ -281,8 +287,8 @@ window.addEventListener('resize',resize);
 
 
 /* Three.js scene: smooth, rounded geometry, warm materials and soft shadows. */
-let renderer=null,scene=null,camera=null,waterMesh=null,boatGroup=null,fisherGroup=null,customerGroup=null,kitchenSmokeGroup=null;const smokePuffs=[];
-const cropMeshes=[],fishMeshes=[],customerMeshes=[],plotGroups=[];
+let renderer=null,scene=null,camera=null,waterMesh=null,boatGroup=null,fisherGroup=null,customerGroup=null,kitchenSmokeGroup=null,diningGroup=null;const smokePuffs=[];
+const cropMeshes=[],fishMeshes=[],customerMeshes=[],plotGroups=[],diningTables=[];
 let plotCoords=[];
 const raycaster=new THREE.Raycaster(),pointer=new THREE.Vector2();
 const sphereGeo=new THREE.SphereGeometry(1,48,32);
@@ -369,6 +375,15 @@ function buildScene(){
  for(let i=0;i<6;i++){const puff=new THREE.Mesh(new THREE.SphereGeometry(.13,20,16),new THREE.MeshStandardMaterial({color:0xffffff,transparent:true,opacity:0,roughness:1,depthWrite:false}));kitchenSmokeGroup.add(puff);smokePuffs.push(puff);}
  kitchenSmokeGroup=new THREE.Group();kitchenSmokeGroup.position.set(.98,2.28,-.1);house.add(kitchenSmokeGroup);smokePuffs.length=0;
  for(let i=0;i<6;i++){const puff=new THREE.Mesh(new THREE.SphereGeometry(.13,20,16),new THREE.MeshStandardMaterial({color:0xffffff,transparent:true,opacity:0,roughness:1,depthWrite:false}));kitchenSmokeGroup.add(puff);smokePuffs.push(puff);}
+ // Visible dining patio: rounded wooden tables, four legs, colorful chairs and table settings.
+ diningGroup=new THREE.Group();diningGroup.position.set(0,0,0);scene.add(diningGroup);diningTables.length=0;
+ const tableSpots=[[2.25,3.15],[4.65,3.15],[2.25,5.45],[4.65,5.45]];
+ tableSpots.forEach(([tx,tz],i)=>{const set=new THREE.Group();set.position.set(tx,0,tz);set.userData.tableIndex=i;diningGroup.add(set);
+  ellipsoid(set,0,.79,0,.78,.12,.58,0x9b6240);ellipsoid(set,0,.88,0,.68,.035,.49,0xc98d5a);
+  [-.48,.48].forEach(x=>[-.32,.32].forEach(z=>capsule(set,x,.38,z,.055,.68,0x815039)));
+  const chairs=[];[-.9,.9].forEach((z,j)=>{const chair=new THREE.Group();chair.position.set(0,0,z);set.add(chair);ellipsoid(chair,0,.43,0,.34,.11,.31,j%2?0x80b8aa:0xe9a07c);capsule(chair,0,.72,-.23,.075,.48,j%2?0x80b8aa:0xe9a07c);[-.2,.2].forEach(x=>capsule(chair,x,.22,0,.035,.38,0x815039));chairs.push(chair)});
+  const plate=ellipsoid(set,0,.91,0,.22,.025,.17,0xfff8e8);plate.visible=false;set.userData.plate=plate;set.userData.chairs=chairs;diningTables.push(set);
+ });
  // dock planks and boat.
  const dock=new THREE.Group();dock.position.set(-4.1,.16,-.15);scene.add(dock);
  for(let i=0;i<5;i++){const plank=ellipsoid(dock,i*.42,0,0,.23,.09,1.05,0x9a6844);plank.rotation.y=.02;}
@@ -393,10 +408,15 @@ function buildScene(){
 }
 function orderSprite(emoji){const c=document.createElement('canvas');c.width=128;c.height=128;const x=c.getContext('2d');x.fillStyle='#fff9e9';x.beginPath();x.arc(64,64,57,0,Math.PI*2);x.fill();x.strokeStyle='#e8c995';x.lineWidth=5;x.stroke();x.font='72px sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillText(emoji,64,67);const tex=new THREE.CanvasTexture(c);tex.colorSpace=THREE.SRGBColorSpace;const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:tex,transparent:true,depthTest:false}));sp.position.set(0,2.12,.02);sp.scale.set(.48,.48,1);return sp;}
 function rebuildDynamic3D(){
+ const tableCount=state.level>=12?4:state.level>=8?3:state.level>=4?2:1;
+ diningTables.forEach((g,i)=>{g.visible=i<tableCount;g.userData.plate.visible=false;});
  cropMeshes.forEach(g=>g.parent?.remove(g));cropMeshes.length=0;
  state.plots.forEach((p,i)=>{const [x,z]=plotCoords[i]||[2+i,.1];const g=new THREE.Group();g.position.set(0,0,0);plotGroups[i]?.add(g);const c=cropBy(p.crop)||crops[0];if(p.readyAt<=now()){ellipsoid(g,0,.56,0,.2,.25,.2,new THREE.Color(c.color[0],c.color[1],c.color[2]));ellipsoid(g,-.16,.45,.04,.15,.18,.12,0x4f9d59);ellipsoid(g,.15,.44,-.05,.15,.18,.12,0x69b86a)}else{capsule(g,0,.43,0,.055,.26,0x4d9a55);ellipsoid(g,-.13,.48,0,.14,.06,.09,0x65b76a);ellipsoid(g,.13,.48,0,.14,.06,.09,0x65b76a)}cropMeshes.push(g)});
  customerMeshes.forEach(g=>customerGroup.remove(g));customerMeshes.length=0;
- state.customers.slice(0,4).forEach((c,i)=>{const type=customers.find(x=>x.id===c.type)||customers[0];const g=roundedCharacter(customerGroup,1.9+i*.62,3.0,i%2?0x83a8cf:0xe7a17e,i%2?0x4d3b34:0x6c4a37,0xffc9ad,.72);g.userData.customerId=c.id;g.position.y=.05;customerMeshes.push(g)});
+ state.customers.slice(0,4).forEach((c,i)=>{const type=customers.find(x=>x.id===c.type)||customers[0];const g=roundedCharacter(customerGroup,1.1+i*.58,2.65,i%2?0x83a8cf:0xe7a17e,i%2?0x4d3b34:0x6c4a37,0xffc9ad,.72);g.userData.customerId=c.id;g.position.y=.05;g.userData.customerId=c.id;
+  const req=orderSprite((recipeBy(c.orderId)||recipes[0]).emoji);g.add(req);customerMeshes.push(g);
+  if(c.status==='eating'||c.status==='carrying'){const ti=diningTables[c.seatIndex>>1];if(ti&&ti.visible){ti.userData.plate.visible=true;ti.userData.plate.material=material(0xfff8e8);}}
+ });
 }
 function animateScene(t){
  if(waterMesh){waterMesh.position.y=.105+Math.sin(t*1.5)*.025;waterMesh.scale.y=.13+Math.sin(t*1.2)*.012;}
@@ -406,7 +426,14 @@ function animateScene(t){
  if(fisherGroup)fisherGroup.rotation.z=Math.sin(t*2.1)*.035;
  fishMeshes.forEach((f,i)=>{f.position.x=-4.5+(i%3)*1.1+Math.sin(t*.8+i)*.2;f.position.y=.28+Math.sin(t*2+i)*.035;f.rotation.y=Math.sin(t+i)*.15});
  cropMeshes.forEach((g,i)=>{g.rotation.z=Math.sin(t*1.4+i)*.035});
- customerMeshes.forEach((g,i)=>{g.position.y=.05+Math.sin(t*2+i)*.025});
+ customerMeshes.forEach((g,i)=>{const c=state.customers.find(x=>x.id===g.userData.customerId);if(!c)return;
+  if(c.status==='carrying'||c.status==='eating'){
+   const table=diningTables[c.seatIndex>>1],side=c.seatIndex%2,tx=table?.position.x||2.25,tz=(table?.position.z||3.15)+(side===0?-.92:.92);
+   const target=new THREE.Vector3(tx,.05,tz);g.position.lerp(target,c.status==='carrying'?.035:.16);
+   if(c.status==='carrying'&&g.position.distanceTo(target)<.12){c.status='eating';c.eatUntil=now()+7500;if(table)table.userData.plate.visible=true;renderCustomers();save();}
+   if(c.status==='eating'){g.position.y=.02+Math.sin(t*3+i)*.025;g.rotation.x=.04+Math.sin(t*4+i)*.025;if(c.eatUntil&&now()>=c.eatUntil){const r=recipeBy(c.servedDish)||recipes[0],type=customers.find(x=>x.id===c.type)||customers[0];state.served++;earn(Math.round(r.coins*type.tip));addXP(r.xp);taskProgress('serve');const ti=diningTables[c.seatIndex>>1];if(ti)ti.userData.plate.visible=false;state.customers=state.customers.filter(x=>x.id!==c.id);if(Math.random()<.9)spawnCustomer();rebuildDynamic3D();renderAll();save();}}
+  }else{g.position.y=.05+Math.sin(t*2+i)*.025;g.rotation.x=0;}
+ });
 }
 function handleSceneTap(event){
  const rect=canvas.getBoundingClientRect();pointer.x=((event.clientX-rect.left)/rect.width)*2-1;pointer.y=-((event.clientY-rect.top)/rect.height)*2+1;raycaster.setFromCamera(pointer,camera);
@@ -415,7 +442,7 @@ function handleSceneTap(event){
 }
 window.__FARMSTEAD_QA__={
  state:()=>JSON.parse(JSON.stringify({coins:state.coins,level:state.level,xp:state.xp,inventory:state.inventory,caught:state.caught,totalFish:state.totalFish,plots:state.plots,boatReturnAt:state.boatReturnAt,cooking:state.cooking,customers:state.customers,served:state.served,harvested:state.harvested,cooked:state.cooked,tasks:state.tasks,tasksDone:state.tasksDone,taskDay:state.taskDay})),
- renderInfo:()=>({three:THREE.REVISION,calls:renderer.info.render.calls,objects:scene.children.length,smokePuffs:smokePuffs.length}),
+ renderInfo:()=>({three:THREE.REVISION,calls:renderer.info.render.calls,objects:scene.children.length,smokePuffs:smokePuffs.length,diningTables:diningTables.filter(t=>t.visible).length,diningSeats:diningTables.filter(t=>t.visible).length*2}),
  servingStock:()=>({ready:state.cooking.filter(d=>d.ready||d.readyAt<=now()).map(d=>d.id),cooking:state.cooking.filter(d=>!(d.ready||d.readyAt<=now())).map(d=>d.id)}),
  tutorial:()=>({storySeen:state.storySeen,tutorialStep:state.tutorialStep,tutorialDone:state.tutorialDone}),
  setPlotReady:i=>{state.plots[i].readyAt=0;rebuildDynamic3D();renderPlots()},
