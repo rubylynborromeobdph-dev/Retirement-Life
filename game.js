@@ -160,7 +160,7 @@ function cookDish(id){
 function spawnCustomer(){
  if(state.customers.length>=4)return;
  const pool=unlockedCustomers(),type=pool[Math.floor(Math.random()*pool.length)];
- state.customers.push({id:'c'+now()+Math.random().toString(16).slice(2,5),type:type.id,arrivedAt:now()});
+ state.customers.push({id:'c'+now()+Math.random().toString(16).slice(2,5),type:type.id,arrivedAt:now(),orderId:orderForCustomer(),status:'waiting'});
  if(scene)rebuildDynamic3D();
 }
 function serveCustomer(id){
@@ -175,7 +175,7 @@ function serveCustomer(id){
  if(seat===undefined){toast('All dining seats are occupied. Let a guest finish first!');return;}
  state.cooking.splice(ready,1);c.status='carrying';c.seatIndex=seat;c.servedDish=wanted.id;c.serveStartedAt=now();c.eatUntil=0;
  toast('🍽️ '+(customers.find(x=>x.id===c.type)||customers[0]).name+' is carrying '+wanted.name+' to their table!');
- if(scene)rebuildDynamic3D();save();renderAll();
+ save();renderAll();
 }
 function openPanel(name){
  modalOpen=true;$('modal').classList.add('show');$('modal').setAttribute('aria-hidden','false');
