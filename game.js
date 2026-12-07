@@ -84,6 +84,7 @@ function load(){
   else {const old=JSON.parse(localStorage.getItem(OLD_KEY)||'null');if(old)state=migrateOld(old);}
  }catch(e){state=starterState()}
  if(state.storySeen===undefined)state.storySeen=false;if(state.tutorialStep===undefined)state.tutorialStep=0;if(state.tutorialDone===undefined)state.tutorialDone=false;
+ state.customers.forEach((c,i)=>{if(!c.orderId)c.orderId=orderForCustomer();if(!c.status)c.status='waiting';if(c.seatIndex===undefined)c.seatIndex=i;});
  if(state.taskDay!==dayKey()){state.taskDay=dayKey();state.tasksDone=0;state.tasks=[];}
  if(!Array.isArray(state.tasks)||!state.tasks.length)makeDailyTasks();
  const away=Math.min(8*60*60*1000,Math.max(0,now()-(state.lastSeen||now())));
