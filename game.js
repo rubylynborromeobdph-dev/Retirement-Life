@@ -287,7 +287,7 @@ function renderServingTable(){
  }).join('')||'<span class="stock-empty">No dishes in stock yet. Cook a recipe to fill the table!</span>';
 }
 function renderCustomers(){
- $('customerQueue').innerHTML=state.customers.map(c=>{const t=customers.find(x=>x.id===c.type)||customers[0],r=recipeBy(c.orderId)||recipes[0];const status=c.status==='ordering'?'Waiter taking order…':c.status==='ordered'?'Order sent to kitchen…':c.status==='foodReady'?'Fresh food is on its way…':c.status==='seating'?'Finding a seat…':c.status==='carrying'?'Walking to their table…':c.status==='eating'?'Seated and eating':c.status==='paying'?'Paying the bill…':c.status==='leaving'?'Heading home…':r.emoji+' Wants '+r.name;return '<button class="customer-button '+(c.status&&c.status!=='waiting'?'customer-busy':'')+'" data-customer="'+c.id+'"><span>'+t.emoji+'</span><b>'+t.name+'</b><small>'+status+'</small></button>'}).join('')||'<span class="empty-note">A quiet moment. Customers will arrive soon.</span>';
+ $('customerQueue').innerHTML=state.customers.map(c=>{const t=customers.find(x=>x.id===c.type)||customers[0],r=recipeBy(c.orderId)||recipes[0];const status=c.status==='ordering'?'Waiter taking order…':c.status==='ordered'?'Order sent to kitchen…':c.status==='foodReady'?'Fresh food is on its way…':c.status==='seating'?'Finding a seat…':c.status==='carrying'?'Walking to their table…':c.status==='eating'?'Seated and eating':c.status==='paying'?'Paying the bill…':c.status==='leaving'?'Heading home…':r.emoji+' Wants '+r.name;return '<div class="customer-button '+(c.status&&c.status!=='waiting'?'customer-busy':'')+'"><span>'+t.emoji+'</span><b>'+t.name+'</b><small>'+status+'</small></div>'}).join('')||'<span class="empty-note">A quiet moment. Customers will arrive soon.</span>';
 }
 let sceneUiClock=0,customerClock=now()+18000,sceneMoveDt=.033;
 function updateScene(){
@@ -316,7 +316,7 @@ function wire(){
  $('journalBtn').addEventListener('click',openJournal);
  $('boatAction').addEventListener('click',()=>{if(state.boatReturnAt&&state.boatReturnAt<=now())claimBoat();else if(!state.boatReturnAt)sendBoat();});
  $('plots').addEventListener('click',e=>{const b=e.target.closest('[data-plot]');if(b)harvest(Number(b.dataset.plot));});
- $('customerQueue').addEventListener('click',e=>{const b=e.target.closest('[data-customer]');if(b)serveCustomer(b.dataset.customer);});
+ $('customerQueue').addEventListener('click',()=>toast('Your waiter is taking care of the guests! 🛎️'));
  $('cookingTray').addEventListener('click',()=>openPanel('kitchen'));
  $('tasksBtn').addEventListener('click',()=>openPanel('tasks'));
  $('inventoryBtn').addEventListener('click',()=>openPanel('inventory'));
@@ -542,12 +542,13 @@ function animateScene(t){
 function handleSceneTap(event){
  const rect=canvas.getBoundingClientRect();pointer.x=((event.clientX-rect.left)/rect.width)*2-1;pointer.y=-((event.clientY-rect.top)/rect.height)*2+1;raycaster.setFromCamera(pointer,camera);
  const hits=raycaster.intersectObjects(scene.children,true);
- for(const hit of hits){let o=hit.object;while(o&&o!==scene){if(o.userData.plotIndex!==undefined){harvest(o.userData.plotIndex);return}if(o.userData.customerId){serveCustomer(o.userData.customerId);return}if(o.userData.station==='boat'){if(state.boatReturnAt&&state.boatReturnAt<=now())claimBoat();else if(!state.boatReturnAt)sendBoat();else toast('Your little boat is still fishing 🐟');return}if(o.userData.station==='restaurant'){if(state.level<5){toast('Reach level 5 to restore the seaside kitchen! 🌷');return}cookRandomDish();return}o=o.parent}}
+ for(const hit of hits){let o=hit.object;while(o&&o!==scene){if(o.userData.plotIndex!==undefined){harvest(o.userData.plotIndex);return}if(o.userData.customerId){toast('Your waiter is taking care of the guests! 🛎️');return}if(o.userData.station==='boat'){if(state.boatReturnAt&&state.boatReturnAt<=now())claimBoat();else if(!state.boatReturnAt)sendBoat();else toast('Your little boat is still fishing 🐟');return}if(o.userData.station==='restaurant'){if(state.level<5){toast('Reach level 5 to restore the seaside kitchen! 🌷');return}cookRandomDish();return}o=o.parent}}
 }
 window.__FARMSTEAD_QA__={
  state:()=>JSON.parse(JSON.stringify({coins:state.coins,level:state.level,xp:state.xp,inventory:state.inventory,caught:state.caught,totalFish:state.totalFish,plots:state.plots,boatReturnAt:state.boatReturnAt,cooking:state.cooking,customers:state.customers,served:state.served,harvested:state.harvested,cooked:state.cooked,tasks:state.tasks,tasksDone:state.tasksDone,taskDay:state.taskDay})),
+ staffInfo:()=>({cook:cookMesh?{x:cookMesh.position.x,y:cookMesh.position.y,z:cookMesh.position.z}:null,waiter:waiterMesh?{x:waiterMesh.position.x,y:waiterMesh.position.y,z:waiterMesh.position.z}:null,stage:waiterJob?.stage||'idle',carrying:!!waiterTray?.visible,cookWorking:state.cooking.some(d=>!(d.ready||d.readyAt<=now()))}),
  customerPosition:(id)=>{const m=customerMeshes.find(x=>x.userData.customerId===id);return m?{x:m.position.x,y:m.position.y,z:m.position.z}:null},
- renderInfo:()=>({three:THREE.REVISION,calls:renderer.info.render.calls,objects:scene.children.length,smokePuffs:smokePuffs.length,diningTables:diningTables.filter(t=>t.visible).length,diningSeats:diningTables.filter(t=>t.visible).length*2,visibleTablePlates:diningTables.filter(t=>t.visible&&t.userData.plate.visible).length,visibleTableMeals:diningTables.filter(t=>t.visible&&t.userData.food.visible).length,carriedPlates:customerMeshes.filter(c=>c.userData.handPlate?.visible).length,payingCustomers:state.customers.filter(c=>c.status==='paying').length,leavingCustomers:state.customers.filter(c=>c.status==='leaving').length}),
+ renderInfo:()=>({three:THREE.REVISION,calls:renderer.info.render.calls,objects:scene.children.length,staff:staffGroup?.children.length||0,smokePuffs:smokePuffs.length,diningTables:diningTables.filter(t=>t.visible).length,diningSeats:diningTables.filter(t=>t.visible).length*2,visibleTablePlates:diningTables.filter(t=>t.visible&&t.userData.plate.visible).length,visibleTableMeals:diningTables.filter(t=>t.visible&&t.userData.food.visible).length,carriedPlates:customerMeshes.filter(c=>c.userData.handPlate?.visible).length,payingCustomers:state.customers.filter(c=>c.status==='paying').length,leavingCustomers:state.customers.filter(c=>c.status==='leaving').length}),
  servingStock:()=>({ready:state.cooking.filter(d=>d.ready||d.readyAt<=now()).map(d=>d.id),cooking:state.cooking.filter(d=>!(d.ready||d.readyAt<=now())).map(d=>d.id)}),
  tutorial:()=>({storySeen:state.storySeen,tutorialStep:state.tutorialStep,tutorialDone:state.tutorialDone}),
  setPlotReady:i=>{state.plots[i].readyAt=0;rebuildDynamic3D();renderPlots()},
