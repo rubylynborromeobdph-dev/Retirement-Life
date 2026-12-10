@@ -173,7 +173,7 @@ function serveCustomer(id){
  const used=state.customers.filter(x=>x!==c&&x.seatIndex!==undefined&&x.status!=='waiting').map(x=>x.seatIndex);
  let seat=Array.from({length:seatCount},(_,i)=>i).find(i=>!used.includes(i));
  if(seat===undefined){toast('All dining seats are occupied. Let a guest finish first!');return;}
- state.cooking.splice(ready,1);c.status='carrying';c.seatIndex=seat;c.servedDish=wanted.id;c.serveStartedAt=now();c.eatUntil=0;
+ state.cooking.splice(ready,1);c.status='carrying';c.seatIndex=seat;c.servedDish=wanted.id;c.serveStartedAt=now();c.eatUntil=0;c.walkStep=0;c.paidOut=false;c.walkPath=null;
  rebuildDynamic3D();
  toast('🍽️ '+(customers.find(x=>x.id===c.type)||customers[0]).name+' is carrying '+wanted.name+' to their table!');
  save();renderAll();
@@ -376,14 +376,14 @@ function buildScene(){
  for(let i=0;i<6;i++){const puff=new THREE.Mesh(new THREE.SphereGeometry(.13,20,16),new THREE.MeshStandardMaterial({color:0xffffff,transparent:true,opacity:0,roughness:1,depthWrite:false}));kitchenSmokeGroup.add(puff);smokePuffs.push(puff);}
  kitchenSmokeGroup=new THREE.Group();kitchenSmokeGroup.position.set(.98,2.28,-.1);house.add(kitchenSmokeGroup);smokePuffs.length=0;
  for(let i=0;i<6;i++){const puff=new THREE.Mesh(new THREE.SphereGeometry(.13,20,16),new THREE.MeshStandardMaterial({color:0xffffff,transparent:true,opacity:0,roughness:1,depthWrite:false}));kitchenSmokeGroup.add(puff);smokePuffs.push(puff);}
- // Visible dining patio: rounded wooden tables, four legs, colorful chairs and table settings.
+ // A tidy garden-cafe patio: round pedestal tables, matching chairs and clear walking space.
  diningGroup=new THREE.Group();diningGroup.position.set(0,0,0);scene.add(diningGroup);diningTables.length=0;
- const tableSpots=[[4.75,-2.15],[6.55,-2.15],[4.75,.15],[6.55,.15]];
+ const tableSpots=[[4.9,-2.25],[7.05,-2.25],[4.9,.45],[7.05,.45]];
  tableSpots.forEach(([tx,tz],i)=>{const set=new THREE.Group();set.position.set(tx,0,tz);set.userData.tableIndex=i;diningGroup.add(set);
-  ellipsoid(set,0,.79,0,.78,.12,.58,0x9b6240);ellipsoid(set,0,.88,0,.68,.035,.49,0xc98d5a);
-  [-.48,.48].forEach(x=>[-.32,.32].forEach(z=>capsule(set,x,.38,z,.055,.68,0x815039)));
-  const chairs=[];[-.9,.9].forEach((z,j)=>{const chair=new THREE.Group();chair.position.set(0,0,z);set.add(chair);ellipsoid(chair,0,.43,0,.34,.11,.31,j%2?0x80b8aa:0xe9a07c);capsule(chair,0,.72,-.23,.075,.48,j%2?0x80b8aa:0xe9a07c);[-.2,.2].forEach(x=>capsule(chair,x,.22,0,.035,.38,0x815039));chairs.push(chair)});
-  const plate=ellipsoid(set,0,.925,0,.28,.035,.22,0xfff8e8);const food=new THREE.Group();food.position.set(0,.97,0);food.visible=false;ellipsoid(food,0,0,0,.17,.07,.13,0xd58a4e);ellipsoid(food,-.07,.025,.035,.075,.045,.065,0x79a95b);ellipsoid(food,.075,.02,-.035,.065,.04,.06,0xf0c56e);set.add(food);plate.visible=false;set.userData.plate=plate;set.userData.food=food;set.userData.chairs=chairs;diningTables.push(set);
+  ellipsoid(set,0,.79,0,.68,.105,.68,0x98603d);ellipsoid(set,0,.865,0,.61,.035,.61,0xc9905b);
+  capsule(set,0,.39,0,.105,.72,0x815039);ellipsoid(set,0,.08,0,.34,.075,.34,0x815039);
+  const chairs=[];[-1,1].forEach((side,j)=>{const chair=new THREE.Group();chair.position.set(0,0,side*.91);set.add(chair);ellipsoid(chair,0,.43,0,.31,.105,.31,j%2?0x80b8aa:0xe9a07c);capsule(chair,0,.69,-side*.22,.07,.43,j%2?0x80b8aa:0xe9a07c);[-.19,.19].forEach(x=>capsule(chair,x,.22,0,.03,.38,0x815039));chairs.push(chair)});
+  const plate=ellipsoid(set,0,.925,0,.25,.03,.25,0xfff8e8);const food=new THREE.Group();food.position.set(0,.97,0);food.visible=false;ellipsoid(food,0,0,0,.15,.065,.13,0xd58a4e);ellipsoid(food,-.065,.025,.035,.07,.04,.06,0x79a95b);ellipsoid(food,.07,.02,-.035,.06,.035,.06,0xf0c56e);set.add(food);plate.visible=false;set.userData.plate=plate;set.userData.food=food;set.userData.chairs=chairs;diningTables.push(set);
  });
  // dock planks and boat.
  const dock=new THREE.Group();dock.position.set(-4.1,.16,-.15);scene.add(dock);
@@ -428,13 +428,29 @@ function animateScene(t){
  fishMeshes.forEach((f,i)=>{f.position.x=-4.5+(i%3)*1.1+Math.sin(t*.8+i)*.2;f.position.y=.28+Math.sin(t*2+i)*.035;f.rotation.y=Math.sin(t+i)*.15});
  cropMeshes.forEach((g,i)=>{g.rotation.z=Math.sin(t*1.4+i)*.035});
  customerMeshes.forEach((g,i)=>{const c=state.customers.find(x=>x.id===g.userData.customerId);if(!c)return;
-  if(c.status==='carrying'||c.status==='eating'){
-   const table=diningTables[c.seatIndex>>1],side=c.seatIndex%2,tx=table?.position.x||2.25,tz=(table?.position.z||3.15)+(side===0?-.92:.92);
-   const target=new THREE.Vector3(tx,.05,tz);g.position.lerp(target,c.status==='carrying'?.045:.16);if(g.userData.handPlate)g.userData.handPlate.visible=c.status==='carrying';
-   if(c.status==='carrying'&&g.position.distanceTo(target)<.18){c.status='eating';c.eatUntil=now()+7500;if(g.userData.handPlate)g.userData.handPlate.visible=false;if(table){table.userData.plate.visible=true;table.userData.food.visible=true;}renderCustomers();save();}
-   if(c.status==='eating'){g.position.y=.02+Math.sin(t*3+i)*.025;g.rotation.x=.04+Math.sin(t*4+i)*.025;if(c.eatUntil&&now()>=c.eatUntil){const r=recipeBy(c.servedDish)||recipes[0],type=customers.find(x=>x.id===c.type)||customers[0];state.served++;earn(Math.round(r.coins*type.tip));addXP(r.xp);taskProgress('serve');const ti=diningTables[c.seatIndex>>1];if(ti){ti.userData.plate.visible=false;ti.userData.food.visible=false;}state.customers=state.customers.filter(x=>x.id!==c.id);if(Math.random()<.9)spawnCustomer();rebuildDynamic3D();renderAll();save();}}
-  }else{g.position.y=.05+Math.sin(t*2+i)*.025;g.rotation.x=0;}
- });
+  const table=diningTables[c.seatIndex>>1],side=c.seatIndex%2;
+  const seatZ=(table?.position.z||.4)+(side===0?-.91:.91);
+  const seat=new THREE.Vector3(table?.position.x||4.9,.04,seatZ);
+  const approach=new THREE.Vector3((table?.position.x||4.9)-1.15,.04,seatZ);
+  const exit=new THREE.Vector3(1.15,.04,3.75);
+  if(c.status==='carrying'){
+   if(!c.walkPath)c.walkPath=[approach,seat];
+   const target=c.walkPath[Math.min(c.walkStep||0,c.walkPath.length-1)],delta=target.clone().sub(g.position);
+   g.position.add(delta.multiplyScalar(.035));g.rotation.y=Math.atan2(delta.x,delta.z);
+   if(delta.length()<.14){g.position.copy(target);if((c.walkStep||0)<c.walkPath.length-1)c.walkStep=(c.walkStep||0)+1;else{c.status='eating';c.eatUntil=now()+8500;g.scale.y=.78;g.rotation.x=.16;if(g.userData.handPlate)g.userData.handPlate.visible=false;if(table){table.userData.plate.visible=true;table.userData.food.visible=true;}renderCustomers();save();}}
+   if(g.userData.handPlate)g.userData.handPlate.visible=true;
+  }else if(c.status==='eating'){
+   g.position.y=.015+Math.sin(t*2.8+i)*.012;g.rotation.x=.16+Math.sin(t*3.5+i)*.018;
+   if(c.eatUntil&&now()>=c.eatUntil){const r=recipeBy(c.servedDish)||recipes[0],type=customers.find(x=>x.id===c.type)||customers[0];state.served++;earn(Math.round(r.coins*type.tip));addXP(r.xp);taskProgress('serve');if(table){table.userData.plate.visible=false;table.userData.food.visible=false;}c.status='paying';c.payUntil=now()+1200;g.scale.y=1;g.rotation.x=0;toast('🪙 '+type.name+' paid '+Math.round(r.coins*type.tip)+' coins, including a tip!');renderAll();save();}
+  }else if(c.status==='paying'){
+   g.position.y=.05+Math.sin(t*2+i)*.02;
+   if(now()>=(c.payUntil||0)){c.status='leaving';c.walkPath=[new THREE.Vector3(approach.x,.04,approach.z),exit];c.walkStep=0;}
+  }else if(c.status==='leaving'){
+   const target=c.walkPath[Math.min(c.walkStep||0,c.walkPath.length-1)],delta=target.clone().sub(g.position);
+   g.position.add(delta.multiplyScalar(.035));g.rotation.y=Math.atan2(delta.x,delta.z);
+   if(delta.length()<.14){g.position.copy(target);if((c.walkStep||0)<c.walkPath.length-1)c.walkStep++;else{state.customers=state.customers.filter(x=>x.id!==c.id);if(Math.random()<.9)spawnCustomer();rebuildDynamic3D();renderAll();save();}}
+  }else{g.position.y=.05+Math.sin(t*2+i)*.025;g.rotation.x=0;g.scale.y=1;}
+ });;
 }
 function handleSceneTap(event){
  const rect=canvas.getBoundingClientRect();pointer.x=((event.clientX-rect.left)/rect.width)*2-1;pointer.y=-((event.clientY-rect.top)/rect.height)*2+1;raycaster.setFromCamera(pointer,camera);
