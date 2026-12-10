@@ -85,7 +85,7 @@ function load(){
   else {const old=JSON.parse(localStorage.getItem(OLD_KEY)||'null');if(old)state=migrateOld(old);}
  }catch(e){state=starterState()}
  if(state.storySeen===undefined)state.storySeen=false;if(state.tutorialStep===undefined)state.tutorialStep=0;if(state.tutorialDone===undefined)state.tutorialDone=false;
- state.customers.forEach((c,i)=>{if(!c.orderId)c.orderId=orderForCustomer();if(!c.status)c.status='waiting';if(c.seatIndex===undefined)c.seatIndex=i;});
+ state.customers.forEach((c,i)=>{if(!c.orderId)c.orderId=orderForCustomer();if(!c.status)c.status='waiting';if(c.seatIndex===undefined)c.seatIndex=i;if(c.status==='carrying'||c.status==='leaving'){c.walkPath=null;c.walkStep=0;}});
  if(state.taskDay!==dayKey()){state.taskDay=dayKey();state.tasksDone=0;state.tasks=[];}
  if(!Array.isArray(state.tasks)||!state.tasks.length)makeDailyTasks();
  const away=Math.min(8*60*60*1000,Math.max(0,now()-(state.lastSeen||now())));
@@ -460,6 +460,7 @@ function animateScene(t){
    g.position.y=.05+Math.sin(t*2+i)*.02;g.userData.arms?.forEach((limb,n)=>{limb.rotation.z=(n===0?-.55:.55);limb.rotation.x=-.2;});
    if(now()>=(c.payUntil||0)){c.status='leaving';c.walkPath=[new THREE.Vector3(approach.x,.04,approach.z),exit];c.walkStep=0;}
   }else if(c.status==='leaving'){
+   if(!c.walkPath){c.walkPath=[approach,exit];c.walkStep=0;}
    const target=c.walkPath[Math.min(c.walkStep||0,c.walkPath.length-1)],delta=target.clone().sub(g.position);
    if(delta.length()>.12){g.position.add(delta.normalize().multiplyScalar(.055));g.rotation.y=Math.atan2(delta.x,delta.z);const stride=Math.sin(t*12+i)*.62;g.userData.legs?.forEach((limb,n)=>limb.rotation.x=(n===0?1:-1)*stride);g.position.y=.045+Math.abs(Math.sin(t*12+i))*.045;}
    else{g.position.copy(target);g.position.y=.04;if((c.walkStep||0)<c.walkPath.length-1)c.walkStep++;else{state.customers=state.customers.filter(x=>x.id!==c.id);if(Math.random()<.9)spawnCustomer();rebuildDynamic3D();renderAll();save();}}
