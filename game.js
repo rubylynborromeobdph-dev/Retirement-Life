@@ -473,6 +473,7 @@ function handleSceneTap(event){
 }
 window.__FARMSTEAD_QA__={
  state:()=>JSON.parse(JSON.stringify({coins:state.coins,level:state.level,xp:state.xp,inventory:state.inventory,caught:state.caught,totalFish:state.totalFish,plots:state.plots,boatReturnAt:state.boatReturnAt,cooking:state.cooking,customers:state.customers,served:state.served,harvested:state.harvested,cooked:state.cooked,tasks:state.tasks,tasksDone:state.tasksDone,taskDay:state.taskDay})),
+ customerPosition:(id)=>{const m=customerMeshes.find(x=>x.userData.customerId===id);return m?{x:m.position.x,y:m.position.y,z:m.position.z}:null},
  renderInfo:()=>({three:THREE.REVISION,calls:renderer.info.render.calls,objects:scene.children.length,smokePuffs:smokePuffs.length,diningTables:diningTables.filter(t=>t.visible).length,diningSeats:diningTables.filter(t=>t.visible).length*2,visibleTablePlates:diningTables.filter(t=>t.visible&&t.userData.plate.visible).length,visibleTableMeals:diningTables.filter(t=>t.visible&&t.userData.food.visible).length,carriedPlates:customerMeshes.filter(c=>c.userData.handPlate?.visible).length,payingCustomers:state.customers.filter(c=>c.status==='paying').length,leavingCustomers:state.customers.filter(c=>c.status==='leaving').length}),
  servingStock:()=>({ready:state.cooking.filter(d=>d.ready||d.readyAt<=now()).map(d=>d.id),cooking:state.cooking.filter(d=>!(d.ready||d.readyAt<=now())).map(d=>d.id)}),
  tutorial:()=>({storySeen:state.storySeen,tutorialStep:state.tutorialStep,tutorialDone:state.tutorialDone}),
