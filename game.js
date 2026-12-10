@@ -235,7 +235,7 @@ function renderServingTable(){
  }).join('')||'<span class="stock-empty">No dishes in stock yet. Cook a recipe to fill the table!</span>';
 }
 function renderCustomers(){
- $('customerQueue').innerHTML=state.customers.map(c=>{const t=customers.find(x=>x.id===c.type)||customers[0],r=recipeBy(c.orderId)||recipes[0];const status=c.status==='carrying'?'Walking to their table…':c.status==='eating'?'Seated and eating':r.emoji+' Wants '+r.name;return '<button class="customer-button '+(c.status&&c.status!=='waiting'?'customer-busy':'')+'" data-customer="'+c.id+'"><span>'+t.emoji+'</span><b>'+t.name+'</b><small>'+status+'</small></button>'}).join('')||'<span class="empty-note">A quiet moment. Customers will arrive soon.</span>';
+ $('customerQueue').innerHTML=state.customers.map(c=>{const t=customers.find(x=>x.id===c.type)||customers[0],r=recipeBy(c.orderId)||recipes[0];const status=c.status==='carrying'?'Walking to their table…':c.status==='eating'?'Seated and eating':c.status==='paying'?'Paying the bill…':c.status==='leaving'?'Heading home…':r.emoji+' Wants '+r.name;return '<button class="customer-button '+(c.status&&c.status!=='waiting'?'customer-busy':'')+'" data-customer="'+c.id+'"><span>'+t.emoji+'</span><b>'+t.name+'</b><small>'+status+'</small></button>'}).join('')||'<span class="empty-note">A quiet moment. Customers will arrive soon.</span>';
 }
 let sceneUiClock=0,customerClock=now()+18000;
 function updateScene(){
@@ -459,7 +459,7 @@ function handleSceneTap(event){
 }
 window.__FARMSTEAD_QA__={
  state:()=>JSON.parse(JSON.stringify({coins:state.coins,level:state.level,xp:state.xp,inventory:state.inventory,caught:state.caught,totalFish:state.totalFish,plots:state.plots,boatReturnAt:state.boatReturnAt,cooking:state.cooking,customers:state.customers,served:state.served,harvested:state.harvested,cooked:state.cooked,tasks:state.tasks,tasksDone:state.tasksDone,taskDay:state.taskDay})),
- renderInfo:()=>({three:THREE.REVISION,calls:renderer.info.render.calls,objects:scene.children.length,smokePuffs:smokePuffs.length,diningTables:diningTables.filter(t=>t.visible).length,diningSeats:diningTables.filter(t=>t.visible).length*2,visibleTablePlates:diningTables.filter(t=>t.visible&&t.userData.plate.visible).length,visibleTableMeals:diningTables.filter(t=>t.visible&&t.userData.food.visible).length,carriedPlates:customerMeshes.filter(c=>c.userData.handPlate?.visible).length}),
+ renderInfo:()=>({three:THREE.REVISION,calls:renderer.info.render.calls,objects:scene.children.length,smokePuffs:smokePuffs.length,diningTables:diningTables.filter(t=>t.visible).length,diningSeats:diningTables.filter(t=>t.visible).length*2,visibleTablePlates:diningTables.filter(t=>t.visible&&t.userData.plate.visible).length,visibleTableMeals:diningTables.filter(t=>t.visible&&t.userData.food.visible).length,carriedPlates:customerMeshes.filter(c=>c.userData.handPlate?.visible).length,payingCustomers:state.customers.filter(c=>c.status==='paying').length,leavingCustomers:state.customers.filter(c=>c.status==='leaving').length}),
  servingStock:()=>({ready:state.cooking.filter(d=>d.ready||d.readyAt<=now()).map(d=>d.id),cooking:state.cooking.filter(d=>!(d.ready||d.readyAt<=now())).map(d=>d.id)}),
  tutorial:()=>({storySeen:state.storySeen,tutorialStep:state.tutorialStep,tutorialDone:state.tutorialDone}),
  setPlotReady:i=>{state.plots[i].readyAt=0;rebuildDynamic3D();renderPlots()},
@@ -469,6 +469,7 @@ window.__FARMSTEAD_QA__={
  setLevel:n=>{state.level=n;renderStats();rebuildDynamic3D()},
  setCustomerOrder:(id,order)=>{const c=state.customers.find(x=>x.id===id);if(c)c.orderId=order;rebuildDynamic3D();renderCustomers()},
  seatCustomerNow:(id)=>{const c=state.customers.find(x=>x.id===id);if(!c||c.seatIndex===undefined)return;const table=diningTables[c.seatIndex>>1];c.status='eating';c.eatUntil=now()+7500;rebuildDynamic3D();const mesh=customerMeshes.find(m=>m.userData.customerId===id);if(mesh){mesh.position.set(table.position.x,.05,table.position.z+(c.seatIndex%2===0?-.9:.9));if(mesh.userData.handPlate)mesh.userData.handPlate.visible=false;}},
+  finishMealNow:(id)=>{const c=state.customers.find(x=>x.id===id);if(c&&c.status==='eating')c.eatUntil=now()-1;},
  setInventory:(id,n)=>{state.inventory[id]=n;save()},
  save,
  projectWorld:(x,y,z)=>{const p=new THREE.Vector3(x,y,z).project(camera),r=canvas.getBoundingClientRect();return{x:r.left+(p.x*.5+.5)*r.width,y:r.top+(-p.y*.5+.5)*r.height}},
