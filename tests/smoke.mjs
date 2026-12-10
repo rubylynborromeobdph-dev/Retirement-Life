@@ -56,13 +56,12 @@ try{
  s=await page.evaluate(()=>window.__FARMSTEAD_QA__.state());
  assert.equal(s.cooked,1,'choosing a recipe starts cooking');
  assert.equal(s.cooking.length,1,'a cooking order is added to the kitchen');
- await page.evaluate(()=>window.__FARMSTEAD_QA__.readyCooking());
- p=await page.evaluate(()=>window.__FARMSTEAD_QA__.projectWorld(1.9,1.0,3.0));await page.mouse.click(p.x,p.y);
- assert.equal(await page.locator('#modal').isVisible(),false,'customer taps act directly without a popup');
+ await page.evaluate(()=>{window.__FARMSTEAD_QA__.readyCooking();const c=window.__FARMSTEAD_QA__.state().customers[0];window.__FARMSTEAD_QA__.setCustomerOrder(c.id,'salad');window.__FARMSTEAD_QA__.serveCustomer(c.id);});
  s=await page.evaluate(()=>window.__FARMSTEAD_QA__.state());
- assert.equal(s.served,1,'tapping a waiting customer serves a ready dish');
+ assert.equal(s.customers[0].status,'carrying','a matched order sends the guest to a table carrying food');
  assert.equal(s.cooking.length,0,'serving consumes the finished dish');
- assert.ok(s.coins>180,'serving customers earns coins');
+ assert.equal(s.served,0,'the meal is counted after the guest finishes eating');
+ assert.ok((await page.evaluate(()=>window.__FARMSTEAD_QA__.renderInfo())).diningTables>=1,'visible 3D dining tables are built');
 
  await page.locator('#journalBtn').click();
  assert.match(await page.locator('#modalContent').innerText(),/Willowbrook Journal/);
