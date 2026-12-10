@@ -196,7 +196,7 @@ function updateRestaurantStaff(){
  }
  if(waiterJob.stage==='delivering'&&waiterJob.reached){
   const table=diningTables[c.seatIndex>>1],side=c.seatIndex%2,seatZ=(table?.position.z||.4)+(side===0?-.91:.91);
-  c.status='seating';c.servedDish=c.orderId;c.walkPath=[new THREE.Vector3((table?.position.x||4.9)-1.15,.04,seatZ),new THREE.Vector3(table?.position.x||4.9,.04,seatZ)];c.walkStep=0;c.eatUntil=0;
+  c.status='seating';c.servedDish=c.orderId;c.walkPath=[new THREE.Vector3(table?.position.x||4.9,.04,seatZ)];c.walkStep=0;c.eatUntil=0;
   waiterTray.visible=false;waiterJob.stage='returning';waiterJob.target=new THREE.Vector3(1.75,.04,3.25);waiterJob.reached=false;renderCustomers();save();
  }
  if(waiterJob.stage==='returning'&&waiterJob.reached){waiterJob=null;save();}
@@ -209,7 +209,7 @@ function animateRestaurantStaff(t){
  cookMesh.position.set(.05,.04,4.25);cookMesh.rotation.y=Math.sin(t*1.7)*.06;
  cookMesh.userData.arms?.forEach((arm,n)=>{arm.rotation.x=cooking?-.85+Math.sin(t*8+n)*.22:Math.sin(t*1.8+n)*.045;arm.rotation.z=(n===0?-.22:.22)+(cooking?Math.sin(t*7+n)*.12:0);});
  cookMesh.userData.legs?.forEach(l=>l.rotation.x=0);
- if(waiterJob){waiterJob.reached=staffMove(waiterMesh,waiterJob.target,2.25,t,1);if(waiterTray)waiterTray.visible=waiterJob.stage==='delivering';}
+ if(waiterJob){waiterJob.reached=staffMove(waiterMesh,waiterJob.target,4.2,t,1);if(waiterTray)waiterTray.visible=waiterJob.stage==='delivering';}
  else{waiterMesh.position.set(1.75,.045+Math.sin(t*2.2)*.018,3.25);waiterMesh.rotation.y=Math.sin(t*1.6)*.08;waiterMesh.userData.arms?.forEach((arm,n)=>{arm.rotation.x=Math.sin(t*2+n)*.04;arm.rotation.z=n===0?-.12:.12;});if(waiterTray)waiterTray.visible=false;}
 }
 function spawnCustomer(){
@@ -508,7 +508,7 @@ function animateScene(t){
    if(!c.walkPath)c.walkPath=[approach,seat];
    const target=c.walkPath[Math.min(c.walkStep||0,c.walkPath.length-1)],delta=target.clone().sub(g.position);
    const moving=delta.length()>.12;
-   if(moving){g.position.add(delta.normalize().multiplyScalar(Math.min(delta.length(),2.4*sceneMoveDt)));g.rotation.y=Math.atan2(delta.x,delta.z);
+   if(moving){g.position.add(delta.normalize().multiplyScalar(Math.min(delta.length(),4.2*sceneMoveDt)));g.rotation.y=Math.atan2(delta.x,delta.z);
     const stride=Math.sin(t*12+i)*.62;
     g.userData.legs?.forEach((limb,n)=>{limb.rotation.x=(n===0?1:-1)*stride;});
     g.userData.arms?.forEach((limb,n)=>{limb.rotation.x=(n===0?-1:1)*stride*.45;});
