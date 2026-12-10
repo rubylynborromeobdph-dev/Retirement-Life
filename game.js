@@ -357,7 +357,7 @@ function buildScene(){
  // garden border herbs
  for(let i=0;i<10;i++){const x=1.45+(i%5)*.82,z=2.0+Math.floor(i/5)*.3;ellipsoid(scene,x,.3,z,.09,.17,.09,0x4f9a59);}
  // trees frame the little world.
- [[-6,-4.7,1.1],[-4.9,4.4,.85],[5.8,-4.8,1.05],[6.3,4.5,1.05],[-1.1,-5.5,.78],[4.7,-1.5,.7]].forEach(a=>tree(scene,a[0],a[1],a[2]));
+ [[-6,-4.7,1.1],[-4.9,4.4,.85],[6.3,4.5,1.05],[-1.1,-5.5,.78],[4.7,4.9,.7],[-5.5,1.5,.7]].forEach(a=>tree(scene,a[0],a[1],a[2]));
  // flower clusters around the garden.
  for(let i=0;i<14;i++){const x=-5.6+(i%7)*1.08,z=3.6+Math.floor(i/7)*.5;ellipsoid(scene,x,.18,z,.07,.07,.07,i%2?0xffd77d:0xf49aab);}
  // Restaurant with pillowy walls, arched dome roof and rounded trim.
@@ -377,7 +377,7 @@ function buildScene(){
  for(let i=0;i<6;i++){const puff=new THREE.Mesh(new THREE.SphereGeometry(.13,20,16),new THREE.MeshStandardMaterial({color:0xffffff,transparent:true,opacity:0,roughness:1,depthWrite:false}));kitchenSmokeGroup.add(puff);smokePuffs.push(puff);}
  // Visible dining patio: rounded wooden tables, four legs, colorful chairs and table settings.
  diningGroup=new THREE.Group();diningGroup.position.set(0,0,0);scene.add(diningGroup);diningTables.length=0;
- const tableSpots=[[2.25,3.15],[4.65,3.15],[2.25,5.45],[4.65,5.45]];
+ const tableSpots=[[2.65,-3.35],[4.95,-3.35],[2.65,-.95],[4.95,-.95]];
  tableSpots.forEach(([tx,tz],i)=>{const set=new THREE.Group();set.position.set(tx,0,tz);set.userData.tableIndex=i;diningGroup.add(set);
   ellipsoid(set,0,.79,0,.78,.12,.58,0x9b6240);ellipsoid(set,0,.88,0,.68,.035,.49,0xc98d5a);
   [-.48,.48].forEach(x=>[-.32,.32].forEach(z=>capsule(set,x,.38,z,.055,.68,0x815039)));
@@ -414,8 +414,8 @@ function rebuildDynamic3D(){
  state.plots.forEach((p,i)=>{const [x,z]=plotCoords[i]||[2+i,.1];const g=new THREE.Group();g.position.set(0,0,0);plotGroups[i]?.add(g);const c=cropBy(p.crop)||crops[0];if(p.readyAt<=now()){ellipsoid(g,0,.56,0,.2,.25,.2,new THREE.Color(c.color[0],c.color[1],c.color[2]));ellipsoid(g,-.16,.45,.04,.15,.18,.12,0x4f9d59);ellipsoid(g,.15,.44,-.05,.15,.18,.12,0x69b86a)}else{capsule(g,0,.43,0,.055,.26,0x4d9a55);ellipsoid(g,-.13,.48,0,.14,.06,.09,0x65b76a);ellipsoid(g,.13,.48,0,.14,.06,.09,0x65b76a)}cropMeshes.push(g)});
  customerMeshes.forEach(g=>customerGroup.remove(g));customerMeshes.length=0;
  state.customers.slice(0,4).forEach((c,i)=>{const type=customers.find(x=>x.id===c.type)||customers[0];const g=roundedCharacter(customerGroup,1.1+i*.58,2.65,i%2?0x83a8cf:0xe7a17e,i%2?0x4d3b34:0x6c4a37,0xffc9ad,.72);g.userData.customerId=c.id;g.position.y=.05;g.userData.customerId=c.id;
-  const req=orderSprite((recipeBy(c.orderId)||recipes[0]).emoji);g.add(req);customerMeshes.push(g);
-  if(c.status==='eating'||c.status==='carrying'){const ti=diningTables[c.seatIndex>>1];if(ti&&ti.visible){ti.userData.plate.visible=true;ti.userData.plate.material=material(0xfff8e8);}}
+  const dish=recipeBy(c.orderId)||recipes[0];const req=orderSprite(dish.emoji);g.add(req);const handPlate=new THREE.Group();handPlate.position.set(.29,.58,.39);handPlate.visible=c.status==='carrying';ellipsoid(handPlate,0,0,0,.19,.025,.15,0xfff7e7);ellipsoid(handPlate,0,.055,0,.105,.075,.09,0xd58a4e);g.add(handPlate);g.userData.handPlate=handPlate;customerMeshes.push(g);
+  if(c.status==='eating'||c.status==='carrying'){const ti=diningTables[c.seatIndex>>1];if(ti&&ti.visible){ti.userData.plate.visible=c.status==='eating';}}
  });
 }
 function animateScene(t){
@@ -429,8 +429,8 @@ function animateScene(t){
  customerMeshes.forEach((g,i)=>{const c=state.customers.find(x=>x.id===g.userData.customerId);if(!c)return;
   if(c.status==='carrying'||c.status==='eating'){
    const table=diningTables[c.seatIndex>>1],side=c.seatIndex%2,tx=table?.position.x||2.25,tz=(table?.position.z||3.15)+(side===0?-.92:.92);
-   const target=new THREE.Vector3(tx,.05,tz);g.position.lerp(target,c.status==='carrying'?.035:.16);
-   if(c.status==='carrying'&&g.position.distanceTo(target)<.12){c.status='eating';c.eatUntil=now()+7500;if(table)table.userData.plate.visible=true;renderCustomers();save();}
+   const target=new THREE.Vector3(tx,.05,tz);g.position.lerp(target,c.status==='carrying'?.045:.16);if(g.userData.handPlate)g.userData.handPlate.visible=c.status==='carrying';
+   if(c.status==='carrying'&&g.position.distanceTo(target)<.18){c.status='eating';c.eatUntil=now()+7500;if(g.userData.handPlate)g.userData.handPlate.visible=false;if(table)table.userData.plate.visible=true;renderCustomers();save();}
    if(c.status==='eating'){g.position.y=.02+Math.sin(t*3+i)*.025;g.rotation.x=.04+Math.sin(t*4+i)*.025;if(c.eatUntil&&now()>=c.eatUntil){const r=recipeBy(c.servedDish)||recipes[0],type=customers.find(x=>x.id===c.type)||customers[0];state.served++;earn(Math.round(r.coins*type.tip));addXP(r.xp);taskProgress('serve');const ti=diningTables[c.seatIndex>>1];if(ti)ti.userData.plate.visible=false;state.customers=state.customers.filter(x=>x.id!==c.id);if(Math.random()<.9)spawnCustomer();rebuildDynamic3D();renderAll();save();}}
   }else{g.position.y=.05+Math.sin(t*2+i)*.025;g.rotation.x=0;}
  });
@@ -450,6 +450,7 @@ window.__FARMSTEAD_QA__={
  setBoatReady:()=>{state.boatReturnAt=now()-1;renderBoat()},
  readyCooking:()=>{state.cooking.forEach(d=>{d.ready=true;d.readyAt=0});renderCooking()},
  setLevel:n=>{state.level=n;renderStats();rebuildDynamic3D()},
+ setCustomerOrder:(id,order)=>{const c=state.customers.find(x=>x.id===id);if(c)c.orderId=order;rebuildDynamic3D();renderCustomers()},
  setInventory:(id,n)=>{state.inventory[id]=n;save()},
  save,
  projectWorld:(x,y,z)=>{const p=new THREE.Vector3(x,y,z).project(camera),r=canvas.getBoundingClientRect();return{x:r.left+(p.x*.5+.5)*r.width,y:r.top+(-p.y*.5+.5)*r.height}},
