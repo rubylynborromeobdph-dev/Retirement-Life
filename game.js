@@ -312,7 +312,12 @@ function roundedCharacter(parent,x,z,shirt,hair,skin=0xffc8a8,scale=1){
  // tiny curved lash strokes above the glossy eyes
  const lashMat=material(0x34252a,.8);
  [-.12,.12].forEach(ex=>{const curve=new THREE.CatmullRomCurve3([new THREE.Vector3(ex-.055,1.045,.30),new THREE.Vector3(ex,1.075,.32),new THREE.Vector3(ex+.05,1.045,.30)]);const lash=new THREE.Mesh(new THREE.TubeGeometry(curve,10,.012,6,false),lashMat);g.add(lash)});
- ellipsoid(g,-.18,.19,.02,.09,.2,.1,shirt);ellipsoid(g,.18,.19,.02,.09,.2,.1,shirt);
+ // Articulated arms and legs make walking and seated actions readable at game-camera distance.
+ const arms=[],legs=[];
+ [-1,1].forEach(side=>{const arm=new THREE.Group();arm.position.set(side*.2,.61,0);g.add(arm);capsule(arm,0,-.14,0,.075,.22,shirt,side*.12);ellipsoid(arm,0,-.29,.025,.065,.07,.065,skin);arms.push(arm);
+  const leg=new THREE.Group();leg.position.set(side*.105,.27,0);g.add(leg);capsule(leg,0,-.13,0,.075,.2,0x6b5549);ellipsoid(leg,0,-.255,.07,.095,.055,.15,0x805c49);legs.push(leg);
+ });
+ g.userData.arms=arms;g.userData.legs=legs;
  return g;
 }
 function tree(parent,x,z,s=1){
@@ -436,19 +441,28 @@ function animateScene(t){
   if(c.status==='carrying'){
    if(!c.walkPath)c.walkPath=[approach,seat];
    const target=c.walkPath[Math.min(c.walkStep||0,c.walkPath.length-1)],delta=target.clone().sub(g.position);
-   g.position.add(delta.multiplyScalar(.035));g.rotation.y=Math.atan2(delta.x,delta.z);
-   if(delta.length()<.14){g.position.copy(target);if((c.walkStep||0)<c.walkPath.length-1)c.walkStep=(c.walkStep||0)+1;else{c.status='eating';c.eatUntil=now()+8500;g.scale.y=.78;g.rotation.x=.16;if(g.userData.handPlate)g.userData.handPlate.visible=false;if(table){table.userData.plate.visible=true;table.userData.food.visible=true;}renderCustomers();save();}}
+   const moving=delta.length()>.12;
+   if(moving){g.position.add(delta.normalize().multiplyScalar(.055));g.rotation.y=Math.atan2(delta.x,delta.z);
+    const stride=Math.sin(t*12+i)*.62;
+    g.userData.legs?.forEach((limb,n)=>{limb.rotation.x=(n===0?1:-1)*stride;});
+    g.userData.arms?.forEach((limb,n)=>{limb.rotation.x=(n===0?-1:1)*stride*.45;});
+    g.position.y=.045+Math.abs(Math.sin(t*12+i))*.045;
+   }else{g.position.copy(target);g.position.y=.04;g.userData.legs?.forEach(l=>l.rotation.x=0);g.userData.arms?.forEach((l,n)=>l.rotation.x=n===0?-.22:.22);
+    if((c.walkStep||0)<c.walkPath.length-1)c.walkStep=(c.walkStep||0)+1;
+    else{c.status='eating';c.eatUntil=now()+8500;g.scale.y=.78;g.rotation.x=.16;if(g.userData.handPlate)g.userData.handPlate.visible=false;if(table){table.userData.plate.visible=true;table.userData.food.visible=true;}renderCustomers();save();}
+   }
    if(g.userData.handPlate)g.userData.handPlate.visible=true;
   }else if(c.status==='eating'){
    g.position.y=.015+Math.sin(t*2.8+i)*.012;g.rotation.x=.16+Math.sin(t*3.5+i)*.018;
+   g.userData.arms?.forEach((limb,n)=>{limb.rotation.x=Math.sin(t*3.2+i+n)*.16;limb.rotation.z=(n===0?-.16:.16);});
    if(c.eatUntil&&now()>=c.eatUntil){const r=recipeBy(c.servedDish)||recipes[0],type=customers.find(x=>x.id===c.type)||customers[0];state.served++;earn(Math.round(r.coins*type.tip));addXP(r.xp);taskProgress('serve');if(table){table.userData.plate.visible=false;table.userData.food.visible=false;}c.status='paying';c.payUntil=now()+1200;g.scale.y=1;g.rotation.x=0;toast('🪙 '+type.name+' paid '+Math.round(r.coins*type.tip)+' coins, including a tip!');renderAll();save();}
   }else if(c.status==='paying'){
-   g.position.y=.05+Math.sin(t*2+i)*.02;
+   g.position.y=.05+Math.sin(t*2+i)*.02;g.userData.arms?.forEach((limb,n)=>{limb.rotation.z=(n===0?-.55:.55);limb.rotation.x=-.2;});
    if(now()>=(c.payUntil||0)){c.status='leaving';c.walkPath=[new THREE.Vector3(approach.x,.04,approach.z),exit];c.walkStep=0;}
   }else if(c.status==='leaving'){
    const target=c.walkPath[Math.min(c.walkStep||0,c.walkPath.length-1)],delta=target.clone().sub(g.position);
-   g.position.add(delta.multiplyScalar(.035));g.rotation.y=Math.atan2(delta.x,delta.z);
-   if(delta.length()<.14){g.position.copy(target);if((c.walkStep||0)<c.walkPath.length-1)c.walkStep++;else{state.customers=state.customers.filter(x=>x.id!==c.id);if(Math.random()<.9)spawnCustomer();rebuildDynamic3D();renderAll();save();}}
+   if(delta.length()>.12){g.position.add(delta.normalize().multiplyScalar(.055));g.rotation.y=Math.atan2(delta.x,delta.z);const stride=Math.sin(t*12+i)*.62;g.userData.legs?.forEach((limb,n)=>limb.rotation.x=(n===0?1:-1)*stride);g.position.y=.045+Math.abs(Math.sin(t*12+i))*.045;}
+   else{g.position.copy(target);g.position.y=.04;if((c.walkStep||0)<c.walkPath.length-1)c.walkStep++;else{state.customers=state.customers.filter(x=>x.id!==c.id);if(Math.random()<.9)spawnCustomer();rebuildDynamic3D();renderAll();save();}}
   }else{g.position.y=.05+Math.sin(t*2+i)*.025;g.rotation.x=0;g.scale.y=1;}
  });;
 }
