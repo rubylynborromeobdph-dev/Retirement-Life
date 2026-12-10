@@ -573,7 +573,7 @@ function animateScene(t){
    if(g.userData.handPlate)g.userData.handPlate.visible=c.status==='carrying';
   }else if(c.status==='eating'){
    g.position.y=.015+Math.sin(t*2.8+i)*.012;g.rotation.x=.04+Math.sin(t*3.5+i)*.012;g.rotation.y=side===0?0:Math.PI;
-   g.userData.legs?.forEach(limb=>{limb.rotation.x=side===0?-.72:.72;});g.userData.arms?.forEach((limb,n)=>{limb.rotation.x=-.72+Math.sin(t*3.2+i+n)*.12;limb.rotation.z=(n===0?-.16:.16);});
+   g.userData.legs?.forEach(limb=>{limb.rotation.x=side===0?-.72:.72;});g.userData.arms?.forEach((limb,n)=>{limb.rotation.x=(side===0?-.72:.72)+Math.sin(t*3.2+i+n)*.12;limb.rotation.z=(n===0?-.16:.16);});
    if(c.eatUntil&&now()>=c.eatUntil){const r=recipeBy(c.servedDish)||recipes[0],type=customers.find(x=>x.id===c.type)||customers[0];state.served++;earn(Math.round(r.coins*type.tip));addXP(r.xp);taskProgress('serve');if(table){table.userData.plate.visible=false;table.userData.food.visible=false;}c.status='paying';c.payUntil=now()+1200;g.scale.y=1;g.rotation.x=0;toast('🪙 '+type.name+' paid '+Math.round(r.coins*type.tip)+' coins, including a tip!');renderAll();save();}
   }else if(c.status==='paying'){
    g.position.y=.05+Math.sin(t*2+i)*.02;g.userData.arms?.forEach((limb,n)=>{limb.rotation.z=(n===0?-.55:.55);limb.rotation.x=-.2;});
@@ -615,7 +615,7 @@ window.__FARMSTEAD_QA__={
  finishCookingNow:()=>{state.cooking.forEach(d=>{d.ready=true;d.readyAt=0});renderCooking();},
  setLevel:n=>{state.level=n;renderStats();rebuildDynamic3D()},
  setCustomerOrder:(id,order)=>{const c=state.customers.find(x=>x.id===id);if(c)c.orderId=order;rebuildDynamic3D();renderCustomers()},
- seatCustomerNow:(id)=>{const c=state.customers.find(x=>x.id===id);if(!c||c.seatIndex===undefined)return;const table=diningTables[c.seatIndex>>1];c.status='eating';c.eatUntil=now()+7500;rebuildDynamic3D();const mesh=customerMeshes.find(m=>m.userData.customerId===id);if(mesh){mesh.position.set(table.position.x,.05,table.position.z+(c.seatIndex%2===0?-.9:.9));if(mesh.userData.handPlate)mesh.userData.handPlate.visible=false;}},
+ seatCustomerNow:(id)=>{const c=state.customers.find(x=>x.id===id);if(!c||c.seatIndex===undefined)return;const table=diningTables[c.seatIndex>>1];c.status='eating';c.eatUntil=now()+7500;rebuildDynamic3D();const mesh=customerMeshes.find(m=>m.userData.customerId===id);if(mesh){mesh.position.set(table.position.x,.04,table.position.z+(c.seatIndex%2===0?-1.12:1.12));mesh.rotation.y=c.seatIndex%2===0?0:Math.PI;mesh.userData.legs?.forEach(l=>l.rotation.x=c.seatIndex%2===0?-.72:.72);mesh.userData.arms?.forEach(l=>l.rotation.x=c.seatIndex%2===0?-.72:.72);if(mesh.userData.handPlate)mesh.userData.handPlate.visible=false;}},
   finishMealNow:(id)=>{const c=state.customers.find(x=>x.id===id);if(c&&c.status==='eating')c.eatUntil=now()-1;},
  setInventory:(id,n)=>{state.inventory[id]=n;save()},
  save,
