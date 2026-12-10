@@ -68,6 +68,10 @@ try{
  dining=await page.evaluate(()=>window.__FARMSTEAD_QA__.renderInfo());
  assert.equal(dining.visibleTablePlates,1,'a visible plate is placed on the dining table');
  assert.equal(dining.visibleTableMeals,1,'the meal is visible on the dining table');
+ const guestId=(await page.evaluate(()=>window.__FARMSTEAD_QA__.state().customers[0].id));
+ await page.evaluate(id=>window.__FARMSTEAD_QA__.finishMealNow(id),guestId);
+ await page.waitForFunction(id=>window.__FARMSTEAD_QA__.state().customers.some(c=>c.id===id&&c.status==='paying'),guestId,{timeout:3000});
+ await page.waitForFunction(id=>window.__FARMSTEAD_QA__.state().customers.some(c=>c.id===id&&c.status==='leaving'),guestId,{timeout:3000});
 
  await page.locator('#journalBtn').click();
  assert.match(await page.locator('#modalContent').innerText(),/Willowbrook Journal/);
@@ -92,7 +96,7 @@ try{
  await page.waitForFunction(()=>window.__FARMSTEAD_READY__===true,{timeout:15000});
  s=await page.evaluate(()=>window.__FARMSTEAD_QA__.state());
  assert.ok(s.level>1,'level progression survives refresh');
- assert.equal(s.served,0,'a guest is counted only after finishing the meal');
+ assert.equal(s.served,1,'a guest is counted and paid after finishing the meal');
  assert.equal(s.harvested,1,'farm progress survives refresh');
  assert.equal(s.totalFish,1,'fishing progress survives refresh');
  assert.equal(s.tasks.length,30,'daily tasks survive refresh');
