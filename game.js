@@ -85,7 +85,7 @@ function load(){
   else {const old=JSON.parse(localStorage.getItem(OLD_KEY)||'null');if(old)state=migrateOld(old);}
  }catch(e){state=starterState()}
  if(state.storySeen===undefined)state.storySeen=false;if(state.tutorialStep===undefined)state.tutorialStep=0;if(state.tutorialDone===undefined)state.tutorialDone=false;
- state.customers.forEach((c,i)=>{if(!c.orderId)c.orderId=orderForCustomer();if(!c.status)c.status='waiting';if(c.seatIndex===undefined)c.seatIndex=i;if(c.status==='carrying'||c.status==='leaving'){c.walkPath=null;c.walkStep=0;}});
+ state.customers.forEach((c,i)=>{if(!c.orderId)c.orderId=orderForCustomer();if(!c.status)c.status='waiting';if(['ordering','ordered','foodReady','seating'].includes(c.status))c.status='waiting';if(c.status==='carrying'||c.status==='leaving'){c.walkPath=null;c.walkStep=0;}if(c.status==='waiting'){c.seatIndex=undefined;c.arrived=false;c.worldPosition=[1.15,.04,3.75];}});waiterJob=null;
  if(state.taskDay!==dayKey()){state.taskDay=dayKey();state.tasksDone=0;state.tasks=[];}
  if(!Array.isArray(state.tasks)||!state.tasks.length)makeDailyTasks();
  const away=Math.min(8*60*60*1000,Math.max(0,now()-(state.lastSeen||now())));
@@ -148,14 +148,66 @@ function cookRandomDish(){
  if(!available.length){toast('The kitchen needs ingredients. Harvest a plot or bring home a fish!');return}
  const dish=available[Math.floor(Math.random()*available.length)];cookDish(dish.id);
 }
-function cookDish(id){
+function cookDish(id,silent=false){
  const r=recipeBy(id);if(!r||r.level>state.level)return;
  if(state.cooking.length>=3){toast('The kitchen is full. Serve a dish first!');return;}
  for(const [item,n] of Object.entries(r.needs)){if((state.inventory[item]||0)<n){toast('You need '+n+' more '+item+' to make '+r.name+'.');return;}}
  Object.entries(r.needs).forEach(([item,n])=>state.inventory[item]-=n);
  state.cooking.push({id:r.id,startedAt:now(),readyAt:now()+r.time,ready:false});
- state.cooked++;taskProgress('cook');toast(r.emoji+' '+r.name+' is cooking!');
+ state.cooked++;taskProgress('cook');if(!silent)toast(r.emoji+' '+r.name+' is cooking!');
  save();renderAll();
+}
+function staffMove(mesh,target,speed,t,phase=0){
+ if(!mesh||!target)return false;
+ const delta=target.clone().sub(mesh.position),distance=delta.length();
+ if(distance>.09){mesh.position.add(delta.normalize().multiplyScalar(Math.min(distance,speed*sceneMoveDt)));mesh.rotation.y=Math.atan2(delta.x,delta.z);const stride=Math.sin(t*12+phase)*.58;mesh.userData.legs?.forEach((limb,n)=>limb.rotation.x=(n===0?1:-1)*stride);mesh.userData.arms?.forEach((limb,n)=>limb.rotation.x=(n===0?-1:1)*stride*.45);mesh.position.y=.045+Math.abs(Math.sin(t*12+phase))*.035;return false;}
+ mesh.position.copy(target);mesh.position.y=.04;mesh.userData.legs?.forEach(l=>l.rotation.x=0);return true;
+}
+function updateRestaurantStaff(){
+ if(!waiterJob){
+  const next=state.customers.find(c=>c.status==='waiting'&&c.arrived);
+  if(next){
+   const used=state.customers.filter(c=>c!==next&&c.seatIndex!==undefined&&['ordering','ordered','foodReady','seating','eating','paying','leaving'].includes(c.status)).map(c=>c.seatIndex);
+   const count=state.level>=12?8:state.level>=8?6:state.level>=4?4:2;
+   const seat=Array.from({length:count},(_,i)=>i).find(i=>!used.includes(i));
+   if(seat!==undefined){
+    next.status='ordering';next.seatIndex=seat;next.orderTakenAt=now();
+    const guest=customerMeshes.find(m=>m.userData.customerId===next.id);
+    const pos=guest?guest.position.clone():new THREE.Vector3(1.1,.04,2.65);
+    waiterJob={customerId:next.id,dishId:next.orderId,stage:'taking',target:new THREE.Vector3(pos.x,.04,pos.z),reached:false};
+    renderCustomers();save();
+   }
+  }
+ }
+ if(!waiterJob)return;
+ const c=state.customers.find(x=>x.id===waiterJob.customerId);
+ if(!c){waiterJob=null;if(waiterTray)waiterTray.visible=false;return;}
+ if(waiterJob.stage==='taking'&&waiterJob.reached){c.status='ordered';waiterJob.stage='toKitchen';waiterJob.target=new THREE.Vector3(.95,.04,3.55);waiterJob.reached=false;renderCustomers();save();}
+ if(waiterJob.stage==='toKitchen'&&waiterJob.reached){waiterJob.stage='waitingForFood';waiterJob.reached=false;}
+ if(waiterJob.stage==='waitingForFood'){
+  const ready=state.cooking.find(d=>d.id===waiterJob.dishId&&(d.ready||d.readyAt<=now()));
+  if(ready){state.cooking.splice(state.cooking.indexOf(ready),1);c.status='foodReady';waiterJob.stage='delivering';const table=diningTables[c.seatIndex>>1];waiterJob.target=new THREE.Vector3((table?.position.x||4.9)-.15,.04,(table?.position.z||-2.25)+.55);waiterJob.reached=false;waiterTray.visible=true;renderCooking();renderCustomers();save();}
+  else if(!state.cooking.some(d=>d.id===waiterJob.dishId)&&state.cooking.length<3){
+   const dish=recipeBy(waiterJob.dishId);
+   if(dish&&dish.level<=state.level&&Object.entries(dish.needs).every(([item,n])=>(state.inventory[item]||0)>=n)){cookDish(dish.id,true);cookMotion=1;}
+   else if(!waiterJob.ingredientNotice){toast('🥕 The cook needs ingredients for '+(dish?.name||'this order')+'. Harvest or fish to restock!');waiterJob.ingredientNotice=true;}
+  }
+ }
+ if(waiterJob.stage==='delivering'&&waiterJob.reached){
+  const table=diningTables[c.seatIndex>>1],side=c.seatIndex%2,seatZ=(table?.position.z||.4)+(side===0?-.91:.91);
+  c.status='seating';c.servedDish=c.orderId;c.walkPath=[new THREE.Vector3((table?.position.x||4.9)-1.15,.04,seatZ),new THREE.Vector3(table?.position.x||4.9,.04,seatZ)];c.walkStep=0;c.eatUntil=0;
+  waiterTray.visible=false;waiterJob.stage='returning';waiterJob.target=new THREE.Vector3(1.75,.04,3.25);waiterJob.reached=false;renderCustomers();save();
+ }
+ if(waiterJob.stage==='returning'&&waiterJob.reached){waiterJob=null;save();}
+}
+function animateRestaurantStaff(t){
+ if(!cookMesh||!waiterMesh)return;
+ const cooking=state.cooking.some(d=>!(d.ready||d.readyAt<=now()));
+ cookMesh.position.set(.05,.04,4.25);cookMesh.rotation.y=Math.sin(t*1.7)*.06;
+ cookMesh.userData.arms?.forEach((arm,n)=>{arm.rotation.x=cooking?-.85+Math.sin(t*8+n)*.22:Math.sin(t*1.8+n)*.045;arm.rotation.z=(n===0?-.22:.22)+(cooking?Math.sin(t*7+n)*.12:0);});
+ cookMesh.userData.legs?.forEach(l=>l.rotation.x=0);
+ if(waiterJob){waiterJob.reached=staffMove(waiterMesh,waiterJob.target,2.25,t,1);if(waiterTray)waiterTray.visible=waiterJob.stage==='delivering';}
+ else{waiterMesh.position.set(1.75,.045+Math.sin(t*2.2)*.018,3.25);waiterMesh.rotation.y=Math.sin(t*1.6)*.08;waiterMesh.userData.arms?.forEach((arm,n)=>{arm.rotation.x=Math.sin(t*2+n)*.04;arm.rotation.z=n===0?-.12:.12;});if(waiterTray)waiterTray.visible=false;}
 }
 function spawnCustomer(){
  if(state.customers.length>=4)return;
@@ -235,7 +287,7 @@ function renderServingTable(){
  }).join('')||'<span class="stock-empty">No dishes in stock yet. Cook a recipe to fill the table!</span>';
 }
 function renderCustomers(){
- $('customerQueue').innerHTML=state.customers.map(c=>{const t=customers.find(x=>x.id===c.type)||customers[0],r=recipeBy(c.orderId)||recipes[0];const status=c.status==='carrying'?'Walking to their table…':c.status==='eating'?'Seated and eating':c.status==='paying'?'Paying the bill…':c.status==='leaving'?'Heading home…':r.emoji+' Wants '+r.name;return '<button class="customer-button '+(c.status&&c.status!=='waiting'?'customer-busy':'')+'" data-customer="'+c.id+'"><span>'+t.emoji+'</span><b>'+t.name+'</b><small>'+status+'</small></button>'}).join('')||'<span class="empty-note">A quiet moment. Customers will arrive soon.</span>';
+ $('customerQueue').innerHTML=state.customers.map(c=>{const t=customers.find(x=>x.id===c.type)||customers[0],r=recipeBy(c.orderId)||recipes[0];const status=c.status==='ordering'?'Waiter taking order…':c.status==='ordered'?'Order sent to kitchen…':c.status==='foodReady'?'Fresh food is on its way…':c.status==='seating'?'Finding a seat…':c.status==='carrying'?'Walking to their table…':c.status==='eating'?'Seated and eating':c.status==='paying'?'Paying the bill…':c.status==='leaving'?'Heading home…':r.emoji+' Wants '+r.name;return '<button class="customer-button '+(c.status&&c.status!=='waiting'?'customer-busy':'')+'" data-customer="'+c.id+'"><span>'+t.emoji+'</span><b>'+t.name+'</b><small>'+status+'</small></button>'}).join('')||'<span class="empty-note">A quiet moment. Customers will arrive soon.</span>';
 }
 let sceneUiClock=0,customerClock=now()+18000,sceneMoveDt=.033;
 function updateScene(){
@@ -243,6 +295,7 @@ function updateScene(){
  if(cropChanged&&scene)rebuildDynamic3D();
  state.cooking.forEach(d=>{if(d.readyAt<=t)d.ready=true;});
  if(t>=customerClock&&state.customers.length<4){spawnCustomer();customerClock=t+42000;}
+ updateRestaurantStaff();
  sceneUiClock+=1;if(sceneUiClock%12===0){renderPlots();renderBoat();renderCooking();renderCustomers();renderServingTable();}
 }
 const guideSteps=[['Welcome to Willowbrook!','This little island is your fresh start. Tap the garden plots to gather your first harvest.'],['A little fishing trip','Tap the wooden boat to send it out. Tap it again when it returns to collect your catch.'],['Gather what you need','Your crops and fish become ingredients. The pantry keeps track of everything you collect.'],['A kitchen of your own','At level 5, your seaside kitchen opens. Tap the restaurant to cook a dish from your ingredients.'],['A table of their own','Each customer has a food request above their head. When their exact dish is ready, tap them. They will collect it, carry it to their own table, sit down, and enjoy their meal.']];
@@ -288,7 +341,8 @@ window.addEventListener('resize',resize);
 
 
 /* Three.js scene: smooth, rounded geometry, warm materials and soft shadows. */
-let renderer=null,scene=null,camera=null,waterMesh=null,boatGroup=null,fisherGroup=null,customerGroup=null,kitchenSmokeGroup=null,diningGroup=null;const smokePuffs=[];
+let renderer=null,scene=null,camera=null,waterMesh=null,boatGroup=null,fisherGroup=null,customerGroup=null,kitchenSmokeGroup=null,diningGroup=null,staffGroup=null,cookMesh=null,waiterMesh=null,waiterTray=null;const smokePuffs=[];
+let waiterJob=null,cookMotion=0;
 const cropMeshes=[],fishMeshes=[],customerMeshes=[],plotGroups=[],diningTables=[];
 let plotCoords=[];
 const raycaster=new THREE.Raycaster(),pointer=new THREE.Vector2();
@@ -381,6 +435,14 @@ function buildScene(){
  for(let i=0;i<6;i++){const puff=new THREE.Mesh(new THREE.SphereGeometry(.13,20,16),new THREE.MeshStandardMaterial({color:0xffffff,transparent:true,opacity:0,roughness:1,depthWrite:false}));kitchenSmokeGroup.add(puff);smokePuffs.push(puff);}
  kitchenSmokeGroup=new THREE.Group();kitchenSmokeGroup.position.set(.98,2.28,-.1);house.add(kitchenSmokeGroup);smokePuffs.length=0;
  for(let i=0;i<6;i++){const puff=new THREE.Mesh(new THREE.SphereGeometry(.13,20,16),new THREE.MeshStandardMaterial({color:0xffffff,transparent:true,opacity:0,roughness:1,depthWrite:false}));kitchenSmokeGroup.add(puff);smokePuffs.push(puff);}
+ // Visible restaurant staff: a cook stays at the stove while a waiter serves the patio.
+ staffGroup=new THREE.Group();scene.add(staffGroup);
+ cookMesh=roundedCharacter(staffGroup,.05,4.25,0xf4eee2,0x563d32,0xffc9ad,.82);cookMesh.userData.role='cook';
+ ellipsoid(cookMesh,0,1.36,.015,.23,.19,.22,0xffffff);ellipsoid(cookMesh,0,1.22,.015,.28,.07,.25,0xe8e2d7);
+ ellipsoid(cookMesh,0,.52,.205,.22,.29,.035,0x7ba99a);
+ waiterMesh=roundedCharacter(staffGroup,1.75,3.25,0x6eaa91,0x49312c,0xffc9ad,.8);waiterMesh.userData.role='waiter';
+ waiterTray=new THREE.Group();waiterTray.position.set(.3,.62,.36);waiterMesh.add(waiterTray);
+ ellipsoid(waiterTray,0,0,0,.22,.025,.17,0xfff7e8);ellipsoid(waiterTray,0,.045,0,.105,.05,.09,0xd58a4e);waiterTray.visible=false;
  // A tidy garden-cafe patio: round pedestal tables, matching chairs and clear walking space.
  diningGroup=new THREE.Group();diningGroup.position.set(0,0,0);scene.add(diningGroup);diningTables.length=0;
  const tableSpots=[[4.9,-2.25],[7.05,-2.25],[4.9,.45],[7.05,.45]];
@@ -421,10 +483,11 @@ function rebuildDynamic3D(){
  customerMeshes.forEach(g=>customerGroup.remove(g));customerMeshes.length=0;
  state.customers.slice(0,4).forEach((c,i)=>{const type=customers.find(x=>x.id===c.type)||customers[0];const g=roundedCharacter(customerGroup,1.1+i*.58,2.65,i%2?0x83a8cf:0xe7a17e,i%2?0x4d3b34:0x6c4a37,0xffc9ad,.72);g.userData.customerId=c.id;if(!Array.isArray(c.worldPosition)){c.worldPosition=[1.15,.04,3.75];c.arrived=false;}g.position.set(c.worldPosition[0],c.worldPosition[1],c.worldPosition[2]);g.userData.customerId=c.id;
   const dish=recipeBy(c.orderId)||recipes[0];const req=orderSprite(dish.emoji);g.add(req);const handPlate=new THREE.Group();handPlate.position.set(.29,.58,.39);handPlate.visible=c.status==='carrying';ellipsoid(handPlate,0,0,0,.19,.025,.15,0xfff7e7);ellipsoid(handPlate,0,.055,0,.105,.075,.09,0xd58a4e);g.add(handPlate);g.userData.handPlate=handPlate;const handFood=new THREE.Group();handFood.position.set(.29,.635,.39);handFood.visible=c.status==='carrying';ellipsoid(handFood,0,0,0,.105,.065,.085,0xd58a4e);ellipsoid(handFood,-.045,.025,.025,.05,.035,.045,0x79a95b);ellipsoid(handFood,.05,.02,-.025,.045,.03,.04,0xf0c56e);handPlate.add(handFood);g.userData.handFood=handFood;customerMeshes.push(g);
-  if(c.status==='eating'||c.status==='carrying'){const ti=diningTables[c.seatIndex>>1];if(ti&&ti.visible){ti.userData.plate.visible=c.status==='eating';ti.userData.food.visible=c.status==='eating';}}
+  if(c.status==='eating'||c.status==='carrying'||c.status==='seating'){const ti=diningTables[c.seatIndex>>1];if(ti&&ti.visible){ti.userData.plate.visible=c.status==='eating';ti.userData.food.visible=c.status==='eating';}}
  });
 }
 function animateScene(t){
+ animateRestaurantStaff(t);
  if(waterMesh){waterMesh.position.y=.105+Math.sin(t*1.5)*.025;waterMesh.scale.y=.13+Math.sin(t*1.2)*.012;}
  const activelyCooking=state.cooking.some(d=>!(d.ready||d.readyAt<=now()));
  smokePuffs.forEach((p,i)=>{const phase=(t*.72+i/smokePuffs.length)%1;p.visible=activelyCooking;p.position.set(Math.sin(phase*5+i)*(.05+phase*.16),.12+phase*.78,Math.cos(phase*4+i)*.04);p.scale.setScalar(.65+phase*1.6);p.material.opacity=activelyCooking?Math.sin(Math.PI*phase)*.28:0;});
@@ -438,7 +501,7 @@ function animateScene(t){
   const seat=new THREE.Vector3(table?.position.x||4.9,.04,seatZ);
   const approach=new THREE.Vector3((table?.position.x||4.9)-1.15,.04,seatZ);
   const exit=new THREE.Vector3(1.15,.04,3.75);
-  if(c.status==='carrying'){
+  if(c.status==='carrying'||c.status==='seating'){
    if(!c.walkPath)c.walkPath=[approach,seat];
    const target=c.walkPath[Math.min(c.walkStep||0,c.walkPath.length-1)],delta=target.clone().sub(g.position);
    const moving=delta.length()>.12;
@@ -451,7 +514,7 @@ function animateScene(t){
     if((c.walkStep||0)<c.walkPath.length-1)c.walkStep=(c.walkStep||0)+1;
     else{c.status='eating';c.eatUntil=now()+8500;g.scale.y=.78;g.rotation.x=.16;if(g.userData.handPlate)g.userData.handPlate.visible=false;if(table){table.userData.plate.visible=true;table.userData.food.visible=true;}renderCustomers();save();}
    }
-   if(g.userData.handPlate)g.userData.handPlate.visible=true;
+   if(g.userData.handPlate)g.userData.handPlate.visible=c.status==='carrying';
   }else if(c.status==='eating'){
    g.position.y=.015+Math.sin(t*2.8+i)*.012;g.rotation.x=.16+Math.sin(t*3.5+i)*.018;
    g.userData.legs?.forEach(limb=>{limb.rotation.x=1.05;});g.userData.arms?.forEach((limb,n)=>{limb.rotation.x=-.42+Math.sin(t*3.2+i+n)*.18;limb.rotation.z=(n===0?-.2:.2);});
