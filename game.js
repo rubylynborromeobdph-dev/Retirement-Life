@@ -437,10 +437,13 @@ function buildScene(){
  for(let i=0;i<14;i++){const x=-5.6+(i%7)*1.08,z=3.6+Math.floor(i/7)*.5;ellipsoid(scene,x,.18,z,.07,.07,.07,i%2?0xffd77d:0xf49aab);}
  // Open-front garden restaurant with the kitchen and staff visible from the normal game camera.
  const house=new THREE.Group();house.position.set(.15,0,-4.55);house.userData.station='restaurant';scene.add(house);
- // Open-air garden deck with light timber boards, not a bulky solid mound.
- const deck=new THREE.Mesh(new THREE.BoxGeometry(3.65,.12,2.85),material(0xc99562));deck.position.set(0,.02,0);deck.receiveShadow=true;house.add(deck);
- for(let i=0;i<8;i++){const seam=new THREE.Mesh(new THREE.BoxGeometry(3.52,.008,.012),material(0x9c704c));seam.position.set(0,.085,-1.22+i*.35);house.add(seam);}
- // Fully open garden seating, no roof, canopy or enclosing posts.
+ // No central platform or solid floor block: the cafe sits directly on the lawn.
+ // A few small, separated stepping stones mark the service area without forming a slab.
+ [[-1.45,.95],[-.75,.95],[.75,.95],[1.45,.95],[-1.45,1.48],[1.45,1.48]].forEach(([x,z],i)=>{
+  const stone=new THREE.Mesh(new THREE.CylinderGeometry(.24,.27,.045,8),material(i%2?0xd9c69f:0xcbb58d));
+  stone.position.set(x,-.025,z);stone.rotation.y=i*.31;stone.receiveShadow=true;house.add(stone);
+ });
+ // Fully open garden seating, no roof, canopy, enclosing posts or raised platform.
  
  
  // Open service counter with timber panels and a slim countertop.
