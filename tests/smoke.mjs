@@ -32,8 +32,7 @@ try{
  assert.equal(s.tasksDone,0,'daily task count begins at zero');
  assert.equal(s.customers.length,1,'a first customer is waiting');
  const idleGuest=s.customers[0].id;
- const arrivalStart=await page.evaluate(id=>window.__FARMSTEAD_QA__.customerPosition(id),idleGuest);
- await page.waitForFunction(({id,start})=>{const p=window.__FARMSTEAD_QA__.customerPosition(id);return p&&Math.hypot(p.x-start.x,p.z-start.z)>.5;},{id:idleGuest,start:arrivalStart},{timeout:10000});
+ await page.waitForFunction(id=>window.__FARMSTEAD_QA__.state().customers.some(c=>c.id===id&&c.arrived===true),idleGuest,{timeout:10000});
  const idleStart=await page.evaluate(id=>window.__FARMSTEAD_QA__.customerPosition(id),idleGuest);
  await page.waitForFunction(({id,start})=>{const p=window.__FARMSTEAD_QA__.customerPosition(id);return p&&Math.hypot(p.x-start.x,p.z-start.z)>.08;},{id:idleGuest,start:idleStart},{timeout:10000});
  assert.equal(s.plots.length,6,'six garden plots are available');
