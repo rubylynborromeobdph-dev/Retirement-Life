@@ -61,7 +61,13 @@ try{
  assert.equal(s.customers[0].status,'carrying','a matched order sends the guest to a table carrying food');
  assert.equal(s.cooking.length,0,'serving consumes the finished dish');
  assert.equal(s.served,0,'the meal is counted after the guest finishes eating');
- assert.ok((await page.evaluate(()=>window.__FARMSTEAD_QA__.renderInfo())).diningTables>=1,'visible 3D dining tables are built');
+ let dining=await page.evaluate(()=>window.__FARMSTEAD_QA__.renderInfo());
+ assert.ok(dining.diningTables>=1,'visible 3D dining tables are built');
+ assert.equal(dining.carriedPlates,1,'the customer visibly carries a 3D plate with food');
+ await page.evaluate(()=>window.__FARMSTEAD_QA__.seatCustomerNow(window.__FARMSTEAD_QA__.state().customers[0].id));
+ dining=await page.evaluate(()=>window.__FARMSTEAD_QA__.renderInfo());
+ assert.equal(dining.visibleTablePlates,1,'a visible plate is placed on the dining table');
+ assert.equal(dining.visibleTableMeals,1,'the meal is visible on the dining table');
 
  await page.locator('#journalBtn').click();
  assert.match(await page.locator('#modalContent').innerText(),/Willowbrook Journal/);
