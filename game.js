@@ -195,8 +195,8 @@ function updateRestaurantStaff(){
   }
  }
  if(waiterJob.stage==='delivering'&&waiterJob.reached){
-  const table=diningTables[c.seatIndex>>1],side=c.seatIndex%2,seatZ=(table?.position.z||.4)+(side===0?-.91:.91);
-  c.status='seating';c.servedDish=c.orderId;c.walkPath=[new THREE.Vector3(table?.position.x||4.9,.04,seatZ)];c.walkStep=0;c.eatUntil=0;
+  const table=diningTables[c.seatIndex>>1],side=c.seatIndex%2,seatZ=(table?.position.z||.4)+(side===0?-1.12:1.12);
+  c.status='seating';c.servedDish=c.orderId;c.walkPath=[new THREE.Vector3(table?.position.x||3.15,.04,seatZ)];c.walkStep=0;c.eatUntil=0;
   waiterTray.visible=false;waiterJob.stage='returning';waiterJob.target=new THREE.Vector3(2.45,.04,-3.15);waiterJob.reached=false;renderCustomers();save();
  }
  if(waiterJob.stage==='returning'&&waiterJob.reached){waiterJob=null;save();}
@@ -437,20 +437,21 @@ function buildScene(){
  for(let i=0;i<14;i++){const x=-5.6+(i%7)*1.08,z=3.6+Math.floor(i/7)*.5;ellipsoid(scene,x,.18,z,.07,.07,.07,i%2?0xffd77d:0xf49aab);}
  // Open-front garden restaurant with the kitchen and staff visible from the normal game camera.
  const house=new THREE.Group();house.position.set(.15,0,-4.55);house.userData.station='restaurant';scene.add(house);
- // Rear wall only: no front wall or roof dome blocking the view.
- ellipsoid(house,0,.38,-.62,1.52,.28,.18,0xffe6bd);
- ellipsoid(house,0,.24,0,1.68,.22,1.34,0xc8895f);
+ // Open-air garden deck with light timber boards, not a bulky solid mound.
+ const deck=new THREE.Mesh(new THREE.BoxGeometry(3.65,.12,2.85),material(0xc99562));deck.position.set(0,.02,0);deck.receiveShadow=true;house.add(deck);
+ for(let i=0;i<8;i++){const seam=new THREE.Mesh(new THREE.BoxGeometry(3.52,.008,.012),material(0x9c704c));seam.position.set(0,.085,-1.22+i*.35);house.add(seam);}
  // Fully open garden seating, no roof, canopy or enclosing posts.
  
  
- // Front service counter and sign.
- ellipsoid(house,0,.63,.62,1.42,.38,.22,0x9a6545);ellipsoid(house,0,.88,.62,1.48,.09,.27,0xf5d5a2);
- ellipsoid(house,-.92,1.15,.69,.22,.16,.07,0x8ac3c2);ellipsoid(house,.92,1.15,.69,.22,.16,.07,0x9bc9d2);
- ellipsoid(house,0,1.62,.82,.76,.28,.09,0x6f9c76);ellipsoid(house,0,1.62,.92,.65,.2,.025,0xffe7b8);
+ // Open service counter with timber panels and a slim countertop.
+ const counterFront=new THREE.Mesh(new THREE.BoxGeometry(2.55,.62,.28),material(0x95603f));counterFront.position.set(0,.43,.62);counterFront.castShadow=true;house.add(counterFront);
+ const counterTop=new THREE.Mesh(new THREE.BoxGeometry(2.72,.09,.48),material(0xf2d7aa));counterTop.position.set(0,.79,.62);counterTop.castShadow=true;house.add(counterTop);
+ [-1.08,1.08].forEach(x=>{const trim=new THREE.Mesh(new THREE.BoxGeometry(.045,.5,.3),material(0xc58a5b));trim.position.set(x,.43,.62);house.add(trim);});
+ const menuHeader=new THREE.Mesh(new THREE.BoxGeometry(1.5,.42,.08),material(0x64866a));menuHeader.position.set(0,1.25,.88);house.add(menuHeader);
  const signCanvas=document.createElement('canvas');signCanvas.width=512;signCanvas.height=160;
  const signCtx=signCanvas.getContext('2d');signCtx.fillStyle='#55795d';signCtx.font='bold 64px system-ui';signCtx.textAlign='center';signCtx.textBaseline='middle';signCtx.fillText('GARDEN CAFE',256,80);
  const signTex=new THREE.CanvasTexture(signCanvas);signTex.colorSpace=THREE.SRGBColorSpace;
- const signFace=new THREE.Mesh(new THREE.PlaneGeometry(1.2,.32),new THREE.MeshBasicMaterial({map:signTex,depthTest:false}));signFace.position.set(0,1.62,.955);house.add(signFace);
+ const signFace=new THREE.Mesh(new THREE.PlaneGeometry(1.2,.32),new THREE.MeshBasicMaterial({map:signTex,depthTest:false}));signFace.position.set(0,1.25,.93);house.add(signFace);
  // Flowering planters and herb pots frame the open-air counter.
  [-1.72,1.72].forEach((x,i)=>{ellipsoid(house,x,.18,.28,.3,.18,.3,0x8b6548);for(let n=0;n<4;n++){const a=n*Math.PI/2;ellipsoid(house,x+Math.cos(a)*.13,.42,.28+Math.sin(a)*.13,.09,.2,.09,0x5b9a60);}ellipsoid(house,x,.62,.28,.09,.07,.09,i?0xf2a4a8:0xffd37c);});
  // Menu board beside the open entrance.
@@ -491,12 +492,21 @@ function buildScene(){
  ellipsoid(waiterTray,-.07,.065,.035,.065,.025,.05,0x79a85d);ellipsoid(waiterTray,.075,.065,-.025,.055,.025,.045,0xf0c66d);waiterTray.visible=false;
  // A tidy garden-cafe patio: round pedestal tables, matching chairs and clear walking space.
  diningGroup=new THREE.Group();diningGroup.position.set(0,0,0);scene.add(diningGroup);diningTables.length=0;
- const tableSpots=[[4.9,-2.25],[7.05,-2.25],[4.9,.45],[7.05,.45]];
+ const tableSpots=[[3.15,-4.1],[5.65,-4.1],[3.15,-1.55],[5.65,-1.55]];
  tableSpots.forEach(([tx,tz],i)=>{const set=new THREE.Group();set.position.set(tx,0,tz);set.userData.tableIndex=i;diningGroup.add(set);
-  ellipsoid(set,0,.79,0,.68,.105,.68,0x98603d);ellipsoid(set,0,.865,0,.61,.035,.61,0xc9905b);
-  capsule(set,0,.39,0,.105,.72,0x815039);ellipsoid(set,0,.08,0,.34,.075,.34,0x815039);
-  const chairs=[];[-1,1].forEach((side,j)=>{const chair=new THREE.Group();chair.position.set(0,0,side*.91);set.add(chair);ellipsoid(chair,0,.43,0,.31,.105,.31,j%2?0x80b8aa:0xe9a07c);capsule(chair,0,.69,-side*.22,.07,.43,j%2?0x80b8aa:0xe9a07c);[-.19,.19].forEach(x=>capsule(chair,x,.22,0,.03,.38,0x815039));chairs.push(chair)});
-  const plate=ellipsoid(set,0,.925,0,.25,.03,.25,0xfff8e8);const food=new THREE.Group();food.position.set(0,.97,0);food.visible=false;ellipsoid(food,0,0,0,.15,.065,.13,0xd58a4e);ellipsoid(food,-.065,.025,.035,.07,.04,.06,0x79a95b);ellipsoid(food,.07,.02,-.035,.06,.035,.06,0xf0c56e);set.add(food);plate.visible=false;set.userData.plate=plate;set.userData.food=food;set.userData.chairs=chairs;diningTables.push(set);
+  const top=new THREE.Mesh(new THREE.CylinderGeometry(.64,.64,.105,40),material(0x98603d));top.position.y=.79;top.castShadow=true;top.receiveShadow=true;set.add(top);
+  const inset=new THREE.Mesh(new THREE.CylinderGeometry(.58,.58,.018,40),material(0xd5a66d));inset.position.y=.85;set.add(inset);
+  const stem=new THREE.Mesh(new THREE.CylinderGeometry(.075,.11,.68,16),material(0x815039));stem.position.y=.39;set.add(stem);
+  const foot=new THREE.Mesh(new THREE.CylinderGeometry(.29,.29,.075,24),material(0x815039));foot.position.y=.075;set.add(foot);
+  const chairs=[];[-1,1].forEach((side,j)=>{const chair=new THREE.Group();chair.position.set(0,0,side*1.12);chair.rotation.y=side===1?Math.PI:0;set.add(chair);const wood=j%2?0x80b8aa:0xe9a07c;
+   const seat=new THREE.Mesh(new THREE.CylinderGeometry(.29,.29,.085,28),material(wood));seat.position.y=.43;seat.castShadow=true;chair.add(seat);
+   const back=new THREE.Mesh(new THREE.BoxGeometry(.52,.48,.085),material(wood));back.position.set(0,.72,-side*.22);back.castShadow=true;chair.add(back);
+   [-1,1].forEach(x=>[-1,1].forEach(z=>{const leg=new THREE.Mesh(new THREE.CylinderGeometry(.025,.032,.4,10),material(0x815039));leg.position.set(x*.19,.21,z*.19);chair.add(leg);}));
+   const rail=new THREE.Mesh(new THREE.BoxGeometry(.52,.055,.1),material(0x815039));rail.position.set(0,.98,-side*.22);chair.add(rail);chairs.push(chair);
+  });
+  const plate=new THREE.Mesh(new THREE.CylinderGeometry(.22,.22,.025,28),material(0xfff8e8));plate.position.y=.89;set.add(plate);
+  const food=new THREE.Group();food.position.set(0,.91,0);food.visible=false;ellipsoid(food,0,.035,0,.15,.055,.13,0xd58a4e);ellipsoid(food,-.065,.06,.035,.07,.035,.06,0x79a95b);ellipsoid(food,.07,.055,-.035,.06,.03,.06,0xf0c56e);set.add(food);
+  plate.visible=false;set.userData.plate=plate;set.userData.food=food;set.userData.chairs=chairs;diningTables.push(set);
  });
  // dock planks and boat.
  const dock=new THREE.Group();dock.position.set(-4.1,.16,-.15);scene.add(dock);
@@ -545,7 +555,7 @@ function animateScene(t){
   const table=diningTables[c.seatIndex>>1],side=c.seatIndex%2;
   const seatZ=(table?.position.z||.4)+(side===0?-.91:.91);
   const seat=new THREE.Vector3(table?.position.x||4.9,.04,seatZ);
-  const approach=new THREE.Vector3((table?.position.x||4.9)-1.15,.04,seatZ);
+  const approach=new THREE.Vector3((table?.position.x||3.15)-1.35,.04,seatZ);
   const exit=new THREE.Vector3(1.15,.04,3.75);
   if(c.status==='carrying'||c.status==='seating'){
    if(!c.walkPath)c.walkPath=[approach,seat];
@@ -556,14 +566,14 @@ function animateScene(t){
     g.userData.legs?.forEach((limb,n)=>{limb.rotation.x=(n===0?1:-1)*stride;});
     g.userData.arms?.forEach((limb,n)=>{limb.rotation.x=(n===0?-1:1)*stride*.45;});
     g.position.y=.045+Math.abs(Math.sin(t*12+i))*.045;
-   }else{g.position.copy(target);g.position.y=.04;g.userData.legs?.forEach(l=>l.rotation.x=0);g.userData.arms?.forEach((l,n)=>l.rotation.x=n===0?-.22:.22);
+   }else{g.position.copy(target);g.position.y=.04;g.rotation.y=side===0?0:Math.PI;g.userData.legs?.forEach(l=>l.rotation.x=0);g.userData.arms?.forEach((l,n)=>l.rotation.x=n===0?-.22:.22);
     if((c.walkStep||0)<c.walkPath.length-1)c.walkStep=(c.walkStep||0)+1;
     else{c.status='eating';c.eatUntil=now()+8500;g.scale.y=.78;g.rotation.x=.16;if(g.userData.handPlate)g.userData.handPlate.visible=false;if(table){table.userData.plate.visible=true;table.userData.food.visible=true;}renderCustomers();save();}
    }
    if(g.userData.handPlate)g.userData.handPlate.visible=c.status==='carrying';
   }else if(c.status==='eating'){
-   g.position.y=.015+Math.sin(t*2.8+i)*.012;g.rotation.x=.16+Math.sin(t*3.5+i)*.018;
-   g.userData.legs?.forEach(limb=>{limb.rotation.x=1.05;});g.userData.arms?.forEach((limb,n)=>{limb.rotation.x=-.42+Math.sin(t*3.2+i+n)*.18;limb.rotation.z=(n===0?-.2:.2);});
+   g.position.y=.015+Math.sin(t*2.8+i)*.012;g.rotation.x=.04+Math.sin(t*3.5+i)*.012;g.rotation.y=side===0?0:Math.PI;
+   g.userData.legs?.forEach(limb=>{limb.rotation.x=side===0?-.72:.72;});g.userData.arms?.forEach((limb,n)=>{limb.rotation.x=-.72+Math.sin(t*3.2+i+n)*.12;limb.rotation.z=(n===0?-.16:.16);});
    if(c.eatUntil&&now()>=c.eatUntil){const r=recipeBy(c.servedDish)||recipes[0],type=customers.find(x=>x.id===c.type)||customers[0];state.served++;earn(Math.round(r.coins*type.tip));addXP(r.xp);taskProgress('serve');if(table){table.userData.plate.visible=false;table.userData.food.visible=false;}c.status='paying';c.payUntil=now()+1200;g.scale.y=1;g.rotation.x=0;toast('🪙 '+type.name+' paid '+Math.round(r.coins*type.tip)+' coins, including a tip!');renderAll();save();}
   }else if(c.status==='paying'){
    g.position.y=.05+Math.sin(t*2+i)*.02;g.userData.arms?.forEach((limb,n)=>{limb.rotation.z=(n===0?-.55:.55);limb.rotation.x=-.2;});
