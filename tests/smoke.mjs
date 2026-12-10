@@ -63,6 +63,9 @@ try{
  assert.equal(s.cooking.length,1,'the cook adds the requested dish to the kitchen');
  const staff=await page.evaluate(()=>window.__FARMSTEAD_QA__.staffInfo());
  assert.ok(staff.cook&&staff.waiter,'the 3D cook and waiter are visible');
+ assert.equal(staff.prepStation,true,'the cook has a visible prep station');
+ assert.ok(['board','knife','pot','spoon','plating'].every(part=>staff.prepProps.includes(part)),'the prep station includes chopping, stirring and plating props');
+ assert.equal(staff.steamPuffs,3,'the cooking station has animated steam puffs');
  assert.equal(staff.stage,'waitingForFood','the waiter carries the order to the kitchen and waits for the cook');
  await page.evaluate(()=>window.__FARMSTEAD_QA__.finishCookingNow());
  const startPosition=await page.evaluate(id=>window.__FARMSTEAD_QA__.customerPosition(id),guestId);
