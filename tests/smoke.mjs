@@ -56,7 +56,7 @@ try{
  s=await page.evaluate(()=>window.__FARMSTEAD_QA__.state());
  assert.equal(s.cooked,1,'choosing a recipe starts cooking');
  assert.equal(s.cooking.length,1,'a cooking order is added to the kitchen');
- await page.evaluate(()=>{window.__FARMSTEAD_QA__.readyCooking();const c=window.__FARMSTEAD_QA__.state().customers[0];window.__FARMSTEAD_QA__.setCustomerOrder(c.id,'salad');window.__FARMSTEAD_QA__.serveCustomer(c.id);});
+ await page.evaluate(()=>{window.__FARMSTEAD_QA__.readyCooking();const c=window.__FARMSTEAD_QA__.state().customers[0];window.__FARMSTEAD_QA__.setCustomerOrder(c.id,window.__FARMSTEAD_QA__.state().cooking[0].id);window.__FARMSTEAD_QA__.serveCustomer(c.id);});
  s=await page.evaluate(()=>window.__FARMSTEAD_QA__.state());
  assert.equal(s.customers[0].status,'carrying','a matched order sends the guest to a table carrying food');
  assert.equal(s.cooking.length,0,'serving consumes the finished dish');
@@ -86,7 +86,7 @@ try{
  await page.waitForFunction(()=>window.__FARMSTEAD_READY__===true,{timeout:15000});
  s=await page.evaluate(()=>window.__FARMSTEAD_QA__.state());
  assert.ok(s.level>1,'level progression survives refresh');
- assert.equal(s.served,1,'restaurant progress survives refresh');
+ assert.equal(s.served,0,'a guest is counted only after finishing the meal');
  assert.equal(s.harvested,1,'farm progress survives refresh');
  assert.equal(s.totalFish,1,'fishing progress survives refresh');
  assert.equal(s.tasks.length,30,'daily tasks survive refresh');
