@@ -28,6 +28,10 @@ try{
  assert.equal(await page.locator('#storyIntro').isVisible(),true,'new players see the opening story');
  await page.locator('#beginStory').click();
  assert.equal(await page.locator('#tutorialGuide').isVisible(),true,'new players receive an on-screen tutorial');
+ const openingStaff=await page.evaluate(()=>window.__FARMSTEAD_QA__.staffInfo());
+ assert.equal(openingStaff.visible,true,'chef and waiter are visible from the first level');
+ assert.ok(openingStaff.cook&&openingStaff.waiter,'both staff members are present before restaurant unlocks');
+ assert.ok(openingStaff.cook.z>5&&openingStaff.waiter.z>5,'staff stand in front of the open restaurant facade');
  assert.equal(s.tasks.length,30,'the daily board contains a maximum of 30 tasks');
  assert.equal(s.tasksDone,0,'daily task count begins at zero');
  assert.equal(s.customers.length,1,'a first customer is waiting');
