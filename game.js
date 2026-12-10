@@ -443,7 +443,7 @@ function handleSceneTap(event){
 }
 window.__FARMSTEAD_QA__={
  state:()=>JSON.parse(JSON.stringify({coins:state.coins,level:state.level,xp:state.xp,inventory:state.inventory,caught:state.caught,totalFish:state.totalFish,plots:state.plots,boatReturnAt:state.boatReturnAt,cooking:state.cooking,customers:state.customers,served:state.served,harvested:state.harvested,cooked:state.cooked,tasks:state.tasks,tasksDone:state.tasksDone,taskDay:state.taskDay})),
- renderInfo:()=>({three:THREE.REVISION,calls:renderer.info.render.calls,objects:scene.children.length,smokePuffs:smokePuffs.length,diningTables:diningTables.filter(t=>t.visible).length,diningSeats:diningTables.filter(t=>t.visible).length*2}),
+ renderInfo:()=>({three:THREE.REVISION,calls:renderer.info.render.calls,objects:scene.children.length,smokePuffs:smokePuffs.length,diningTables:diningTables.filter(t=>t.visible).length,diningSeats:diningTables.filter(t=>t.visible).length*2,visibleTablePlates:diningTables.filter(t=>t.visible&&t.userData.plate.visible).length,visibleTableMeals:diningTables.filter(t=>t.visible&&t.userData.food.visible).length,carriedPlates:customerMeshes.filter(c=>c.userData.handPlate?.visible).length}),
  servingStock:()=>({ready:state.cooking.filter(d=>d.ready||d.readyAt<=now()).map(d=>d.id),cooking:state.cooking.filter(d=>!(d.ready||d.readyAt<=now())).map(d=>d.id)}),
  tutorial:()=>({storySeen:state.storySeen,tutorialStep:state.tutorialStep,tutorialDone:state.tutorialDone}),
  setPlotReady:i=>{state.plots[i].readyAt=0;rebuildDynamic3D();renderPlots()},
@@ -452,6 +452,7 @@ window.__FARMSTEAD_QA__={
  readyCooking:()=>{state.cooking.forEach(d=>{d.ready=true;d.readyAt=0});renderCooking()},
  setLevel:n=>{state.level=n;renderStats();rebuildDynamic3D()},
  setCustomerOrder:(id,order)=>{const c=state.customers.find(x=>x.id===id);if(c)c.orderId=order;rebuildDynamic3D();renderCustomers()},
+ seatCustomerNow:(id)=>{const c=state.customers.find(x=>x.id===id);if(!c||c.seatIndex===undefined)return;const table=diningTables[c.seatIndex>>1];c.status='eating';c.eatUntil=now()+7500;rebuildDynamic3D();const mesh=customerMeshes.find(m=>m.userData.customerId===id);if(mesh){mesh.position.set(table.position.x,.05,table.position.z+(c.seatIndex%2===0?-.9:.9));if(mesh.userData.handPlate)mesh.userData.handPlate.visible=false;}},
  setInventory:(id,n)=>{state.inventory[id]=n;save()},
  save,
  projectWorld:(x,y,z)=>{const p=new THREE.Vector3(x,y,z).project(camera),r=canvas.getBoundingClientRect();return{x:r.left+(p.x*.5+.5)*r.width,y:r.top+(-p.y*.5+.5)*r.height}},
