@@ -164,6 +164,7 @@ function staffMove(mesh,target,speed,t,phase=0){
  mesh.position.copy(target);mesh.position.y=.04;mesh.userData.legs?.forEach(l=>l.rotation.x=0);return true;
 }
 function updateRestaurantStaff(){
+ if(state.level<5)return;
  if(!waiterJob){
   const next=state.customers.find(c=>c.status==='waiting'&&c.arrived);
   if(next){
@@ -202,6 +203,8 @@ function updateRestaurantStaff(){
 }
 function animateRestaurantStaff(t){
  if(!cookMesh||!waiterMesh)return;
+ if(staffGroup)staffGroup.visible=state.level>=5;
+ if(state.level<5)return;
  const cooking=state.cooking.some(d=>!(d.ready||d.readyAt<=now()));
  cookMesh.position.set(.05,.04,4.25);cookMesh.rotation.y=Math.sin(t*1.7)*.06;
  cookMesh.userData.arms?.forEach((arm,n)=>{arm.rotation.x=cooking?-.85+Math.sin(t*8+n)*.22:Math.sin(t*1.8+n)*.045;arm.rotation.z=(n===0?-.22:.22)+(cooking?Math.sin(t*7+n)*.12:0);});
@@ -555,6 +558,7 @@ window.__FARMSTEAD_QA__={
  harvest,sendBoat,claimBoat,cookDish,serveCustomer,addXP,
  setBoatReady:()=>{state.boatReturnAt=now()-1;renderBoat()},
  readyCooking:()=>{state.cooking.forEach(d=>{d.ready=true;d.readyAt=0});renderCooking()},
+ finishCookingNow:()=>{state.cooking.forEach(d=>{d.ready=true;d.readyAt=0});renderCooking();},
  setLevel:n=>{state.level=n;renderStats();rebuildDynamic3D()},
  setCustomerOrder:(id,order)=>{const c=state.customers.find(x=>x.id===id);if(c)c.orderId=order;rebuildDynamic3D();renderCustomers()},
  seatCustomerNow:(id)=>{const c=state.customers.find(x=>x.id===id);if(!c||c.seatIndex===undefined)return;const table=diningTables[c.seatIndex>>1];c.status='eating';c.eatUntil=now()+7500;rebuildDynamic3D();const mesh=customerMeshes.find(m=>m.userData.customerId===id);if(mesh){mesh.position.set(table.position.x,.05,table.position.z+(c.seatIndex%2===0?-.9:.9));if(mesh.userData.handPlate)mesh.userData.handPlate.visible=false;}},
