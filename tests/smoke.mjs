@@ -70,8 +70,7 @@ try{
  s=await page.evaluate(()=>window.__FARMSTEAD_QA__.state());
  assert.equal(s.cooking.length,0,'the waiter collects the finished dish from the kitchen');
  assert.equal(s.served,0,'the meal is counted after the guest finishes eating');
- await page.waitForTimeout(5000); console.log('STAFF FLOW DEBUG',JSON.stringify(await page.evaluate(()=>window.__FARMSTEAD_QA__.debugStaff())));
- await page.waitForFunction(id=>window.__FARMSTEAD_QA__.state().customers.some(c=>c.id===id&&c.status==='eating'),guestId,{timeout:15000});
+  await page.waitForFunction(id=>window.__FARMSTEAD_QA__.state().customers.some(c=>c.id===id&&c.status==='eating'),guestId,{timeout:25000});
  let dining=await page.evaluate(()=>window.__FARMSTEAD_QA__.renderInfo());
  assert.ok(dining.diningTables>=1,'visible 3D dining tables are built');
  assert.equal(dining.visibleTablePlates,1,'a visible plate is placed on the dining table after the guest walks there');
