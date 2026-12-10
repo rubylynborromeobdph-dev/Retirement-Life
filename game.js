@@ -183,7 +183,7 @@ function updateRestaurantStaff(){
  if(!waiterJob)return;
  const c=state.customers.find(x=>x.id===waiterJob.customerId);
  if(!c){waiterJob=null;if(waiterTray)waiterTray.visible=false;return;}
- if(waiterJob.stage==='taking'&&waiterJob.reached){c.status='ordered';waiterJob.stage='toKitchen';waiterJob.target=new THREE.Vector3(.95,.04,3.55);waiterJob.reached=false;renderCustomers();save();}
+ if(waiterJob.stage==='taking'&&waiterJob.reached){c.status='ordered';waiterJob.stage='toKitchen';waiterJob.target=new THREE.Vector3(.95,.04,5.55);waiterJob.reached=false;renderCustomers();save();}
  if(waiterJob.stage==='toKitchen'&&waiterJob.reached){waiterJob.stage='waitingForFood';waiterJob.reached=false;}
  if(waiterJob.stage==='waitingForFood'){
   const ready=state.cooking.find(d=>d.id===waiterJob.dishId&&(d.ready||d.readyAt<=now()));
@@ -197,7 +197,7 @@ function updateRestaurantStaff(){
  if(waiterJob.stage==='delivering'&&waiterJob.reached){
   const table=diningTables[c.seatIndex>>1],side=c.seatIndex%2,seatZ=(table?.position.z||.4)+(side===0?-.91:.91);
   c.status='seating';c.servedDish=c.orderId;c.walkPath=[new THREE.Vector3(table?.position.x||4.9,.04,seatZ)];c.walkStep=0;c.eatUntil=0;
-  waiterTray.visible=false;waiterJob.stage='returning';waiterJob.target=new THREE.Vector3(1.75,.04,3.25);waiterJob.reached=false;renderCustomers();save();
+  waiterTray.visible=false;waiterJob.stage='returning';waiterJob.target=new THREE.Vector3(2.45,.04,5.72);waiterJob.reached=false;renderCustomers();save();
  }
  if(waiterJob.stage==='returning'&&waiterJob.reached){waiterJob=null;save();}
 }
@@ -206,7 +206,7 @@ function animateRestaurantStaff(t){
  if(staffGroup)staffGroup.visible=state.level>=5;
  if(state.level<5)return;
  const cooking=state.cooking.some(d=>!(d.ready||d.readyAt<=now()));
- cookMesh.position.set(.05,.04,4.25);cookMesh.rotation.y=Math.sin(t*1.7)*.06;
+ cookMesh.position.set(.05,.04,5.82);cookMesh.rotation.y=Math.sin(t*1.7)*.06;
  const prep=cookMesh.userData.prep,phase=cooking?Math.floor(t*1.35)%3:0,beat=t*9;
  cookMesh.userData.arms?.forEach((arm,n)=>{
   const swing=cooking?(phase===0?Math.sin(beat)*.42:phase===1?Math.sin(beat*.72+n)*.28:Math.sin(beat*.65+n)*.18):Math.sin(t*1.8+n)*.045;
@@ -223,7 +223,7 @@ function animateRestaurantStaff(t){
  }
  cookMesh.userData.legs?.forEach(l=>l.rotation.x=0);
  if(waiterJob){waiterJob.reached=staffMove(waiterMesh,waiterJob.target,4.2,t,1);if(waiterTray)waiterTray.visible=waiterJob.stage==='delivering';}
- else{waiterMesh.position.set(1.75,.045+Math.sin(t*2.2)*.018,3.25);waiterMesh.rotation.y=Math.sin(t*1.6)*.08;waiterMesh.userData.arms?.forEach((arm,n)=>{arm.rotation.x=Math.sin(t*2+n)*.04;arm.rotation.z=n===0?-.12:.12;});if(waiterTray)waiterTray.visible=false;}
+ else{waiterMesh.position.set(2.45,.045+Math.sin(t*2.2)*.018,5.72);waiterMesh.rotation.y=Math.sin(t*1.6)*.08;waiterMesh.userData.arms?.forEach((arm,n)=>{arm.rotation.x=Math.sin(t*2+n)*.04;arm.rotation.z=n===0?-.12:.12;});if(waiterTray)waiterTray.visible=false;}
 }
 function spawnCustomer(){
  if(state.customers.length>=4)return;
@@ -436,24 +436,34 @@ function buildScene(){
  [[-6,-4.7,1.1],[-4.9,4.4,.85],[6.3,4.5,1.05],[-1.1,-5.5,.78],[4.7,4.9,.7],[-5.5,1.5,.7]].forEach(a=>tree(scene,a[0],a[1],a[2]));
  // flower clusters around the garden.
  for(let i=0;i<14;i++){const x=-5.6+(i%7)*1.08,z=3.6+Math.floor(i/7)*.5;ellipsoid(scene,x,.18,z,.07,.07,.07,i%2?0xffd77d:0xf49aab);}
- // Restaurant with pillowy walls, arched dome roof and rounded trim.
+ // Open-front garden restaurant with the kitchen and staff visible from the normal game camera.
  const house=new THREE.Group();house.position.set(.15,0,4.45);house.userData.station='restaurant';scene.add(house);
- ellipsoid(house,0,.72,0,1.55,1.08,1.28,0xffe6bd);
- ellipsoid(house,0,.24,0,1.64,.24,1.34,0xc8895f);
- const domeGeo=new THREE.SphereGeometry(1,48,32,0,Math.PI*2,0,Math.PI/2);
- const roof=new THREE.Mesh(domeGeo,material(0xe98b67));roof.position.set(0,1.55,0);roof.scale.set(1.72,.95,1.48);roof.castShadow=true;house.add(roof);
- ellipsoid(house,-.55,.75,1.13,.34,.46,.12,0x8ac3c2);
- ellipsoid(house,.48,.75,1.13,.36,.43,.12,0x9bc9d2);
- ellipsoid(house,0,.46,1.19,.27,.52,.13,0x95664a);
- capsule(house,.98,1.88,-.1,.16,.55,0xc77b60);
- ellipsoid(house,.98,2.18,-.1,.2,.12,.2,0xffd0a1);house.children[0].castShadow=true;house.children[2].castShadow=true;
- kitchenSmokeGroup=new THREE.Group();kitchenSmokeGroup.position.set(.98,2.28,-.1);house.add(kitchenSmokeGroup);smokePuffs.length=0;
+ // Rear wall only: no front wall or roof dome blocking the view.
+ ellipsoid(house,0,.78,-.62,1.52,.94,.28,0xffe6bd);
+ ellipsoid(house,0,.24,0,1.68,.22,1.34,0xc8895f);
+ [-1.42,1.42].forEach(x=>{capsule(house,x,.88,.42,.13,1.72,0xf7dfb8);ellipsoid(house,x,1.78,.42,.2,.12,.2,0xe98b67);});
+ ellipsoid(house,0,2.02,-.05,1.78,.19,1.18,0xe98b67);
+ ellipsoid(house,0,1.88,.68,1.25,.08,.08,0xffd99b);
+ // Front service counter and sign.
+ ellipsoid(house,0,.63,.62,1.42,.38,.22,0x9a6545);ellipsoid(house,0,.88,.62,1.48,.09,.27,0xf5d5a2);
+ ellipsoid(house,-.92,1.15,.69,.22,.16,.07,0x8ac3c2);ellipsoid(house,.92,1.15,.69,.22,.16,.07,0x9bc9d2);
+ ellipsoid(house,0,1.62,.82,.76,.28,.09,0x6f9c76);ellipsoid(house,0,1.62,.92,.65,.2,.025,0xffe7b8);
+ const signCanvas=document.createElement('canvas');signCanvas.width=512;signCanvas.height=160;
+ const signCtx=signCanvas.getContext('2d');signCtx.fillStyle='#55795d';signCtx.font='bold 64px system-ui';signCtx.textAlign='center';signCtx.textBaseline='middle';signCtx.fillText('GARDEN CAFE',256,80);
+ const signTex=new THREE.CanvasTexture(signCanvas);signTex.colorSpace=THREE.SRGBColorSpace;
+ const signFace=new THREE.Mesh(new THREE.PlaneGeometry(1.2,.32),new THREE.MeshBasicMaterial({map:signTex,depthTest:false}));signFace.position.set(0,1.62,.955);house.add(signFace);
+ // Menu board beside the open entrance.
+ ellipsoid(house,1.83,.83,.5,.22,.48,.08,0x80553d);ellipsoid(house,1.83,.83,.59,.18,.42,.025,0xffedc9);
+ const menuCanvas=document.createElement('canvas');menuCanvas.width=256;menuCanvas.height=512;
+ const menuCtx=menuCanvas.getContext('2d');menuCtx.fillStyle='#55795d';menuCtx.font='bold 42px system-ui';menuCtx.textAlign='center';menuCtx.fillText('MENU',128,78);menuCtx.font='30px system-ui';['SOUP','SALAD','PIE','TEA'].forEach((v,i)=>menuCtx.fillText(v,128,170+i*82));
+ const menuTex=new THREE.CanvasTexture(menuCanvas);menuTex.colorSpace=THREE.SRGBColorSpace;
+ const menuFace=new THREE.Mesh(new THREE.PlaneGeometry(.32,.68),new THREE.MeshBasicMaterial({map:menuTex,depthTest:false}));menuFace.position.set(1.83,.83,.62);house.add(menuFace);
+ capsule(house,.98,2.05,-.54,.14,.5,0xc77b60);ellipsoid(house,.98,2.34,-.54,.18,.1,.18,0xffd0a1);
+ kitchenSmokeGroup=new THREE.Group();kitchenSmokeGroup.position.set(.98,2.42,-.54);house.add(kitchenSmokeGroup);smokePuffs.length=0;
  for(let i=0;i<6;i++){const puff=new THREE.Mesh(new THREE.SphereGeometry(.13,20,16),new THREE.MeshStandardMaterial({color:0xffffff,transparent:true,opacity:0,roughness:1,depthWrite:false}));kitchenSmokeGroup.add(puff);smokePuffs.push(puff);}
- kitchenSmokeGroup=new THREE.Group();kitchenSmokeGroup.position.set(.98,2.28,-.1);house.add(kitchenSmokeGroup);smokePuffs.length=0;
- for(let i=0;i<6;i++){const puff=new THREE.Mesh(new THREE.SphereGeometry(.13,20,16),new THREE.MeshStandardMaterial({color:0xffffff,transparent:true,opacity:0,roughness:1,depthWrite:false}));kitchenSmokeGroup.add(puff);smokePuffs.push(puff);}
- // Visible restaurant staff: a cook stays at the stove while a waiter serves the patio.
+ // Staff stand in front of the counter, not hidden inside the building.
  staffGroup=new THREE.Group();scene.add(staffGroup);
- cookMesh=roundedCharacter(staffGroup,.05,4.25,0xf4eee2,0x563d32,0xffc9ad,.82);cookMesh.userData.role='cook';
+ cookMesh=roundedCharacter(staffGroup,.05,5.82,0xf4eee2,0x563d32,0xffc9ad,1.05);cookMesh.userData.role='cook';
  ellipsoid(cookMesh,0,1.36,.015,.23,.19,.22,0xffffff);ellipsoid(cookMesh,0,1.22,.015,.28,.07,.25,0xe8e2d7);
  ellipsoid(cookMesh,0,.52,.205,.22,.29,.035,0x7ba99a);
  // Miniature prep station with a chopping board, fresh vegetables, simmering pot and plating dish.
@@ -474,7 +484,7 @@ function buildScene(){
  const steam=[];for(let i=0;i<3;i++){const puff=new THREE.Mesh(new THREE.SphereGeometry(.055,16,12),new THREE.MeshStandardMaterial({color:0xffffff,transparent:true,opacity:0,roughness:1,depthWrite:false}));puff.position.set(.02+i*.035,.2+i*.12,.38);cookMesh.add(puff);steam.push(puff);}
  cookMesh.userData.prep={board:prepBoard,knife,pot,spoon,plating,steam};
  // A finished meal is visible on the waiter's tray while it travels to the patio.
- waiterMesh=roundedCharacter(staffGroup,1.75,3.25,0x6eaa91,0x49312c,0xffc9ad,.8);waiterMesh.userData.role='waiter';
+ waiterMesh=roundedCharacter(staffGroup,2.45,5.72,0x6eaa91,0x49312c,0xffc9ad,1.02);waiterMesh.userData.role='waiter';
  waiterTray=new THREE.Group();waiterTray.position.set(.3,.62,.36);waiterMesh.add(waiterTray);
  ellipsoid(waiterTray,0,0,0,.22,.025,.17,0xfff7e8);ellipsoid(waiterTray,0,.045,0,.105,.05,.09,0xd58a4e);
  ellipsoid(waiterTray,-.07,.065,.035,.065,.025,.05,0x79a85d);ellipsoid(waiterTray,.075,.065,-.025,.055,.025,.045,0xf0c66d);waiterTray.visible=false;
@@ -581,7 +591,7 @@ function handleSceneTap(event){
 }
 window.__FARMSTEAD_QA__={
  state:()=>JSON.parse(JSON.stringify({coins:state.coins,level:state.level,xp:state.xp,inventory:state.inventory,caught:state.caught,totalFish:state.totalFish,plots:state.plots,boatReturnAt:state.boatReturnAt,cooking:state.cooking,customers:state.customers,served:state.served,harvested:state.harvested,cooked:state.cooked,tasks:state.tasks,tasksDone:state.tasksDone,taskDay:state.taskDay})),
- staffInfo:()=>({cook:cookMesh?{x:cookMesh.position.x,y:cookMesh.position.y,z:cookMesh.position.z}:null,waiter:waiterMesh?{x:waiterMesh.position.x,y:waiterMesh.position.y,z:waiterMesh.position.z}:null,stage:waiterJob?.stage||'idle',carrying:!!waiterTray?.visible,cookWorking:state.cooking.some(d=>!(d.ready||d.readyAt<=now())),prepStation:!!cookMesh?.userData.prep,prepProps:cookMesh?.userData.prep?Object.keys(cookMesh.userData.prep).filter(k=>k!=='steam'):[],prepAction:state.cooking.some(d=>!(d.ready||d.readyAt<=now()))?['chopping','stirring','plating'][Math.floor(sceneTime*1.35)%3]:'resting',steamPuffs:cookMesh?.userData.prep?.steam.length||0}),
+ staffInfo:()=>({cook:cookMesh?{x:cookMesh.position.x,y:cookMesh.position.y,z:cookMesh.position.z}:null,waiter:waiterMesh?{x:waiterMesh.position.x,y:waiterMesh.position.y,z:waiterMesh.position.z}:null,stage:waiterJob?.stage||'idle',visible:staffGroup?.visible===true,carrying:!!waiterTray?.visible,cookWorking:state.cooking.some(d=>!(d.ready||d.readyAt<=now())),prepStation:!!cookMesh?.userData.prep,prepProps:cookMesh?.userData.prep?Object.keys(cookMesh.userData.prep).filter(k=>k!=='steam'):[],prepAction:state.cooking.some(d=>!(d.ready||d.readyAt<=now()))?['chopping','stirring','plating'][Math.floor(sceneTime*1.35)%3]:'resting',steamPuffs:cookMesh?.userData.prep?.steam.length||0}),
  debugStaff:()=>({job:waiterJob?{...waiterJob,target:waiterJob.target?{x:waiterJob.target.x,z:waiterJob.target.z}:null}:null,customers:state.customers.map(c=>({id:c.id,status:c.status,seatIndex:c.seatIndex,walkStep:c.walkStep,path:c.walkPath?.map(p=>({x:p.x,z:p.z}))})),positions:customerMeshes.map(m=>({id:m.userData.customerId,x:m.position.x,z:m.position.z}))}),
  customerPosition:(id)=>{const m=customerMeshes.find(x=>x.userData.customerId===id);return m?{x:m.position.x,y:m.position.y,z:m.position.z}:null},
  renderInfo:()=>({three:THREE.REVISION,calls:renderer.info.render.calls,objects:scene.children.length,staff:staffGroup?.children.length||0,smokePuffs:smokePuffs.length,diningTables:diningTables.filter(t=>t.visible).length,diningSeats:diningTables.filter(t=>t.visible).length*2,visibleTablePlates:diningTables.filter(t=>t.visible&&t.userData.plate.visible).length,visibleTableMeals:diningTables.filter(t=>t.visible&&t.userData.food.visible).length,carriedPlates:customerMeshes.filter(c=>c.userData.handPlate?.visible).length,payingCustomers:state.customers.filter(c=>c.status==='paying').length,leavingCustomers:state.customers.filter(c=>c.status==='leaving').length}),
