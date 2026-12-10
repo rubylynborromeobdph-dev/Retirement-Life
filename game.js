@@ -207,7 +207,20 @@ function animateRestaurantStaff(t){
  if(state.level<5)return;
  const cooking=state.cooking.some(d=>!(d.ready||d.readyAt<=now()));
  cookMesh.position.set(.05,.04,4.25);cookMesh.rotation.y=Math.sin(t*1.7)*.06;
- cookMesh.userData.arms?.forEach((arm,n)=>{arm.rotation.x=cooking?-.85+Math.sin(t*8+n)*.22:Math.sin(t*1.8+n)*.045;arm.rotation.z=(n===0?-.22:.22)+(cooking?Math.sin(t*7+n)*.12:0);});
+ const prep=cookMesh.userData.prep,phase=cooking?Math.floor(t*1.35)%3:0,beat=t*9;
+ cookMesh.userData.arms?.forEach((arm,n)=>{
+  const swing=cooking?(phase===0?Math.sin(beat)*.42:phase===1?Math.sin(beat*.72+n)*.28:Math.sin(beat*.65+n)*.18):Math.sin(t*1.8+n)*.045;
+  arm.rotation.x=cooking?(phase===0?-.48+Math.max(0,Math.sin(beat))*-.55:phase===1?-.72+Math.sin(beat*.72+n)*.16:-.56+Math.sin(beat*.65+n)*.12):swing;
+  arm.rotation.z=(n===0?-.22:.22)+(cooking?(phase===0?Math.sin(beat)*.18:phase===1?Math.sin(beat*.72+n)*.2:Math.sin(beat*.65+n)*.12):0);
+ });
+ if(prep){
+  prep.knife.rotation.x=cooking&&phase===0?-.65+Math.max(0,Math.sin(beat))*-.5:-.12;
+  prep.knife.rotation.z=cooking&&phase===0?Math.sin(beat)*.12:0;
+  prep.spoon.rotation.y=cooking&&phase===1?Math.sin(beat*.72)*.9:0;
+  prep.pot.rotation.y=cooking&&phase===1?Math.sin(beat*.72)*.12:Math.sin(t*1.2)*.025;
+  prep.plating.scale.setScalar(cooking&&phase===2?1+Math.sin(beat*.65)*.035:1);
+  prep.steam.forEach((p,i)=>{const wave=(t*.65+i/3)%1;p.position.y=.14+wave*.42;p.position.x=.02+Math.sin(t*2+i)*.045;p.material.opacity=cooking&&phase===1?Math.sin(Math.PI*wave)*.48:0;p.scale.setScalar(.7+wave*.9);});
+ }
  cookMesh.userData.legs?.forEach(l=>l.rotation.x=0);
  if(waiterJob){waiterJob.reached=staffMove(waiterMesh,waiterJob.target,4.2,t,1);if(waiterTray)waiterTray.visible=waiterJob.stage==='delivering';}
  else{waiterMesh.position.set(1.75,.045+Math.sin(t*2.2)*.018,3.25);waiterMesh.rotation.y=Math.sin(t*1.6)*.08;waiterMesh.userData.arms?.forEach((arm,n)=>{arm.rotation.x=Math.sin(t*2+n)*.04;arm.rotation.z=n===0?-.12:.12;});if(waiterTray)waiterTray.visible=false;}
@@ -443,9 +456,28 @@ function buildScene(){
  cookMesh=roundedCharacter(staffGroup,.05,4.25,0xf4eee2,0x563d32,0xffc9ad,.82);cookMesh.userData.role='cook';
  ellipsoid(cookMesh,0,1.36,.015,.23,.19,.22,0xffffff);ellipsoid(cookMesh,0,1.22,.015,.28,.07,.25,0xe8e2d7);
  ellipsoid(cookMesh,0,.52,.205,.22,.29,.035,0x7ba99a);
+ // Miniature prep station with a chopping board, fresh vegetables, simmering pot and plating dish.
+ const prepBoard=new THREE.Group();prepBoard.position.set(-.39,.59,.34);cookMesh.add(prepBoard);
+ ellipsoid(prepBoard,0,0,0,.29,.045,.22,0xb98253);ellipsoid(prepBoard,0,.038,0,.25,.018,.18,0xe2b77f);
+ ellipsoid(prepBoard,-.07,.07,.015,.09,.055,.07,0xe87943);ellipsoid(prepBoard,.055,.07,-.025,.07,.045,.06,0x79a85d);
+ const knife=new THREE.Group();knife.position.set(-.31,.64,.42);cookMesh.add(knife);
+ capsule(knife,0,-.12,0,.025,.22,0x8b654a,.12);const blade=new THREE.Mesh(new THREE.BoxGeometry(.025,.22,.11),material(0xdce5e5,.28));blade.position.set(0,.045,.035);blade.rotation.z=-.12;knife.add(blade);
+ const pot=new THREE.Group();pot.position.set(.02,.61,.38);cookMesh.add(pot);
+ ellipsoid(pot,0,0,0,.22,.12,.2,0x789b9b,.4);ellipsoid(pot,0,.09,0,.23,.035,.21,0x547d80,.35);
+ capsule(pot,-.24,.015,0,.035,.18,0x547d80,Math.PI/2);capsule(pot,.24,.015,0,.035,.18,0x547d80,Math.PI/2);
+ ellipsoid(pot,0,.13,0,.045,.018,.045,0xe8c58c);
+ const spoon=new THREE.Group();spoon.position.set(.3,.62,.42);cookMesh.add(spoon);
+ capsule(spoon,0,-.12,0,.018,.25,0x8d684b,.08);ellipsoid(spoon,0,-.25,.015,.045,.065,.025,0xc7d5d1,.35);
+ const plating=ellipsoid(cookMesh,.39,.61,.34,.2,.025,.16,0xfff7e8);
+ ellipsoid(cookMesh,.39,.65,.34,.085,.035,.07,0xe38b4c);
+ ellipsoid(cookMesh,.32,.68,.37,.045,.025,.04,0x77a75a);ellipsoid(cookMesh,.45,.68,.31,.04,.025,.04,0xf1c66d);
+ const steam=[];for(let i=0;i<3;i++){const puff=new THREE.Mesh(new THREE.SphereGeometry(.055,16,12),new THREE.MeshStandardMaterial({color:0xffffff,transparent:true,opacity:0,roughness:1,depthWrite:false}));puff.position.set(.02+i*.035,.2+i*.12,.38);cookMesh.add(puff);steam.push(puff);}
+ cookMesh.userData.prep={board:prepBoard,knife,pot,spoon,plating,steam};
+ // A finished meal is visible on the waiter's tray while it travels to the patio.
  waiterMesh=roundedCharacter(staffGroup,1.75,3.25,0x6eaa91,0x49312c,0xffc9ad,.8);waiterMesh.userData.role='waiter';
  waiterTray=new THREE.Group();waiterTray.position.set(.3,.62,.36);waiterMesh.add(waiterTray);
- ellipsoid(waiterTray,0,0,0,.22,.025,.17,0xfff7e8);ellipsoid(waiterTray,0,.045,0,.105,.05,.09,0xd58a4e);waiterTray.visible=false;
+ ellipsoid(waiterTray,0,0,0,.22,.025,.17,0xfff7e8);ellipsoid(waiterTray,0,.045,0,.105,.05,.09,0xd58a4e);
+ ellipsoid(waiterTray,-.07,.065,.035,.065,.025,.05,0x79a85d);ellipsoid(waiterTray,.075,.065,-.025,.055,.025,.045,0xf0c66d);waiterTray.visible=false;
  // A tidy garden-cafe patio: round pedestal tables, matching chairs and clear walking space.
  diningGroup=new THREE.Group();diningGroup.position.set(0,0,0);scene.add(diningGroup);diningTables.length=0;
  const tableSpots=[[4.9,-2.25],[7.05,-2.25],[4.9,.45],[7.05,.45]];
@@ -549,7 +581,7 @@ function handleSceneTap(event){
 }
 window.__FARMSTEAD_QA__={
  state:()=>JSON.parse(JSON.stringify({coins:state.coins,level:state.level,xp:state.xp,inventory:state.inventory,caught:state.caught,totalFish:state.totalFish,plots:state.plots,boatReturnAt:state.boatReturnAt,cooking:state.cooking,customers:state.customers,served:state.served,harvested:state.harvested,cooked:state.cooked,tasks:state.tasks,tasksDone:state.tasksDone,taskDay:state.taskDay})),
- staffInfo:()=>({cook:cookMesh?{x:cookMesh.position.x,y:cookMesh.position.y,z:cookMesh.position.z}:null,waiter:waiterMesh?{x:waiterMesh.position.x,y:waiterMesh.position.y,z:waiterMesh.position.z}:null,stage:waiterJob?.stage||'idle',carrying:!!waiterTray?.visible,cookWorking:state.cooking.some(d=>!(d.ready||d.readyAt<=now()))}),
+ staffInfo:()=>({cook:cookMesh?{x:cookMesh.position.x,y:cookMesh.position.y,z:cookMesh.position.z}:null,waiter:waiterMesh?{x:waiterMesh.position.x,y:waiterMesh.position.y,z:waiterMesh.position.z}:null,stage:waiterJob?.stage||'idle',carrying:!!waiterTray?.visible,cookWorking:state.cooking.some(d=>!(d.ready||d.readyAt<=now())),prepStation:!!cookMesh?.userData.prep,prepProps:cookMesh?.userData.prep?Object.keys(cookMesh.userData.prep).filter(k=>k!=='steam'):[],steamPuffs:cookMesh?.userData.prep?.steam.length||0}),
  debugStaff:()=>({job:waiterJob?{...waiterJob,target:waiterJob.target?{x:waiterJob.target.x,z:waiterJob.target.z}:null}:null,customers:state.customers.map(c=>({id:c.id,status:c.status,seatIndex:c.seatIndex,walkStep:c.walkStep,path:c.walkPath?.map(p=>({x:p.x,z:p.z}))})),positions:customerMeshes.map(m=>({id:m.userData.customerId,x:m.position.x,z:m.position.z}))}),
  customerPosition:(id)=>{const m=customerMeshes.find(x=>x.userData.customerId===id);return m?{x:m.position.x,y:m.position.y,z:m.position.z}:null},
  renderInfo:()=>({three:THREE.REVISION,calls:renderer.info.render.calls,objects:scene.children.length,staff:staffGroup?.children.length||0,smokePuffs:smokePuffs.length,diningTables:diningTables.filter(t=>t.visible).length,diningSeats:diningTables.filter(t=>t.visible).length*2,visibleTablePlates:diningTables.filter(t=>t.visible&&t.userData.plate.visible).length,visibleTableMeals:diningTables.filter(t=>t.visible&&t.userData.food.visible).length,carriedPlates:customerMeshes.filter(c=>c.userData.handPlate?.visible).length,payingCustomers:state.customers.filter(c=>c.status==='paying').length,leavingCustomers:state.customers.filter(c=>c.status==='leaving').length}),
