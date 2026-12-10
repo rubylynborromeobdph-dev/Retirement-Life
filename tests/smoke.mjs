@@ -31,7 +31,7 @@ try{
  const openingStaff=await page.evaluate(()=>window.__FARMSTEAD_QA__.staffInfo());
  assert.equal(openingStaff.visible,true,'chef and waiter are visible from the first level');
  assert.ok(openingStaff.cook&&openingStaff.waiter,'both staff members are present before restaurant unlocks');
- assert.ok(openingStaff.cook.z>3&&openingStaff.waiter.z>3,'staff stand in front of the open restaurant facade');
+ assert.ok(openingStaff.cook.z< -2&&openingStaff.waiter.z< -2,'staff stand in front of the open restaurant facade');
  assert.equal(s.tasks.length,30,'the daily board contains a maximum of 30 tasks');
  assert.equal(s.tasksDone,0,'daily task count begins at zero');
  assert.equal(s.customers.length,1,'a first customer is waiting');
