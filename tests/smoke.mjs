@@ -68,6 +68,8 @@ try{
  const guestId=s.customers[0].id;
  const startPosition=await page.evaluate(id=>window.__FARMSTEAD_QA__.customerPosition(id),guestId);
  await page.waitForFunction(({id,start})=>{const p=window.__FARMSTEAD_QA__.customerPosition(id);return p&&Math.hypot(p.x-start.x,p.z-start.z)>.5;},{id:guestId,start:startPosition},{timeout:10000});
+ await page.waitForTimeout(7000);
+ console.log('GUEST DEBUG',JSON.stringify(await page.evaluate(id=>({customer:window.__FARMSTEAD_QA__.state().customers.find(c=>c.id===id),position:window.__FARMSTEAD_QA__.customerPosition(id)}),guestId)));
  await page.waitForFunction(id=>window.__FARMSTEAD_QA__.state().customers.some(c=>c.id===id&&c.status==='eating'),guestId,{timeout:15000});
  let dining=await page.evaluate(()=>window.__FARMSTEAD_QA__.renderInfo());
  assert.ok(dining.diningTables>=1,'visible 3D dining tables are built');
