@@ -174,6 +174,7 @@ function serveCustomer(id){
  let seat=Array.from({length:seatCount},(_,i)=>i).find(i=>!used.includes(i));
  if(seat===undefined){toast('All dining seats are occupied. Let a guest finish first!');return;}
  state.cooking.splice(ready,1);c.status='carrying';c.seatIndex=seat;c.servedDish=wanted.id;c.serveStartedAt=now();c.eatUntil=0;
+ rebuildDynamic3D();
  toast('🍽️ '+(customers.find(x=>x.id===c.type)||customers[0]).name+' is carrying '+wanted.name+' to their table!');
  save();renderAll();
 }
@@ -377,12 +378,12 @@ function buildScene(){
  for(let i=0;i<6;i++){const puff=new THREE.Mesh(new THREE.SphereGeometry(.13,20,16),new THREE.MeshStandardMaterial({color:0xffffff,transparent:true,opacity:0,roughness:1,depthWrite:false}));kitchenSmokeGroup.add(puff);smokePuffs.push(puff);}
  // Visible dining patio: rounded wooden tables, four legs, colorful chairs and table settings.
  diningGroup=new THREE.Group();diningGroup.position.set(0,0,0);scene.add(diningGroup);diningTables.length=0;
- const tableSpots=[[2.65,-3.35],[4.95,-3.35],[2.65,-.95],[4.95,-.95]];
+ const tableSpots=[[4.75,-2.15],[6.55,-2.15],[4.75,.15],[6.55,.15]];
  tableSpots.forEach(([tx,tz],i)=>{const set=new THREE.Group();set.position.set(tx,0,tz);set.userData.tableIndex=i;diningGroup.add(set);
   ellipsoid(set,0,.79,0,.78,.12,.58,0x9b6240);ellipsoid(set,0,.88,0,.68,.035,.49,0xc98d5a);
   [-.48,.48].forEach(x=>[-.32,.32].forEach(z=>capsule(set,x,.38,z,.055,.68,0x815039)));
   const chairs=[];[-.9,.9].forEach((z,j)=>{const chair=new THREE.Group();chair.position.set(0,0,z);set.add(chair);ellipsoid(chair,0,.43,0,.34,.11,.31,j%2?0x80b8aa:0xe9a07c);capsule(chair,0,.72,-.23,.075,.48,j%2?0x80b8aa:0xe9a07c);[-.2,.2].forEach(x=>capsule(chair,x,.22,0,.035,.38,0x815039));chairs.push(chair)});
-  const plate=ellipsoid(set,0,.91,0,.22,.025,.17,0xfff8e8);plate.visible=false;set.userData.plate=plate;set.userData.chairs=chairs;diningTables.push(set);
+  const plate=ellipsoid(set,0,.925,0,.28,.035,.22,0xfff8e8);const food=new THREE.Group();food.position.set(0,.97,0);food.visible=false;ellipsoid(food,0,0,0,.17,.07,.13,0xd58a4e);ellipsoid(food,-.07,.025,.035,.075,.045,.065,0x79a95b);ellipsoid(food,.075,.02,-.035,.065,.04,.06,0xf0c56e);set.add(food);plate.visible=false;set.userData.plate=plate;set.userData.food=food;set.userData.chairs=chairs;diningTables.push(set);
  });
  // dock planks and boat.
  const dock=new THREE.Group();dock.position.set(-4.1,.16,-.15);scene.add(dock);
@@ -409,13 +410,13 @@ function buildScene(){
 function orderSprite(emoji){const c=document.createElement('canvas');c.width=128;c.height=128;const x=c.getContext('2d');x.fillStyle='#fff9e9';x.beginPath();x.arc(64,64,57,0,Math.PI*2);x.fill();x.strokeStyle='#e8c995';x.lineWidth=5;x.stroke();x.font='72px sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillText(emoji,64,67);const tex=new THREE.CanvasTexture(c);tex.colorSpace=THREE.SRGBColorSpace;const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:tex,transparent:true,depthTest:false}));sp.position.set(0,2.12,.02);sp.scale.set(.48,.48,1);return sp;}
 function rebuildDynamic3D(){
  const tableCount=state.level>=12?4:state.level>=8?3:state.level>=4?2:1;
- diningTables.forEach((g,i)=>{g.visible=i<tableCount;g.userData.plate.visible=false;});
+ diningTables.forEach((g,i)=>{g.visible=i<tableCount;g.userData.plate.visible=false;g.userData.food.visible=false;});
  cropMeshes.forEach(g=>g.parent?.remove(g));cropMeshes.length=0;
  state.plots.forEach((p,i)=>{const [x,z]=plotCoords[i]||[2+i,.1];const g=new THREE.Group();g.position.set(0,0,0);plotGroups[i]?.add(g);const c=cropBy(p.crop)||crops[0];if(p.readyAt<=now()){ellipsoid(g,0,.56,0,.2,.25,.2,new THREE.Color(c.color[0],c.color[1],c.color[2]));ellipsoid(g,-.16,.45,.04,.15,.18,.12,0x4f9d59);ellipsoid(g,.15,.44,-.05,.15,.18,.12,0x69b86a)}else{capsule(g,0,.43,0,.055,.26,0x4d9a55);ellipsoid(g,-.13,.48,0,.14,.06,.09,0x65b76a);ellipsoid(g,.13,.48,0,.14,.06,.09,0x65b76a)}cropMeshes.push(g)});
  customerMeshes.forEach(g=>customerGroup.remove(g));customerMeshes.length=0;
  state.customers.slice(0,4).forEach((c,i)=>{const type=customers.find(x=>x.id===c.type)||customers[0];const g=roundedCharacter(customerGroup,1.1+i*.58,2.65,i%2?0x83a8cf:0xe7a17e,i%2?0x4d3b34:0x6c4a37,0xffc9ad,.72);g.userData.customerId=c.id;g.position.y=.05;g.userData.customerId=c.id;
-  const dish=recipeBy(c.orderId)||recipes[0];const req=orderSprite(dish.emoji);g.add(req);const handPlate=new THREE.Group();handPlate.position.set(.29,.58,.39);handPlate.visible=c.status==='carrying';ellipsoid(handPlate,0,0,0,.19,.025,.15,0xfff7e7);ellipsoid(handPlate,0,.055,0,.105,.075,.09,0xd58a4e);g.add(handPlate);g.userData.handPlate=handPlate;customerMeshes.push(g);
-  if(c.status==='eating'||c.status==='carrying'){const ti=diningTables[c.seatIndex>>1];if(ti&&ti.visible){ti.userData.plate.visible=c.status==='eating';}}
+  const dish=recipeBy(c.orderId)||recipes[0];const req=orderSprite(dish.emoji);g.add(req);const handPlate=new THREE.Group();handPlate.position.set(.29,.58,.39);handPlate.visible=c.status==='carrying';ellipsoid(handPlate,0,0,0,.19,.025,.15,0xfff7e7);ellipsoid(handPlate,0,.055,0,.105,.075,.09,0xd58a4e);g.add(handPlate);g.userData.handPlate=handPlate;const handFood=new THREE.Group();handFood.position.set(.29,.635,.39);handFood.visible=c.status==='carrying';ellipsoid(handFood,0,0,0,.105,.065,.085,0xd58a4e);ellipsoid(handFood,-.045,.025,.025,.05,.035,.045,0x79a95b);ellipsoid(handFood,.05,.02,-.025,.045,.03,.04,0xf0c56e);handPlate.add(handFood);g.userData.handFood=handFood;customerMeshes.push(g);
+  if(c.status==='eating'||c.status==='carrying'){const ti=diningTables[c.seatIndex>>1];if(ti&&ti.visible){ti.userData.plate.visible=c.status==='eating';ti.userData.food.visible=c.status==='eating';}}
  });
 }
 function animateScene(t){
@@ -430,8 +431,8 @@ function animateScene(t){
   if(c.status==='carrying'||c.status==='eating'){
    const table=diningTables[c.seatIndex>>1],side=c.seatIndex%2,tx=table?.position.x||2.25,tz=(table?.position.z||3.15)+(side===0?-.92:.92);
    const target=new THREE.Vector3(tx,.05,tz);g.position.lerp(target,c.status==='carrying'?.045:.16);if(g.userData.handPlate)g.userData.handPlate.visible=c.status==='carrying';
-   if(c.status==='carrying'&&g.position.distanceTo(target)<.18){c.status='eating';c.eatUntil=now()+7500;if(g.userData.handPlate)g.userData.handPlate.visible=false;if(table)table.userData.plate.visible=true;renderCustomers();save();}
-   if(c.status==='eating'){g.position.y=.02+Math.sin(t*3+i)*.025;g.rotation.x=.04+Math.sin(t*4+i)*.025;if(c.eatUntil&&now()>=c.eatUntil){const r=recipeBy(c.servedDish)||recipes[0],type=customers.find(x=>x.id===c.type)||customers[0];state.served++;earn(Math.round(r.coins*type.tip));addXP(r.xp);taskProgress('serve');const ti=diningTables[c.seatIndex>>1];if(ti)ti.userData.plate.visible=false;state.customers=state.customers.filter(x=>x.id!==c.id);if(Math.random()<.9)spawnCustomer();rebuildDynamic3D();renderAll();save();}}
+   if(c.status==='carrying'&&g.position.distanceTo(target)<.18){c.status='eating';c.eatUntil=now()+7500;if(g.userData.handPlate)g.userData.handPlate.visible=false;if(table){table.userData.plate.visible=true;table.userData.food.visible=true;}renderCustomers();save();}
+   if(c.status==='eating'){g.position.y=.02+Math.sin(t*3+i)*.025;g.rotation.x=.04+Math.sin(t*4+i)*.025;if(c.eatUntil&&now()>=c.eatUntil){const r=recipeBy(c.servedDish)||recipes[0],type=customers.find(x=>x.id===c.type)||customers[0];state.served++;earn(Math.round(r.coins*type.tip));addXP(r.xp);taskProgress('serve');const ti=diningTables[c.seatIndex>>1];if(ti){ti.userData.plate.visible=false;ti.userData.food.visible=false;}state.customers=state.customers.filter(x=>x.id!==c.id);if(Math.random()<.9)spawnCustomer();rebuildDynamic3D();renderAll();save();}}
   }else{g.position.y=.05+Math.sin(t*2+i)*.025;g.rotation.x=0;}
  });
 }
