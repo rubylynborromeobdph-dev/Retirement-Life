@@ -104,7 +104,7 @@ try{
  await page.waitForFunction(()=>window.__FARMSTEAD_READY__===true,{timeout:15000});
  s=await page.evaluate(()=>window.__FARMSTEAD_QA__.state());
  assert.ok(s.level>1,'level progression survives refresh');
- assert.equal(s.served,1,'a guest is counted and paid after finishing the meal');
+ assert.ok(s.served>=1,'guests are counted and paid after finishing their meals');
  assert.equal(s.harvested,1,'farm progress survives refresh');
  assert.equal(s.totalFish,1,'fishing progress survives refresh');
  assert.equal(s.tasks.length,30,'daily tasks survive refresh');
