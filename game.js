@@ -442,7 +442,7 @@ function animateScene(t){
    if(!c.walkPath)c.walkPath=[approach,seat];
    const target=c.walkPath[Math.min(c.walkStep||0,c.walkPath.length-1)],delta=target.clone().sub(g.position);
    const moving=delta.length()>.12;
-   if(moving){g.position.add(delta.normalize().multiplyScalar(Math.min(.42,2.4*sceneMoveDt)));g.rotation.y=Math.atan2(delta.x,delta.z);
+   if(moving){g.position.add(delta.normalize().multiplyScalar(Math.min(delta.length(),2.4*sceneMoveDt)));g.rotation.y=Math.atan2(delta.x,delta.z);
     const stride=Math.sin(t*12+i)*.62;
     g.userData.legs?.forEach((limb,n)=>{limb.rotation.x=(n===0?1:-1)*stride;});
     g.userData.arms?.forEach((limb,n)=>{limb.rotation.x=(n===0?-1:1)*stride*.45;});
@@ -468,7 +468,7 @@ function animateScene(t){
    if(!c.arrived&&!c.idleTarget)c.idleTarget=[queueX,.04,queueZ];
    if(c.arrived&&!c.idleTarget&&now()>=(c.nextWanderAt||0)){const angle=Math.random()*Math.PI*2,radius=.45+Math.random()*.3;c.idleTarget=[queueX+Math.cos(angle)*radius,.04,queueZ+Math.sin(angle)*radius*.72];}
    if(c.idleTarget){const target=new THREE.Vector3(c.idleTarget[0],c.idleTarget[1],c.idleTarget[2]),delta=target.clone().sub(g.position);
-    if(delta.length()>.09){g.position.add(delta.normalize().multiplyScalar(Math.min(.3,2.0*sceneMoveDt)));g.rotation.y=Math.atan2(delta.x,delta.z);const stride=Math.sin(t*9+i)*.58;g.userData.legs?.forEach((limb,n)=>limb.rotation.x=(n===0?1:-1)*stride);g.userData.arms?.forEach((limb,n)=>limb.rotation.x=(n===0?-1:1)*stride*.25);g.position.y=.045+Math.abs(Math.sin(t*9+i))*.025;}
+    if(delta.length()>.09){g.position.add(delta.normalize().multiplyScalar(Math.min(delta.length(),2.0*sceneMoveDt)));g.rotation.y=Math.atan2(delta.x,delta.z);const stride=Math.sin(t*9+i)*.58;g.userData.legs?.forEach((limb,n)=>limb.rotation.x=(n===0?1:-1)*stride);g.userData.arms?.forEach((limb,n)=>limb.rotation.x=(n===0?-1:1)*stride*.25);g.position.y=.045+Math.abs(Math.sin(t*9+i))*.025;}
     else{g.position.copy(target);g.position.y=.04;c.idleTarget=null;c.arrived=true;c.nextWanderAt=now()+1800+Math.random()*1800;g.userData.legs?.forEach(l=>l.rotation.x=0);}
    }else{g.position.y=.045+Math.sin(t*2.5+i)*.018;g.rotation.x=Math.sin(t*2+i)*.012;g.userData.arms?.forEach((limb,n)=>{limb.rotation.z=(n===0?-.06:.06);limb.rotation.x=Math.sin(t*2+i+n)*.035;});}
   }else{g.position.y=.05+Math.sin(t*2+i)*.025;g.rotation.x=0;g.scale.y=1;}
