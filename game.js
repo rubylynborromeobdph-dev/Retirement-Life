@@ -454,7 +454,7 @@ function animateScene(t){
    if(g.userData.handPlate)g.userData.handPlate.visible=true;
   }else if(c.status==='eating'){
    g.position.y=.015+Math.sin(t*2.8+i)*.012;g.rotation.x=.16+Math.sin(t*3.5+i)*.018;
-   g.userData.arms?.forEach((limb,n)=>{limb.rotation.x=Math.sin(t*3.2+i+n)*.16;limb.rotation.z=(n===0?-.16:.16);});
+   g.userData.legs?.forEach(limb=>{limb.rotation.x=1.05;});g.userData.arms?.forEach((limb,n)=>{limb.rotation.x=-.42+Math.sin(t*3.2+i+n)*.18;limb.rotation.z=(n===0?-.2:.2);});
    if(c.eatUntil&&now()>=c.eatUntil){const r=recipeBy(c.servedDish)||recipes[0],type=customers.find(x=>x.id===c.type)||customers[0];state.served++;earn(Math.round(r.coins*type.tip));addXP(r.xp);taskProgress('serve');if(table){table.userData.plate.visible=false;table.userData.food.visible=false;}c.status='paying';c.payUntil=now()+1200;g.scale.y=1;g.rotation.x=0;toast('🪙 '+type.name+' paid '+Math.round(r.coins*type.tip)+' coins, including a tip!');renderAll();save();}
   }else if(c.status==='paying'){
    g.position.y=.05+Math.sin(t*2+i)*.02;g.userData.arms?.forEach((limb,n)=>{limb.rotation.z=(n===0?-.55:.55);limb.rotation.x=-.2;});
@@ -466,10 +466,10 @@ function animateScene(t){
   }else if(c.status==='waiting'){
    const queueX=1.1+i*.58,queueZ=2.65;
    if(!c.arrived&&!c.idleTarget)c.idleTarget=[queueX,.04,queueZ];
-   if(c.arrived&&!c.idleTarget&&now()>=(c.nextWanderAt||0))c.idleTarget=[queueX+(Math.random()-.5)*.55,.04,queueZ+(Math.random()-.5)*.42];
+   if(c.arrived&&!c.idleTarget&&now()>=(c.nextWanderAt||0)){const angle=Math.random()*Math.PI*2,radius=.45+Math.random()*.3;c.idleTarget=[queueX+Math.cos(angle)*radius,.04,queueZ+Math.sin(angle)*radius*.72];}
    if(c.idleTarget){const target=new THREE.Vector3(c.idleTarget[0],c.idleTarget[1],c.idleTarget[2]),delta=target.clone().sub(g.position);
-    if(delta.length()>.09){g.position.add(delta.normalize().multiplyScalar(.022));g.rotation.y=Math.atan2(delta.x,delta.z);const stride=Math.sin(t*9+i)*.42;g.userData.legs?.forEach((limb,n)=>limb.rotation.x=(n===0?1:-1)*stride);g.userData.arms?.forEach((limb,n)=>limb.rotation.x=(n===0?-1:1)*stride*.25);g.position.y=.045+Math.abs(Math.sin(t*9+i))*.025;}
-    else{g.position.copy(target);g.position.y=.04;c.idleTarget=null;c.arrived=true;c.nextWanderAt=now()+2600+Math.random()*2600;g.userData.legs?.forEach(l=>l.rotation.x=0);}
+    if(delta.length()>.09){g.position.add(delta.normalize().multiplyScalar(.038));g.rotation.y=Math.atan2(delta.x,delta.z);const stride=Math.sin(t*9+i)*.58;g.userData.legs?.forEach((limb,n)=>limb.rotation.x=(n===0?1:-1)*stride);g.userData.arms?.forEach((limb,n)=>limb.rotation.x=(n===0?-1:1)*stride*.25);g.position.y=.045+Math.abs(Math.sin(t*9+i))*.025;}
+    else{g.position.copy(target);g.position.y=.04;c.idleTarget=null;c.arrived=true;c.nextWanderAt=now()+1800+Math.random()*1800;g.userData.legs?.forEach(l=>l.rotation.x=0);}
    }else{g.position.y=.045+Math.sin(t*2.5+i)*.018;g.rotation.x=Math.sin(t*2+i)*.012;g.userData.arms?.forEach((limb,n)=>{limb.rotation.z=(n===0?-.06:.06);limb.rotation.x=Math.sin(t*2+i+n)*.035;});}
   }else{g.position.y=.05+Math.sin(t*2+i)*.025;g.rotation.x=0;g.scale.y=1;}
   c.worldPosition=[g.position.x,g.position.y,g.position.z];
