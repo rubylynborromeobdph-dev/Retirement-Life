@@ -237,7 +237,7 @@ function renderServingTable(){
 function renderCustomers(){
  $('customerQueue').innerHTML=state.customers.map(c=>{const t=customers.find(x=>x.id===c.type)||customers[0],r=recipeBy(c.orderId)||recipes[0];const status=c.status==='carrying'?'Walking to their table…':c.status==='eating'?'Seated and eating':c.status==='paying'?'Paying the bill…':c.status==='leaving'?'Heading home…':r.emoji+' Wants '+r.name;return '<button class="customer-button '+(c.status&&c.status!=='waiting'?'customer-busy':'')+'" data-customer="'+c.id+'"><span>'+t.emoji+'</span><b>'+t.name+'</b><small>'+status+'</small></button>'}).join('')||'<span class="empty-note">A quiet moment. Customers will arrive soon.</span>';
 }
-let sceneUiClock=0,customerClock=now()+18000;
+let sceneUiClock=0,customerClock=now()+18000,sceneMoveDt=.033;
 function updateScene(){
  const t=now();let cropChanged=false;state.plots.forEach(p=>{if(p.readyAt>0&&p.readyAt<=t){p.readyAt=0;cropChanged=true;}});
  if(cropChanged&&scene)rebuildDynamic3D();
@@ -282,7 +282,7 @@ function wire(){
  setInterval(()=>{save();renderAll()},5000);
 }
 function tone(freq,dur){if(!state.sound)return;try{const a=new AudioContext(),o=a.createOscillator(),g=a.createGain();o.frequency.value=freq;o.type='sine';g.gain.setValueAtTime(.06,a.currentTime);g.gain.exponentialRampToValueAtTime(.001,a.currentTime+dur);o.connect(g);g.connect(a.destination);o.start();o.stop(a.currentTime+dur);o.onended=()=>a.close()}catch(e){}}
-function frame(t){const last=frame.lastDraw===undefined?t-33:frame.lastDraw,dt=Math.min(.05,(t-last)/1000);if(t-last>=33){sceneTime+=dt;updateScene();animateScene(sceneTime);renderer.render(scene,camera);frame.lastDraw=t;}requestAnimationFrame(frame)}
+function frame(t){const last=frame.lastDraw===undefined?t-33:frame.lastDraw,elapsed=Math.max(0,t-last),dt=Math.min(.05,elapsed/1000);sceneMoveDt=Math.min(.16,elapsed/1000);if(elapsed>=33){sceneTime+=dt;updateScene();animateScene(sceneTime);renderer.render(scene,camera);frame.lastDraw=t;}requestAnimationFrame(frame)}
 function resize(){if(!renderer||!camera)return;const w=canvas.clientWidth,h=canvas.clientHeight;renderer.setSize(w,h,false);camera.aspect=w/Math.max(1,h);if(w<700){camera.position.set(17,22,26);camera.fov=56}else{camera.position.set(10.5,13.5,16.5);camera.fov=39}camera.lookAt(0,.35,0);camera.updateProjectionMatrix();camera.updateMatrixWorld(true)}
 window.addEventListener('resize',resize);
 
@@ -442,7 +442,7 @@ function animateScene(t){
    if(!c.walkPath)c.walkPath=[approach,seat];
    const target=c.walkPath[Math.min(c.walkStep||0,c.walkPath.length-1)],delta=target.clone().sub(g.position);
    const moving=delta.length()>.12;
-   if(moving){g.position.add(delta.normalize().multiplyScalar(.055));g.rotation.y=Math.atan2(delta.x,delta.z);
+   if(moving){g.position.add(delta.normalize().multiplyScalar(Math.min(.42,2.4*sceneMoveDt)));g.rotation.y=Math.atan2(delta.x,delta.z);
     const stride=Math.sin(t*12+i)*.62;
     g.userData.legs?.forEach((limb,n)=>{limb.rotation.x=(n===0?1:-1)*stride;});
     g.userData.arms?.forEach((limb,n)=>{limb.rotation.x=(n===0?-1:1)*stride*.45;});
@@ -468,7 +468,7 @@ function animateScene(t){
    if(!c.arrived&&!c.idleTarget)c.idleTarget=[queueX,.04,queueZ];
    if(c.arrived&&!c.idleTarget&&now()>=(c.nextWanderAt||0)){const angle=Math.random()*Math.PI*2,radius=.45+Math.random()*.3;c.idleTarget=[queueX+Math.cos(angle)*radius,.04,queueZ+Math.sin(angle)*radius*.72];}
    if(c.idleTarget){const target=new THREE.Vector3(c.idleTarget[0],c.idleTarget[1],c.idleTarget[2]),delta=target.clone().sub(g.position);
-    if(delta.length()>.09){g.position.add(delta.normalize().multiplyScalar(.038));g.rotation.y=Math.atan2(delta.x,delta.z);const stride=Math.sin(t*9+i)*.58;g.userData.legs?.forEach((limb,n)=>limb.rotation.x=(n===0?1:-1)*stride);g.userData.arms?.forEach((limb,n)=>limb.rotation.x=(n===0?-1:1)*stride*.25);g.position.y=.045+Math.abs(Math.sin(t*9+i))*.025;}
+    if(delta.length()>.09){g.position.add(delta.normalize().multiplyScalar(Math.min(.3,2.0*sceneMoveDt)));g.rotation.y=Math.atan2(delta.x,delta.z);const stride=Math.sin(t*9+i)*.58;g.userData.legs?.forEach((limb,n)=>limb.rotation.x=(n===0?1:-1)*stride);g.userData.arms?.forEach((limb,n)=>limb.rotation.x=(n===0?-1:1)*stride*.25);g.position.y=.045+Math.abs(Math.sin(t*9+i))*.025;}
     else{g.position.copy(target);g.position.y=.04;c.idleTarget=null;c.arrived=true;c.nextWanderAt=now()+1800+Math.random()*1800;g.userData.legs?.forEach(l=>l.rotation.x=0);}
    }else{g.position.y=.045+Math.sin(t*2.5+i)*.018;g.rotation.x=Math.sin(t*2+i)*.012;g.userData.arms?.forEach((limb,n)=>{limb.rotation.z=(n===0?-.06:.06);limb.rotation.x=Math.sin(t*2+i+n)*.035;});}
   }else{g.position.y=.05+Math.sin(t*2+i)*.025;g.rotation.x=0;g.scale.y=1;}
